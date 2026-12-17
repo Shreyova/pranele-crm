@@ -864,8 +864,8 @@ def get_forecasted_revenue(from_date: str | None = None, to_date: str | None = N
 			"title": _("Revenue") + f" ({get_base_currency_symbol()})",
 		},
 		"series": [
-			{"name": "forecasted", "type": "line", "showDataPoints": True},
-			{"name": "actual", "type": "line", "showDataPoints": True},
+			{"name": "forecasted", "label": _("Forecasted"), "type": "line", "showDataPoints": True},
+			{"name": "actual", "label": _("Actual"), "type": "line", "showDataPoints": True},
 		],
 	}
 
@@ -1208,8 +1208,8 @@ def get_deals_by_territory(from_date: str | None = None, to_date: str | None = N
 			"title": _("Deal value") + f" ({get_base_currency_symbol()})",
 		},
 		"series": [
-			{"name": "deals", "type": "bar"},
-			{"name": "value", "type": "line", "showDataPoints": True, "axis": "y2"},
+			{"name": "deals", "label": _("Deals"), "type": "bar"},
+			{"name": "value", "label": _("Value"), "type": "line", "showDataPoints": True, "axis": "y2"},
 		],
 	}
 
@@ -1271,8 +1271,8 @@ def get_deals_by_salesperson(
 			"title": _("Deal value") + f" ({get_base_currency_symbol()})",
 		},
 		"series": [
-			{"name": "deals", "type": "bar"},
-			{"name": "value", "type": "line", "showDataPoints": True, "axis": "y2"},
+			{"name": "deals", "label": _("Deals"), "type": "bar"},
+			{"name": "value", "label": _("Value"), "type": "line", "showDataPoints": True, "axis": "y2"},
 		],
 	}
 
