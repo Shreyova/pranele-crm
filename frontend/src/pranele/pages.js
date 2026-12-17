@@ -104,3 +104,34 @@ export const menuGroups = [
     items: [{ route: 'Tasks' }, { route: 'Notes' }, { route: 'Call Logs' }],
   },
 ]
+
+// Tabs on the trip request (CRM Deal) page: the travel records made for it.
+// `name` is the tab's title; `link` the field that points at the trip request;
+// `details` the fields shown under each record's title.
+export const dealTabs = [
+  {
+    name: 'Quotes',
+    doctype: 'Travel Quote',
+    link: 'deal',
+    icon: 'file-text',
+    details: ['version'],
+  },
+  {
+    name: 'Price requests',
+    doctype: 'Price Request',
+    link: 'deal',
+    icon: 'tag',
+    details: ['service_type', 'chosen_price'],
+  },
+  {
+    name: 'Trips',
+    doctype: 'Trip',
+    link: 'deal',
+    icon: 'plane',
+    details: ['travel_from', 'selling_price'],
+  },
+]
+
+export function dealTab(name) {
+  return dealTabs.find((tab) => tab.name === name)
+}

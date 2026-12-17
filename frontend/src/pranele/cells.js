@@ -10,6 +10,9 @@ const STATUS_COLORS = {
   Requested: 'orange',
   Sent: 'blue',
   Quoted: 'blue',
+  'Waiting for offers': 'orange',
+  Planned: 'blue',
+  'Under way': 'orange',
   Confirmed: 'green',
   Accepted: 'green',
   Approved: 'green',
@@ -23,11 +26,16 @@ const STATUS_COLORS = {
   Lost: 'red',
 }
 
+/** The badge colour of a travel record's status. */
+export function statusColor(status) {
+  return STATUS_COLORS[status] || 'gray'
+}
+
 /** One list cell of a travel doctype's row, shaped as CRM's list views expect. */
 export function getTravelCell(doctype, key, doc, columns = []) {
   if (['modified', 'creation'].includes(key)) return timestampCell(doc[key])
   if (key === 'status') {
-    return { label: doc.status, color: STATUS_COLORS[doc.status] || 'gray' }
+    return { label: doc.status, color: statusColor(doc.status) }
   }
   const type = columns.find((col) => (col.key || col.value) === key)?.type
   if (['Date', 'Datetime'].includes(type)) {

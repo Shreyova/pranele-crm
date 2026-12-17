@@ -12,6 +12,10 @@
         v-if="contact._actions?.length"
         :actions="contact._actions"
       />
+      <CustomActions
+        v-if="contact.actions?.length"
+        :actions="contact.actions"
+      />
       <Button
         :label="__('New Deal')"
         iconLeft="lucide-plus"
