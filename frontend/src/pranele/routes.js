@@ -1,18 +1,27 @@
 import { travelPages } from './pages'
 
 // A list and a record route per travel page: /crm/quotes, /crm/quotes/<name>.
-export const travelRoutes = travelPages.flatMap((page) => [
+export const travelRoutes = [
+  ...travelPages.flatMap((page) => [
+    {
+      alias: `/${page.path}`,
+      path: `/${page.path}/view/:viewType?`,
+      name: page.route,
+      component: () => import('./TravelList.vue'),
+      props: { doctype: page.doctype },
+    },
+    {
+      path: `/${page.path}/:name`,
+      name: page.record,
+      component: () => import('./TravelRecord.vue'),
+      props: (route) => ({ doctype: page.doctype, name: route.params.name }),
+    },
+  ]),
+  // a client's travellers, IDs and preferences: /crm/contacts/<name>/travellers
   {
-    alias: `/${page.path}`,
-    path: `/${page.path}/view/:viewType?`,
-    name: page.route,
-    component: () => import('./TravelList.vue'),
-    props: { doctype: page.doctype },
+    path: '/contacts/:name/travellers',
+    name: 'Client Travellers',
+    component: () => import('./ClientTravellers.vue'),
+    props: true,
   },
-  {
-    path: `/${page.path}/:name`,
-    name: page.record,
-    component: () => import('./TravelRecord.vue'),
-    props: (route) => ({ doctype: page.doctype, name: route.params.name }),
-  },
-])
+]

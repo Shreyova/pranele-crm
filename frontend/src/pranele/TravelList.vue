@@ -8,7 +8,7 @@
         variant="solid"
         :label="__('Create')"
         iconLeft="lucide-plus"
-        @click="createRecord"
+        @click="createRecord()"
       />
     </template>
   </LayoutHeader>
@@ -20,6 +20,9 @@
     v-model:resizeColumn="triggerResize"
     v-model:updatedPageCount="updatedPageCount"
     :doctype="doctype"
+    :filters="queryFilters"
+    :filtersLabel="queryFiltersLabel"
+    @clearFilters="router.replace({ query: {} })"
   />
   <TravelListView
     v-if="list.data && rows.length"
@@ -50,7 +53,7 @@
     :name="page.route"
     :icon="page.icon"
     :filtered="!!Object.keys(list.params?.filters || {}).length"
-    @create="createRecord"
+    @create="createRecord()"
   />
 </template>
 
@@ -63,14 +66,16 @@ import { useDoctypeModal } from '@/composables/doctypeModal'
 import TravelListView from './TravelListView.vue'
 import { travelPage } from './pages'
 import { getTravelCell } from './cells'
-import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { withDealDetails } from './dealDefaults'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 const props = defineProps({
   doctype: { type: String, required: true },
 })
 
 const router = useRouter()
+const route = useRoute()
 const page = computed(() => travelPage(props.doctype))
 
 // the list's data is loaded by ViewControls
@@ -105,14 +110,38 @@ function openRecord(name) {
 
 const { showModal } = useDoctypeModal()
 
-function createRecord() {
+async function createRecord(defaults = {}) {
   showModal({
     doctype: props.doctype,
     title: page.value.record,
+    defaults: await withDealDetails(props.doctype, defaults),
     callbacks: {
       afterInsert: (doc) =>
         doc?.name ? openRecord(doc.name) : list.value.reload(),
     },
   })
 }
+
+// ?client=<contact> lists one client's records, as the client page's Trips
+// button does; `view` and `new` are not filters
+const RESERVED = ['new', 'view', 'viewType']
+const queryFilters = computed(() =>
+  route.query.new
+    ? {}
+    : Object.fromEntries(
+        Object.entries(route.query).filter(([key]) => !RESERVED.includes(key)),
+      ),
+)
+const queryFiltersLabel = computed(() =>
+  Object.values(queryFilters.value).join(' · '),
+)
+
+// ?new=1&deal=CRM-DEAL-0001 opens the create dialog with those fields filled,
+// as the trip request page's New quote button does
+onMounted(() => {
+  const { new: isNew, ...defaults } = route.query
+  if (!isNew) return
+  router.replace({ query: {} })
+  createRecord(defaults)
+})
 </script>

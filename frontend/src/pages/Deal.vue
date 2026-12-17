@@ -383,6 +383,7 @@ import { getMeta } from '@/stores/meta'
 import { useDocument } from '@/data/document'
 import { whatsappEnabled } from '@/composables/whatsapp'
 import { canViewQuotations } from '@/composables/erpnext'
+import { dealTravelTabs } from '@/pranele/dealTabs'
 import { callEnabled } from '@/composables/telephony'
 import { useCommandPaletteContext } from '@/composables/useCommandPalette'
 import { flattenCommandActions } from '@/utils/commandPalette'
@@ -813,6 +814,7 @@ const tabs = computed(() => {
       iconLeft: FileTextIcon,
       condition: () => canViewQuotations.value,
     },
+    ...dealTravelTabs, // Pranele: quotes, price requests and trips
   ]
   return tabOptions.filter((tab) => (tab.condition ? tab.condition() : true))
 })
