@@ -1,0 +1,106 @@
+// Pranele: the travel desk's pages inside CRM, and Sri's menu groups.
+// Everything Pranele adds to the CRM frontend lives in this folder, so an
+// upstream sync touches only router.js and AppSidebar.vue (one line each).
+
+// One entry per travel doctype that gets a list and a record page in CRM.
+// `route` is the list's route name (and its breadcrumb); `record` the record's.
+export const travelPages = [
+  {
+    doctype: 'Price Request',
+    path: 'price-requests',
+    route: 'Price Requests',
+    label: 'Price requests',
+    record: 'Price Request',
+    icon: 'tag',
+  },
+  {
+    doctype: 'Travel Quote',
+    path: 'quotes',
+    route: 'Quotes',
+    record: 'Quote',
+    icon: 'file-text',
+  },
+  {
+    doctype: 'Tour Package',
+    path: 'packages',
+    route: 'Packages',
+    record: 'Package',
+    icon: 'package',
+  },
+  {
+    doctype: 'Trip',
+    path: 'trips',
+    route: 'Trips',
+    record: 'Trip',
+    icon: 'plane',
+  },
+  {
+    doctype: 'Booking Request',
+    path: 'booking-requests',
+    route: 'Booking Requests',
+    label: 'Booking requests',
+    record: 'Booking Request',
+    icon: 'calendar-check',
+  },
+  {
+    doctype: 'Trip Issue',
+    path: 'concerns',
+    route: 'Concerns',
+    record: 'Concern',
+    icon: 'life-buoy',
+  },
+  {
+    doctype: 'Travel Supplier',
+    path: 'suppliers',
+    route: 'Suppliers',
+    record: 'Supplier',
+    icon: 'truck',
+  },
+  {
+    doctype: 'Rate Contract',
+    path: 'rate-contracts',
+    route: 'Rate Contracts',
+    label: 'Rate contracts',
+    record: 'Rate Contract',
+    icon: 'receipt',
+  },
+]
+
+export function travelPage(doctype) {
+  return travelPages.find((page) => page.doctype === doctype)
+}
+
+// Sri's grouping: sales and pricing from the first enquiry to the approved
+// quote, then the trip itself, then suppliers. CRM's follow-ups come last.
+// An item names a route; a route this build does not have is left out.
+export const menuGroups = [
+  { name: null, items: [{ route: 'Home' }, { route: 'Dashboard' }] },
+  {
+    name: 'Sales & pricing',
+    items: [
+      { route: 'Leads', label: 'Enquiries' },
+      { route: 'Deals', label: 'Trip requests' },
+      { route: 'Organizations', label: 'Families / Companies' },
+      { route: 'Contacts', label: 'Contacts' },
+      { route: 'Price Requests' },
+      { route: 'Quotes' },
+      { route: 'Packages' },
+    ],
+  },
+  {
+    name: 'Trips',
+    items: [
+      { route: 'Trips' },
+      { route: 'Booking Requests' },
+      { route: 'Concerns' },
+    ],
+  },
+  {
+    name: 'Suppliers',
+    items: [{ route: 'Suppliers' }, { route: 'Rate Contracts' }],
+  },
+  {
+    name: 'Follow-ups',
+    items: [{ route: 'Tasks' }, { route: 'Notes' }, { route: 'Call Logs' }],
+  },
+]
