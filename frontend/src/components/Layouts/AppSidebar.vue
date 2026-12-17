@@ -197,6 +197,7 @@ import { hasFlowLauncher } from '@/utils/flowLauncher'
 import { openCommandPalette } from '@/composables/useCommandPalette'
 import Settings from '@/components/Settings/Settings.vue'
 import { viewsStore } from '@/stores/views'
+import { usersStore } from '@/stores/users'
 import {
   unreadNotificationsCount,
   notificationsStore,
@@ -226,6 +227,7 @@ const route = useRoute()
 
 const { getPinnedViews, getPublicViews } = viewsStore()
 const { toggle: toggleNotificationPanel } = notificationsStore()
+const { isAdmin, isManager } = usersStore()
 
 const isSidebarCollapsed = useStorage('isSidebarCollapsed', false)
 
@@ -240,7 +242,10 @@ const showFlow = hasFlowLauncher()
 
 const allViews = computed(() => {
   // Pranele: CRM's pages and the travel pages, in Sri's menu groups
-  let _views = menuSections(links, (name) => router.hasRoute(name))
+  let _views = menuSections(links, (name) => router.hasRoute(name), {
+    admin: isAdmin(),
+    manager: isManager(),
+  })
   if (getPublicViews().length) {
     _views.push({
       name: 'Public Views',
