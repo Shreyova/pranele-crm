@@ -82,6 +82,7 @@ import { usersStore } from '@/stores/users'
 import { showQuickEntryModal, quickEntryProps } from '@/composables/modals'
 import { isMobileView } from '@/composables/settings'
 import { setupCustomizations } from '@/utils'
+import { flt } from '@/utils/numberFormat'
 
 import { Dialog, call, createResource, toast } from 'frappe-ui'
 import { ref, computed, watch, nextTick, onMounted } from 'vue'
@@ -199,8 +200,34 @@ watch(
   { once: true },
 )
 
+// The values a new record starts with, from the doctype's field defaults, so the create
+// dialog shows what the server would save (e.g. a 10% margin, not 0%). Only plain values:
+// session defaults (":user") and dates are left to the server.
+async function fieldDefaults() {
+  if (props.docname) return {}
+  try {
+    const { docs } = await call('frappe.desk.form.load.getdoctype', {
+      doctype: props.doctype,
+    })
+    const values = {}
+    for (const df of docs?.[0]?.fields || []) {
+      const value = df.default
+      if (value == null || value === '' || String(value).startsWith(':')) continue
+      if (['Float', 'Currency', 'Percent'].includes(df.fieldtype)) values[df.fieldname] = flt(value)
+      else if (df.fieldtype === 'Int') values[df.fieldname] = parseInt(value) || 0
+      else if (df.fieldtype === 'Check') values[df.fieldname] = ['1', 'true', 'True'].includes(String(value))
+      else if (['Data', 'Select', 'Small Text', 'Text', 'Link'].includes(df.fieldtype)) values[df.fieldname] = value
+    }
+    return values
+  } catch {
+    return {}
+  }
+}
+
 onMounted(async () => {
+  const defaults = await fieldDefaults()
   document.doc = {
+    ...defaults,
     ...document.doc,
     ...props.defaults,
   }
