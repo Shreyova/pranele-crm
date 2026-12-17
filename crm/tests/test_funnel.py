@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 from frappe.utils import add_days, getdate
 
 from crm.api.dashboard import get_funnel_conversion
@@ -47,7 +48,7 @@ class TestFunnelConversion(HomeWidgetTestCase):
 
 	def test_lists_every_pipeline_stage_in_order(self):
 		self.lead()
-		self.assertEqual(list(self.funnel()), ["Leads", *self.stages])
+		self.assertEqual(list(self.funnel()), [_("Leads"), *self.stages])
 
 	def test_owner_counts_only_their_records(self):
 		self.lead()
@@ -56,7 +57,7 @@ class TestFunnelConversion(HomeWidgetTestCase):
 		self.moved_deal(self.stages[0], self.stages[1], deal_owner=MANAGER)
 
 		funnel = self.funnel()
-		self.assertEqual(funnel["Leads"], 1)
+		self.assertEqual(funnel[_("Leads")], 1)
 		self.assertEqual(funnel[self.stages[1]], 1)
 
 
@@ -71,8 +72,8 @@ class TestFunnelWidget(HomeWidgetTestCase):
 		frappe.db.set_value("CRM Lead", old, "creation", add_days(getdate(), -20))
 		self.lead(lead_owner=MANAGER)
 
-		self.assertEqual(self.widget()["Leads"], 2)
-		self.assertEqual(self.widget(period="last_week")["Leads"], 1)
+		self.assertEqual(self.widget()[_("Leads")], 2)
+		self.assertEqual(self.widget(period="last_week")[_("Leads")], 1)
 
 	def test_is_empty_without_records(self):
 		self.assertEqual(get_widget_data("funnel_conversion", user=AGENT)["rows"], [])

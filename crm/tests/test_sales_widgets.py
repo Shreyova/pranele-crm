@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 from frappe.utils import add_days, getdate, now_datetime
 
 from crm.api.dashboard import get_forecasted_revenue
@@ -166,7 +167,7 @@ class TestWonByTeam(SalesWidgetTestCase, TeamWidgetTestCase):
 	def test_funnel_counts_only_the_team(self):
 		def leads(user=MANAGER):
 			rows = self.widget("funnel_conversion", user)["rows"]
-			return {row["stage"]: row["count"] for row in rows}.get("Leads", 0)
+			return {row["stage"]: row["count"] for row in rows}.get(_("Leads"), 0)
 
 		before = leads()
 		self.lead(lead_owner=OUTSIDER)

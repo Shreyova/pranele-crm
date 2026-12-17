@@ -784,9 +784,9 @@ def get_sales_trend(from_date: str | None = None, to_date: str | None = None, us
 			"title": _("Count"),
 		},
 		"series": [
-			{"name": "leads", "type": "line", "showDataPoints": True},
-			{"name": "deals", "type": "line", "showDataPoints": True},
-			{"name": "won_deals", "type": "line", "showDataPoints": True},
+			{"name": "leads", "label": _("Leads"), "type": "line", "showDataPoints": True},
+			{"name": "deals", "label": _("Deals"), "type": "line", "showDataPoints": True},
+			{"name": "won_deals", "label": _("Won Deals"), "type": "line", "showDataPoints": True},
 		],
 	}
 
@@ -864,8 +864,8 @@ def get_forecasted_revenue(from_date: str | None = None, to_date: str | None = N
 			"title": _("Revenue") + f" ({get_base_currency_symbol()})",
 		},
 		"series": [
-			{"name": "forecasted", "type": "line", "showDataPoints": True},
-			{"name": "actual", "type": "line", "showDataPoints": True},
+			{"name": "forecasted", "label": _("Forecasted"), "type": "line", "showDataPoints": True},
+			{"name": "actual", "label": _("Actual"), "type": "line", "showDataPoints": True},
 		],
 	}
 
@@ -909,7 +909,7 @@ def get_funnel_conversion(
 	if owned is not None:
 		query = query.where(owned)
 
-	result = [{"stage": "Leads", "count": query.run()[0][0]}]
+	result = [{"stage": _("Leads"), "count": query.run()[0][0]}]
 	result += get_funnel_stage_counts(from_date, to_date, user, owners)
 
 	return {
@@ -1208,8 +1208,8 @@ def get_deals_by_territory(from_date: str | None = None, to_date: str | None = N
 			"title": _("Deal value") + f" ({get_base_currency_symbol()})",
 		},
 		"series": [
-			{"name": "deals", "type": "bar"},
-			{"name": "value", "type": "line", "showDataPoints": True, "axis": "y2"},
+			{"name": "deals", "label": _("Deals"), "type": "bar"},
+			{"name": "value", "label": _("Value"), "type": "line", "showDataPoints": True, "axis": "y2"},
 		],
 	}
 
@@ -1271,8 +1271,8 @@ def get_deals_by_salesperson(
 			"title": _("Deal value") + f" ({get_base_currency_symbol()})",
 		},
 		"series": [
-			{"name": "deals", "type": "bar"},
-			{"name": "value", "type": "line", "showDataPoints": True, "axis": "y2"},
+			{"name": "deals", "label": _("Deals"), "type": "bar"},
+			{"name": "value", "label": _("Value"), "type": "line", "showDataPoints": True, "axis": "y2"},
 		],
 	}
 
