@@ -27,3 +27,6 @@ AGENTS.md
 .claude
 .pi
 .patch
+
+# Redis snapshots from a local dev server
+dump.rdb
