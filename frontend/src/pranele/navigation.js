@@ -1,4 +1,4 @@
-import { menuGroups, travelPages } from './pages'
+import { menuGroups, settingsPages, travelPages } from './pages'
 
 /**
  * The sidebar's sections in Sri's groups. `links` are CRM's own navigation
@@ -7,7 +7,7 @@ import { menuGroups, travelPages } from './pages'
  */
 export function menuSections(links, hasRoute) {
   const known = Object.fromEntries(links.map((link) => [link.route, link]))
-  for (const page of travelPages) {
+  for (const page of [...travelPages, ...settingsPages]) {
     known[page.route] ??= {
       label: page.label || page.route,
       icon: page.icon,
