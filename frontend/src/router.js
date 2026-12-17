@@ -3,6 +3,7 @@ import { usersStore } from '@/stores/users'
 import { sessionStore } from '@/stores/session'
 import { viewsStore } from '@/stores/views'
 import { getLandingPage, landingRoute, viewRoute } from '@/utils/landingPage'
+import { travelRoutes } from '@/pranele/routes'
 
 let setupChecked = false
 
@@ -130,6 +131,7 @@ const routes = [
     name: 'Setup',
     component: () => import('@/pages/Setup.vue'),
   },
+  ...travelRoutes, // Pranele: the travel desk's pages
   {
     path: '/:invalidpath',
     name: 'Invalid Page',

@@ -180,6 +180,8 @@ import Icon from '@/components/Icon.vue'
 import PinIcon from '@/components/Icons/PinIcon.vue'
 import UserDropdown from '@/components/UserDropdown.vue'
 import { getNavigationItems } from '@/utils/navigation'
+import { menuSections } from '@/pranele/navigation'
+import router from '@/router'
 import ContactsIcon from '@/components/Icons/ContactsIcon.vue'
 import DealsIcon from '@/components/Icons/DealsIcon.vue'
 import LeadsIcon from '@/components/Icons/LeadsIcon.vue'
@@ -237,19 +239,8 @@ const links = getNavigationItems({ mobile: props.mobile })
 const showFlow = hasFlowLauncher()
 
 const allViews = computed(() => {
-  let _views = [
-    {
-      name: 'All Views',
-      hideLabel: true,
-      opened: true,
-      views: links.map((link) => ({
-        label: link.label,
-        icon: link.icon,
-        key: link.route,
-        to: { name: link.route },
-      })),
-    },
-  ]
+  // Pranele: CRM's pages and the travel pages, in Sri's menu groups
+  let _views = menuSections(links, (name) => router.hasRoute(name))
   if (getPublicViews().length) {
     _views.push({
       name: 'Public Views',
