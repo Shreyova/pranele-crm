@@ -4,6 +4,11 @@
       <Breadcrumbs :items="breadcrumbs" />
     </template>
     <template #right-header>
+      <!-- the doctype's page controllers (CRM Form Scripts) add these -->
+      <CustomActions
+        v-if="document.actions?.length"
+        :actions="document.actions"
+      />
       <Button
         v-if="document.doc"
         variant="solid"
@@ -35,6 +40,7 @@
 
 <script setup>
 import LayoutHeader from '@/components/LayoutHeader.vue'
+import CustomActions from '@/components/CustomActions.vue'
 import FieldLayout from '@/components/FieldLayout/FieldLayout.vue'
 import { useDocument } from '@/data/document'
 import { getMeta } from '@/stores/meta'
