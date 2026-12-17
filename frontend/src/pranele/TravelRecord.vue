@@ -72,13 +72,23 @@ const title = computed(() => {
   return (titleField && doc[titleField]) || doc.title || props.name
 })
 
-const breadcrumbs = computed(() => [
-  { label: __(page.value.route), route: { name: page.value.route } },
-  {
-    label: title.value,
-    route: { name: page.value.record, params: { name: props.name } },
-  },
-])
+// a settings page has no list, so it is its own only crumb
+const breadcrumbs = computed(() =>
+  page.value.record
+    ? [
+        { label: __(page.value.route), route: { name: page.value.route } },
+        {
+          label: title.value,
+          route: { name: page.value.record, params: { name: props.name } },
+        },
+      ]
+    : [
+        {
+          label: __(page.value.label || page.value.route),
+          route: { name: page.value.route },
+        },
+      ],
+)
 
 async function save() {
   // editors save their text on blur

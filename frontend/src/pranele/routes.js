@@ -1,4 +1,4 @@
-import { travelPages } from './pages'
+import { settingsPages, travelPages } from './pages'
 
 // A list and a record route per travel page: /crm/quotes, /crm/quotes/<name>.
 export const travelRoutes = [
@@ -17,6 +17,13 @@ export const travelRoutes = [
       props: (route) => ({ doctype: page.doctype, name: route.params.name }),
     },
   ]),
+  // a settings doctype's one record: /crm/travel-settings
+  ...settingsPages.map((page) => ({
+    path: `/${page.path}`,
+    name: page.route,
+    component: () => import('./TravelRecord.vue'),
+    props: { doctype: page.doctype, name: page.doctype },
+  })),
   // a client's travellers, IDs and preferences: /crm/contacts/<name>/travellers
   {
     path: '/contacts/:name/travellers',

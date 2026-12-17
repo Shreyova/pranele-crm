@@ -64,10 +64,39 @@ export const travelPages = [
     record: 'Rate Contract',
     icon: 'receipt',
   },
+  {
+    doctype: 'Travel Agency',
+    path: 'agencies',
+    route: 'Agencies',
+    record: 'Agency',
+    icon: 'briefcase',
+  },
+  {
+    doctype: 'Agency Application',
+    path: 'agency-applications',
+    route: 'Agency Applications',
+    label: 'Agency applications',
+    record: 'Agency Application',
+    icon: 'file-check',
+  },
+]
+
+// Settings doctypes (one record each) that get a single page in CRM.
+export const settingsPages = [
+  {
+    doctype: 'Travel CRM Settings',
+    path: 'travel-settings',
+    route: 'Travel Settings',
+    label: 'Travel settings',
+    icon: 'settings',
+  },
 ]
 
 export function travelPage(doctype) {
-  return travelPages.find((page) => page.doctype === doctype)
+  return (
+    travelPages.find((page) => page.doctype === doctype) ||
+    settingsPages.find((page) => page.doctype === doctype)
+  )
 }
 
 // Sri's grouping: sales and pricing from the first enquiry to the approved
@@ -98,6 +127,14 @@ export const menuGroups = [
   {
     name: 'Suppliers',
     items: [{ route: 'Suppliers' }, { route: 'Rate Contracts' }],
+  },
+  {
+    name: 'Agency',
+    items: [
+      { route: 'Agencies' },
+      { route: 'Agency Applications' },
+      { route: 'Travel Settings' },
+    ],
   },
   {
     name: 'Follow-ups',
