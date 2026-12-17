@@ -19,6 +19,32 @@ class TimestampDiff(Function):
 		super().__init__("TIMESTAMPDIFF", unit, start, end, **kwargs)
 
 
+def scope_condition(table):
+	"""Extra condition that limits a dashboard query on `table` to the records the user may see.
+
+	Apps add theirs with the `crm_dashboard_scope` hook: a method taking (doctype, table) and
+	returning a query builder condition, or None to leave the table as it is. A multi-company
+	or multi-agency app uses it so the numbers count only the user's own records; the dashboard
+	queries are raw SQL, so Frappe's user permissions don't apply to them on their own."""
+	name = getattr(table, "_table_name", None)
+	if not isinstance(name, str) or not name.startswith("tab"):
+		return None
+	doctype = name[3:]
+	condition = None
+	for method in frappe.get_hooks("crm_dashboard_scope"):
+		extra = frappe.get_attr(method)(doctype, table)
+		if extra is not None:
+			condition = extra if condition is None else condition & extra
+	return condition
+
+
+def scoped_from(table):
+	"""frappe.qb.from_ with the apps' scope condition for the table, if any."""
+	query = frappe.qb.from_(table)
+	condition = scope_condition(table)
+	return query if condition is None else query.where(condition)
+
+
 @frappe.whitelist()
 def reset_to_default():
 	frappe.only_for("System Manager", True)
@@ -224,7 +250,7 @@ def get_total_leads(from_date: str | None = None, to_date: str | None = None, us
 		prev_cond = prev_cond & (Lead.lead_owner == user)
 
 	# Build query with CASE expressions
-	query = frappe.qb.from_(Lead).select(
+	query = scoped_from(Lead).select(
 		Count(Case().when(current_cond, Lead.name).else_(None)).as_("current_month_leads"),
 		Count(Case().when(prev_cond, Lead.name).else_(None)).as_("prev_month_leads"),
 	)
@@ -279,7 +305,7 @@ def get_ongoing_deals(from_date: str | None = None, to_date: str | None = None, 
 
 	# Build query with CASE expressions
 	query = (
-		frappe.qb.from_(Deal)
+		scoped_from(Deal)
 		.join(Status)
 		.on(Deal.status == Status.name)
 		.select(
@@ -343,7 +369,7 @@ def get_average_ongoing_deal_value(
 
 	# Build query with CASE expressions
 	query = (
-		frappe.qb.from_(Deal)
+		scoped_from(Deal)
 		.join(Status)
 		.on(Deal.status == Status.name)
 		.select(
@@ -396,7 +422,7 @@ def get_won_deals(from_date: str | None = None, to_date: str | None = None, user
 
 	# Build query with CASE expressions
 	query = (
-		frappe.qb.from_(Deal)
+		scoped_from(Deal)
 		.join(Status)
 		.on(Deal.status == Status.name)
 		.select(
@@ -456,7 +482,7 @@ def get_average_won_deal_value(
 
 	# Build query with CASE expressions
 	query = (
-		frappe.qb.from_(Deal)
+		scoped_from(Deal)
 		.join(Status)
 		.on(Deal.status == Status.name)
 		.select(
@@ -510,7 +536,7 @@ def get_average_deal_value(from_date: str | None = None, to_date: str | None = N
 
 	# Build query with CASE expressions
 	query = (
-		frappe.qb.from_(Deal)
+		scoped_from(Deal)
 		.join(Status)
 		.on(Deal.status == Status.name)
 		.select(
@@ -571,7 +597,7 @@ def get_average_time_to_close_a_lead(
 
 	# Build query
 	query = (
-		frappe.qb.from_(Deal)
+		scoped_from(Deal)
 		.join(Status)
 		.on(Deal.status == Status.name)
 		.left_join(Lead)
@@ -634,7 +660,7 @@ def get_average_time_to_close_a_deal(
 
 	# Build query
 	query = (
-		frappe.qb.from_(Deal)
+		scoped_from(Deal)
 		.join(Status)
 		.on(Deal.status == Status.name)
 		.left_join(Lead)
@@ -682,7 +708,7 @@ def get_sales_trend(from_date: str | None = None, to_date: str | None = None, us
 
 	# Build leads query
 	leads_query = (
-		frappe.qb.from_(Lead)
+		scoped_from(Lead)
 		.select(
 			Date(Lead.creation).as_("date"),
 			Count("*").as_("leads"),
@@ -699,7 +725,7 @@ def get_sales_trend(from_date: str | None = None, to_date: str | None = None, us
 
 	# Build deals query
 	deals_query = (
-		frappe.qb.from_(Deal)
+		scoped_from(Deal)
 		.join(Status)
 		.on(Deal.status == Status.name)
 		.select(
@@ -721,7 +747,7 @@ def get_sales_trend(from_date: str | None = None, to_date: str | None = None, us
 
 	# Wrap in outer query to aggregate by date
 	daily = (
-		frappe.qb.from_(union_query)
+		scoped_from(union_query)
 		.select(
 			DateFormat(union_query.date, "%Y-%m-%d").as_("date"),
 			Sum(union_query.leads).as_("leads"),
@@ -801,7 +827,7 @@ def get_forecasted_revenue(from_date: str | None = None, to_date: str | None = N
 	)
 
 	query = (
-		frappe.qb.from_(CRMDeal)
+		scoped_from(CRMDeal)
 		.join(CRMDealStatus)
 		.on(CRMDeal.status == CRMDealStatus.name)
 		.select(
@@ -875,7 +901,7 @@ def get_funnel_conversion(
 
 	CRMLead = DocType("CRM Lead")
 	query = (
-		frappe.qb.from_(CRMLead)
+		scoped_from(CRMLead)
 		.select(Count("*").as_("count"))
 		.where(Date(CRMLead.creation).between(from_date, to_date))
 	)
@@ -931,7 +957,7 @@ def get_deals_by_stage_axis(
 	CRMDealStatus = DocType("CRM Deal Status")
 
 	query = (
-		frappe.qb.from_(CRMDeal)
+		scoped_from(CRMDeal)
 		.join(CRMDealStatus)
 		.on(CRMDeal.status == CRMDealStatus.name)
 		.select(CRMDeal.status.as_("stage"), Count("*").as_("count"), CRMDealStatus.type.as_("status_type"))
@@ -980,7 +1006,7 @@ def get_deals_by_stage_donut(
 	CRMDealStatus = DocType("CRM Deal Status")
 
 	query = (
-		frappe.qb.from_(CRMDeal)
+		scoped_from(CRMDeal)
 		.join(CRMDealStatus)
 		.on(CRMDeal.status == CRMDealStatus.name)
 		.select(CRMDeal.status.as_("stage"), Count("*").as_("count"), CRMDealStatus.type.as_("status_type"))
@@ -1021,7 +1047,7 @@ def get_lost_deal_reasons(from_date: str | None = None, to_date: str | None = No
 	CRMDealStatus = DocType("CRM Deal Status")
 
 	query = (
-		frappe.qb.from_(CRMDeal)
+		scoped_from(CRMDeal)
 		.join(CRMDealStatus)
 		.on(CRMDeal.status == CRMDealStatus.name)
 		.select(CRMDeal.lost_reason.as_("reason"), Count("*").as_("count"))
@@ -1071,7 +1097,7 @@ def get_leads_by_source(from_date: str | None = None, to_date: str | None = None
 	CRMLead = DocType("CRM Lead")
 
 	query = (
-		frappe.qb.from_(CRMLead)
+		scoped_from(CRMLead)
 		.select(IfNull(CRMLead.source, "Empty").as_("source"), Count("*").as_("count"))
 		.where(Date(CRMLead.creation).between(from_date, to_date))
 		.groupby(CRMLead.source)
@@ -1109,7 +1135,7 @@ def get_deals_by_source(from_date: str | None = None, to_date: str | None = None
 	CRMDeal = DocType("CRM Deal")
 
 	query = (
-		frappe.qb.from_(CRMDeal)
+		scoped_from(CRMDeal)
 		.select(IfNull(CRMDeal.source, "Empty").as_("source"), Count("*").as_("count"))
 		.where(Date(CRMDeal.creation).between(from_date, to_date))
 		.groupby(CRMDeal.source)
@@ -1147,7 +1173,7 @@ def get_deals_by_territory(from_date: str | None = None, to_date: str | None = N
 	CRMDeal = DocType("CRM Deal")
 
 	query = (
-		frappe.qb.from_(CRMDeal)
+		scoped_from(CRMDeal)
 		.select(
 			IfNull(CRMDeal.territory, "Empty").as_("territory"),
 			Count("*").as_("deals"),
@@ -1208,7 +1234,7 @@ def get_deals_by_salesperson(
 	User = DocType("User")
 
 	query = (
-		frappe.qb.from_(CRMDeal)
+		scoped_from(CRMDeal)
 		.left_join(User)
 		.on(User.name == CRMDeal.deal_owner)
 		.select(
@@ -1282,13 +1308,16 @@ def get_furthest_stages(from_date, to_date, user: str | None = None, owners: lis
 	status = DocType("CRM Deal Status")
 
 	in_period = Date(deal.creation).between(from_date, to_date)
+	scoped = scope_condition(deal)
+	if scoped is not None:
+		in_period &= scoped
 	owned = owned_by(deal.deal_owner, user, owners)
 	if owned is not None:
 		in_period &= owned
 
 	def logged(column):
 		return (
-			frappe.qb.from_(log)
+			scoped_from(log)
 			.join(deal)
 			.on(log.parent == deal.name)
 			.select(log.parent.as_("deal"), log[column].as_("status"))
@@ -1297,7 +1326,7 @@ def get_furthest_stages(from_date, to_date, user: str | None = None, owners: lis
 
 	# A deal's first status is logged only as `from`, so both ends of each change count.
 	visits = (
-		frappe.qb.from_(deal)
+		scoped_from(deal)
 		.select(deal.name.as_("deal"), deal.status.as_("status"))
 		.where(in_period)
 		.union_all(logged("from"))
@@ -1305,7 +1334,7 @@ def get_furthest_stages(from_date, to_date, user: str | None = None, owners: lis
 	)
 	visit_deal, visit_status = Field("deal", table=visits), Field("status", table=visits)
 	return (
-		frappe.qb.from_(visits)
+		scoped_from(visits)
 		.join(status)
 		.on(status.name == visit_status)
 		.select(visit_deal, Max(status.position).as_("position"))
