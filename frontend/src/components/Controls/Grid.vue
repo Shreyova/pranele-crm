@@ -715,7 +715,10 @@ const addRow = () => {
   newRow['doctype'] = props.doctype
   newRow['parentfield'] = props.parentFieldname
   newRow['parenttype'] = props.parentDoctype
-  rows.value.push(newRow)
+  // Assign a new list rather than push: a new record in a create dialog has no list for
+  // this table yet, so `rows` is the local default and a push changes nothing the parent
+  // sees. Assigning hands the parent the list, and later edits then reach it.
+  rows.value = [...(rows.value || []), newRow]
   triggerOnRowAdd(newRow)
 }
 
