@@ -19,6 +19,7 @@ interface ValueAxisConfig {
 
 interface SeriesConfig {
   name: string
+  label?: string
   type: 'bar' | 'line' | 'area'
   color?: string
   axis?: 'y' | 'y2'
@@ -114,6 +115,7 @@ export function toAxisChartProps(config: AxisChartConfig): BarChartProps {
   const seriesConfig: Record<string, SeriesStyle> = {}
   series.forEach((s, i) => {
     seriesConfig[s.name] = {
+      label: s.label,
       type: s.type,
       color: s.color || config.colors?.[i],
       showDataLabels: s.showDataLabels,
