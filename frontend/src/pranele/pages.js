@@ -102,6 +102,9 @@ export function travelPage(doctype) {
 // Sri's grouping: sales and pricing from the first enquiry to the approved
 // quote, then the trip itself, then suppliers. CRM's follow-ups come last.
 // An item names a route; a route this build does not have is left out.
+// `for: 'admin'` items show only to the Pranele admin (System Manager);
+// `for: 'manager'` items also to agency owners (Sales Manager), with
+// `ownLabel` as their label for owners.
 export const menuGroups = [
   { name: null, items: [{ route: 'Home' }, { route: 'Dashboard' }] },
   {
@@ -131,9 +134,9 @@ export const menuGroups = [
   {
     name: 'Agency',
     items: [
-      { route: 'Agencies' },
-      { route: 'Agency Applications' },
-      { route: 'Travel Settings' },
+      { route: 'Agencies', for: 'manager', ownLabel: 'My agency' },
+      { route: 'Agency Applications', for: 'admin' },
+      { route: 'Travel Settings', for: 'admin' },
     ],
   },
   {

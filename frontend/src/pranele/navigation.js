@@ -4,8 +4,13 @@ import { menuGroups, settingsPages, travelPages } from './pages'
  * The sidebar's sections in Sri's groups. `links` are CRM's own navigation
  * items (label, icon, route) for this screen size; a group item that is not
  * among them or among the travel pages is left out, and so is an empty group.
+ * `role` says which `for` items show: { admin, manager } booleans.
  */
-export function menuSections(links, hasRoute) {
+export function menuSections(links, hasRoute, role = {}) {
+  const shown = (item) =>
+    !item.for ||
+    role.admin ||
+    (item.for === 'manager' && role.manager)
   const known = Object.fromEntries(links.map((link) => [link.route, link]))
   for (const page of [...travelPages, ...settingsPages]) {
     known[page.route] ??= {
@@ -20,9 +25,14 @@ export function menuSections(links, hasRoute) {
       hideLabel: !group.name,
       opened: true,
       views: group.items
-        .filter((item) => known[item.route] && hasRoute(item.route))
+        .filter(
+          (item) => known[item.route] && hasRoute(item.route) && shown(item),
+        )
         .map((item) => ({
-          label: item.label || known[item.route].label,
+          label:
+            (!role.admin && item.ownLabel) ||
+            item.label ||
+            known[item.route].label,
           icon: known[item.route].icon,
           key: item.route,
           to: { name: item.route },
