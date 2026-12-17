@@ -72,6 +72,7 @@ import { getMeta } from '@/stores/meta'
 import { formatDate, timeAgo } from '@/utils'
 import { dealTab, travelPage } from './pages'
 import { statusColor } from './cells'
+import { withDealDetails } from './dealDefaults'
 import { Badge, LoadingIndicator, createListResource } from 'frappe-ui'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
@@ -114,11 +115,13 @@ function detail(record, field) {
 
 const { showModal } = useDoctypeModal()
 
-function createRecord() {
+async function createRecord() {
   showModal({
     doctype: tab.value.doctype,
     title: page.value.record,
-    defaults: { [tab.value.link]: props.deal },
+    defaults: await withDealDetails(tab.value.doctype, {
+      [tab.value.link]: props.deal,
+    }),
     callbacks: {
       afterInsert: (doc) =>
         doc?.name

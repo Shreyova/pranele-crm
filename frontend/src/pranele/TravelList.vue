@@ -66,6 +66,7 @@ import { useDoctypeModal } from '@/composables/doctypeModal'
 import TravelListView from './TravelListView.vue'
 import { travelPage } from './pages'
 import { getTravelCell } from './cells'
+import { withDealDetails } from './dealDefaults'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -109,11 +110,11 @@ function openRecord(name) {
 
 const { showModal } = useDoctypeModal()
 
-function createRecord(defaults = {}) {
+async function createRecord(defaults = {}) {
   showModal({
     doctype: props.doctype,
     title: page.value.record,
-    defaults,
+    defaults: await withDealDetails(props.doctype, defaults),
     callbacks: {
       afterInsert: (doc) =>
         doc?.name ? openRecord(doc.name) : list.value.reload(),
