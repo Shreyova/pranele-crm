@@ -43,9 +43,10 @@
           'HTML',
           'Geolocation',
           'Text Editor',
+          'Table',
         ].includes(field.fieldtype)
       "
-      v-model="data[field.fieldname]"
+      :modelValue="readOnlyValue"
       type="text"
       :placeholder="getPlaceholder(field)"
       :disabled="true"
@@ -58,6 +59,7 @@
       :doctype="field.options"
       :parentDoctype="doctype"
       :parentFieldname="field.fieldname"
+      :readOnly="Boolean(field.read_only)"
     />
     <Select
       v-else-if="field.fieldtype === 'Select' && hasOptionIcons"
@@ -382,6 +384,7 @@ import {
   applyStateFieldOptions,
 } from '@/utils/fieldTransforms'
 import { isFetchedFromLink } from '@/utils/fetchFrom'
+import { linkTitle } from '@/utils/linkTitle'
 import { usersStore } from '@/stores/users'
 import { useDocument } from '@/data/document'
 import { injectEnrichedFieldnames } from '@/data/enrichedFields'
@@ -616,6 +619,15 @@ const field = computed(() => {
 
   _field.visible = isFieldVisible(_field, scriptHidden)
   return _field
+})
+
+// a read-only link shows the record's title where its doctype has one, not its ID
+const readOnlyValue = computed(() => {
+  const value = data.value[field.value.fieldname]
+  const { fieldtype, options } = field.value
+  if (fieldtype === 'Link') return linkTitle(options, value)
+  if (fieldtype === 'Dynamic Link') return linkTitle(data.value[options], value)
+  return value
 })
 
 const hasOptionIcons = computed(() =>
