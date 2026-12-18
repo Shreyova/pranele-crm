@@ -16,7 +16,7 @@
       ref="autocomplete"
       :button-id="controlId"
       v-model="value"
-      :options="options.data"
+      :options="shownOptions"
       :size="attrs.size || 'sm'"
       :variant="props.variant"
       :placeholder="attrs.placeholder"
@@ -79,6 +79,7 @@
 <script setup>
 import Autocomplete from '@/components/frappe-ui/Autocomplete.vue'
 import { isTranslatable } from '@/utils'
+import { hasLinkTitle, linkTitle, setLinkTitle } from '@/utils/linkTitle'
 import { watchDebounced } from '@vueuse/core'
 import { createResource } from 'frappe-ui'
 import { useAttrs, computed, ref, useId } from 'vue'
@@ -143,6 +144,7 @@ const options = createResource({
   params: searchParams(text.value, props.filters),
   transform: (data) => {
     let allData = data.map((option) => {
+      setLinkTitle(props.doctype, option.value, option.label)
       return {
         label: option.label || option.value,
         value: option.value,
@@ -158,6 +160,16 @@ const options = createResource({
     }
     return allData
   },
+})
+
+// The search lists only its first results, so the chosen record is often not among them and
+// would show as its ID. Add it, by its title for a doctype that shows titles in links.
+const shownOptions = computed(() => {
+  const data = options.data || []
+  const current = value.value
+  if (!current || !hasLinkTitle(props.doctype)) return data
+  if (data.some((option) => option.value === current)) return data
+  return [{ label: linkTitle(props.doctype, current), value: current }, ...data]
 })
 
 function stripHtml(html) {

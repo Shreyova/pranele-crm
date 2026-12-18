@@ -16,6 +16,7 @@
           class="inline-flex items-center justify-center border-r border-outline-gray-2 h-8 p-2 w-12 shrink-0"
         >
           <Checkbox
+            v-if="!readOnly"
             class="cursor-pointer duration-300"
             :modelValue="allRowsSelected"
             @click.stop="toggleSelectAllRows($event.target.checked)"
@@ -70,6 +71,7 @@
           :delay="isTouchScreenDevice() ? 200 : 0"
           group="rows"
           item-key="name"
+          :disabled="readOnly"
           @end="reorder"
         >
           <template #item="{ element: row, index }">
@@ -77,7 +79,7 @@
               class="grid-row flex cursor-pointer items-center border-b border-outline-elevation-2 bg-surface-elevation-2 last:rounded-b-4 last:border-b-0"
               @click.stop="
                 () => {
-                  if (!gridSettings.editable_grid) {
+                  if (!gridSettings.editable_grid && !readOnly) {
                     showRowList[index] = true
                   }
                 }
@@ -87,6 +89,7 @@
                 class="grid-row-checkbox inline-flex h-9.5 items-center bg-surface-base justify-center border-r border-outline-elevation-2 p-2 w-12 shrink-0"
               >
                 <Checkbox
+                  v-if="!readOnly"
                   class="cursor-pointer duration-300"
                   :modelValue="selectedRows.has(row.name)"
                   @click.stop="toggleSelectRow(row)"
@@ -133,7 +136,7 @@
                             'Text Editor',
                           ].includes(field.fieldtype)
                         "
-                        v-model="row[field.fieldname]"
+                        :modelValue="readOnlyValue(field, row)"
                         type="text"
                         :placeholder="field.placeholder"
                         :disabled="true"
@@ -419,6 +422,7 @@
                 class="edit-row flex items-center justify-center w-12 shrink-0"
               >
                 <Button
+                  v-if="!readOnly"
                   :tooltip="__('Edit Row')"
                   class="rounded-4 border-0 !text-ink-gray-7"
                   variant="outline"
@@ -449,7 +453,7 @@
       </div>
     </div>
 
-    <div v-if="fields?.length" class="mt-2 flex flex-row gap-2">
+    <div v-if="fields?.length && !readOnly" class="mt-2 flex flex-row gap-2">
       <Button
         v-if="showDeleteBtn"
         :label="__('Delete')"
@@ -504,6 +508,7 @@ import { usersStore } from '@/stores/users'
 import { getMeta } from '@/stores/meta'
 import { parseLinkFilters } from '@/utils/fieldTransforms'
 import { isFetchedFromLink } from '@/utils/fetchFrom'
+import { linkTitle } from '@/utils/linkTitle'
 import { createDocument } from '@/composables/document'
 import {
   FormControl,
@@ -524,6 +529,8 @@ const props = defineProps({
   parentDoctype: { type: String, required: true },
   parentFieldname: { type: String, required: true },
   overrides: { type: Object, default: () => ({}) },
+  // the person may see the table but not change it (a field above their permission level)
+  readOnly: { type: Boolean, default: false },
 })
 
 const restrictedFieldTypes = [
@@ -577,8 +584,20 @@ function getRowFieldObj(field, row) {
   if (colOverrides) Object.assign(merged, colOverrides)
   if (rowOverrides) Object.assign(merged, rowOverrides)
 
+  if (props.readOnly) merged.read_only = 1
   merged.disabled = Boolean(merged.read_only || isFetchedFromLink(merged, row))
   return merged
+}
+
+// a read-only link shows the record's title where its doctype has one, not its ID
+function readOnlyValue(field, row) {
+  const value = row[field.fieldname]
+  if (value && (field.fieldtype === 'User' || field.options === 'User'))
+    return getUser(value)?.full_name || value
+  if (field.fieldtype === 'Link') return linkTitle(field.options, value)
+  if (field.fieldtype === 'Dynamic Link')
+    return linkTitle(row[field.options], value)
+  return value
 }
 
 const showRowList = ref(new Array(rows.value?.length || []).fill(false))

@@ -3,6 +3,7 @@
 
 import frappe
 from frappe import _, get_installed_apps
+from frappe.boot import get_link_title_doctypes
 from frappe.integrations.frappe_providers.frappecloud_billing import is_fc_site
 from frappe.translate import get_messages_for_boot, get_translated_doctypes
 from frappe.utils import cint, get_system_timezone
@@ -100,6 +101,7 @@ def get_boot():
 			"connector_return_pending": has_pending_return(),
 			"cloud_settings": get_cloud_settings(),
 			"translated_doctypes": get_translated_doctypes(),
+			"link_title_doctypes": get_link_title_doctypes(),
 			"translated_messages": get_messages_for_boot(),
 			"timezone": {
 				"system": get_system_timezone(),
