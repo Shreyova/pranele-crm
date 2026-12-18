@@ -1,6 +1,7 @@
 // Pranele: the travel desk's pages inside CRM, and Sri's menu groups.
 // Everything Pranele adds to the CRM frontend lives in this folder, so an
-// upstream sync touches only router.js and AppSidebar.vue (one line each).
+// upstream sync touches only one-line hooks in router.js, AppSidebar.vue, main.js
+// (theme.css, the Saffron accent), Deal.vue and Activities.vue.
 
 // One entry per travel doctype that gets a list and a record page in CRM.
 // `route` is the list's route name (and its breadcrumb); `record` the record's.

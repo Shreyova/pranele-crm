@@ -1,4 +1,5 @@
 import './index.css'
+import './pranele/theme.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'

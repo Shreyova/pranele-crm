@@ -4,6 +4,7 @@
       v-for="action in normalActions"
       :key="action.label"
       :label="action.label"
+      :variant="action.variant"
       @click="action.onClick(close)"
     >
       <template v-if="action.icon" #prefix>
@@ -19,6 +20,7 @@
       <Dropdown v-slot="{ open }" :options="g.action">
         <Button
           :label="g.label"
+          :variant="g.variant"
           :iconRight="open ? 'lucide-chevron-up' : 'lucide-chevron-down'"
         />
       </Dropdown>
@@ -63,6 +65,7 @@ const groupedWithLabelActions = computed(() => {
       } else {
         _actions.push({
           label: action.buttonLabel,
+          variant: action.variant,
           action: [action],
         })
       }
