@@ -46,7 +46,7 @@ import { useDocument } from '@/data/document'
 import { getMeta } from '@/stores/meta'
 import { travelPage } from './pages'
 import { Breadcrumbs, createResource, toast } from 'frappe-ui'
-import { computed, nextTick } from 'vue'
+import { computed, nextTick, watch } from 'vue'
 
 const props = defineProps({
   doctype: { type: String, required: true },
@@ -73,9 +73,51 @@ const title = computed(() => {
 })
 
 // a settings page has no list, so it is its own only crumb
+// the record a travel record belongs to, so its crumbs read
+// Trip Requests > the request > Quotes > the quote, and no "Open" button is needed
+const parent = computed(() => {
+  const doc = document.doc || {}
+  if (doc.deal) return { doctype: 'CRM Deal', name: doc.deal, fields: ['organization', 'lead_name'] }
+  if (doc.trip && props.doctype !== 'Trip')
+    return { doctype: 'Trip', name: doc.trip, fields: ['client_name'] }
+  return null
+})
+
+// the parent's own name (the family or client), not its id
+const parentTitle = createResource({
+  url: 'frappe.client.get_value',
+  makeParams: () => ({
+    doctype: parent.value.doctype,
+    filters: parent.value.name,
+    fieldname: parent.value.fields,
+  }),
+  transform: (r) => Object.values(r || {}).find(Boolean),
+})
+watch(
+  () => parent.value?.name,
+  (name) => name && parentTitle.reload(),
+  { immediate: true },
+)
+
+const parentCrumbs = computed(() => {
+  const p = parent.value
+  if (!p) return []
+  const label = parentTitle.data || p.name
+  return p.doctype === 'CRM Deal'
+    ? [
+        { label: __('Trip Requests'), route: { name: 'Deals' } },
+        { label, route: { name: 'Deal', params: { dealId: p.name } } },
+      ]
+    : [
+        { label: __('Trips'), route: { name: 'Trips' } },
+        { label, route: { name: 'Trip', params: { name: p.name } } },
+      ]
+})
+
 const breadcrumbs = computed(() =>
   page.value.record
     ? [
+        ...parentCrumbs.value,
         { label: __(page.value.route), route: { name: page.value.route } },
         {
           label: title.value,

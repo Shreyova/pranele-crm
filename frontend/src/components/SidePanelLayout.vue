@@ -695,32 +695,32 @@ function checkChange(value, df) {
   margin: 2px;
 }
 
-/* Textarea renders no wrapper, so `form-control` lands on the element itself;
-   the inputs sit inside one. Both shapes need the transparent treatment —
-   without it the textarea keeps the forms-plugin's white base background. */
-:deep(.form-control input),
-:deep(textarea.form-control),
-:deep(.form-control button),
+/* Pranele: side-panel fields use the outline look, a white box with a thin
+   border, like every other text field. Textarea renders no wrapper, so
+   `form-control` lands on the element itself; the inputs sit inside one.
+   Read-only fields keep their grey fill. */
+:deep(.form-control input:not(:disabled):not([readonly])),
+:deep(textarea.form-control:not(:disabled):not([readonly])),
+:deep(.form-control button:not(:disabled)),
 :deep(.attach-control),
 :deep(.geolocation-control),
 .dropdown-button {
-  border-color: transparent;
-  background: transparent;
+  border: 1px solid var(--outline-gray-2);
+  background: var(--surface-base, #fff);
 }
 
-:deep(.form-control input),
-:deep(textarea.form-control) {
-  border-width: 1px;
-  border-color: transparent;
+:deep(.form-control input:not(:disabled):not([readonly]):hover),
+:deep(textarea.form-control:not(:disabled):not([readonly]):hover),
+:deep(.form-control button:not(:disabled):hover) {
+  border-color: var(--outline-gray-3);
 }
 
 :deep(.form-control button) {
   gap: 0;
 }
 
-:deep(button.select-control:hover),
 :deep(button.select-control:focus) {
-  background-color: var(--surface-gray-1);
+  border-color: var(--pranele-accent, var(--outline-gray-4));
 }
 
 :deep(.checkbox-control [data-slot='control']) {

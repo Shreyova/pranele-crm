@@ -1,0 +1,49 @@
+/* Pranele: one accent, Pranele Blue (#2563eb, the same blue as the Pranele
+   hotel app), for everything you act on.
+   Frappe UI has no accent setting, and its grey-10 colour also paints
+   tooltips and toasts, so the accent is set only on the controls below by
+   redefining Frappe UI's colour variables on them. Light theme only. */
+
+:root:not([data-theme='dark']) {
+  --pranele-accent: #2563eb;
+  --pranele-accent-hover: #1f53c5;
+  --pranele-accent-active: #1c4ab0;
+  --pranele-accent-tint: #dbe7fc;
+}
+
+/* main buttons (solid gray): Save, Create, Send */
+:root:not([data-theme='dark']) button.bg-surface-gray-10,
+/* switches that are on, ticked boxes, picked radio buttons */
+:root:not([data-theme='dark']) button[role='switch'],
+:root:not([data-theme='dark']) input[type='checkbox'],
+:root:not([data-theme='dark']) [role='radio'] {
+  --surface-gray-10: var(--pranele-accent);
+  --surface-gray-9: var(--pranele-accent-hover);
+  --surface-gray-8: var(--pranele-accent-active);
+}
+
+/* the page you are on: its icon in the accent */
+:root:not([data-theme='dark']) [data-state='active'].group\/sidebar-item svg,
+:root:not([data-theme='dark']) [data-state='active'].group\/sidebar-item [class*='lucide-'] {
+  color: var(--pranele-accent);
+}
+
+/* the field you are typing in: an accent border and a soft ring */
+:root:not([data-theme='dark']) input.focus\:border-outline-gray-4:focus,
+:root:not([data-theme='dark']) textarea.focus\:border-outline-gray-4:focus,
+:root:not([data-theme='dark']) select.focus\:border-outline-gray-4:focus {
+  border-color: var(--pranele-accent);
+  box-shadow: 0 0 0 2px var(--pranele-accent-tint);
+}
+
+/* No grey boxes: text fields, pickers and secondary buttons are white with
+   a thin border (Frappe UI's outline look) instead of grey-filled. */
+:root:not([data-theme='dark']) :is(input, textarea, select, button).bg-surface-gray-2 {
+  --surface-gray-2: var(--surface-base, #fff);
+  --surface-gray-3: var(--surface-base, #fff);
+  border: 1px solid var(--outline-gray-2);
+}
+
+:root:not([data-theme='dark']) :is(input, textarea, select, button).bg-surface-gray-2:hover {
+  border-color: var(--outline-gray-3);
+}

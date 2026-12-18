@@ -23,7 +23,8 @@ export function menuSections(links, hasRoute, role = {}) {
     .map((group) => ({
       name: group.name || 'All Views',
       hideLabel: !group.name,
-      opened: true,
+      icon: group.icon,
+      opened: group.opened ?? true,
       views: group.items
         .filter(
           (item) => known[item.route] && hasRoute(item.route) && shown(item),
