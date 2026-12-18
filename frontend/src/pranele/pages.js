@@ -10,7 +10,7 @@ export const travelPages = [
     doctype: 'Price Request',
     path: 'price-requests',
     route: 'Price Requests',
-    label: 'Price requests',
+    label: 'Price Requests',
     record: 'Price Request',
     icon: 'tag',
   },
@@ -39,7 +39,7 @@ export const travelPages = [
     doctype: 'Booking Request',
     path: 'booking-requests',
     route: 'Booking Requests',
-    label: 'Booking requests',
+    label: 'Booking Requests',
     record: 'Booking Request',
     icon: 'calendar-check',
   },
@@ -47,7 +47,8 @@ export const travelPages = [
     doctype: 'Trip Issue',
     path: 'concerns',
     route: 'Concerns',
-    record: 'Concern',
+    label: 'Traveller Concerns',
+    record: 'Traveller Concern',
     icon: 'life-buoy',
   },
   {
@@ -61,7 +62,7 @@ export const travelPages = [
     doctype: 'Rate Contract',
     path: 'rate-contracts',
     route: 'Rate Contracts',
-    label: 'Rate contracts',
+    label: 'Rate Contracts',
     record: 'Rate Contract',
     icon: 'receipt',
   },
@@ -76,7 +77,7 @@ export const travelPages = [
     doctype: 'Agency Application',
     path: 'agency-applications',
     route: 'Agency Applications',
-    label: 'Agency applications',
+    label: 'Agency Applications',
     record: 'Agency Application',
     icon: 'file-check',
   },
@@ -88,7 +89,7 @@ export const settingsPages = [
     doctype: 'Travel CRM Settings',
     path: 'travel-settings',
     route: 'Travel Settings',
-    label: 'Travel settings',
+    label: 'Travel Settings',
     icon: 'settings',
   },
 ]
@@ -109,12 +110,13 @@ export function travelPage(doctype) {
 export const menuGroups = [
   { name: null, items: [{ route: 'Home' }, { route: 'Dashboard' }] },
   {
-    name: 'Sales & pricing',
+    name: 'Sales & Pricing',
+    icon: 'indian-rupee',
     items: [
       { route: 'Leads', label: 'Enquiries' },
-      { route: 'Deals', label: 'Trip requests' },
-      { route: 'Organizations', label: 'Families / Companies' },
-      { route: 'Contacts', label: 'Contacts' },
+      { route: 'Deals', label: 'Trip Requests' },
+      { route: 'Organizations', label: 'Families & Companies' },
+      { route: 'Contacts', label: 'Clients' },
       { route: 'Price Requests' },
       { route: 'Quotes' },
       { route: 'Packages' },
@@ -122,6 +124,7 @@ export const menuGroups = [
   },
   {
     name: 'Trips',
+    icon: 'plane',
     items: [
       { route: 'Trips' },
       { route: 'Booking Requests' },
@@ -130,18 +133,22 @@ export const menuGroups = [
   },
   {
     name: 'Suppliers',
+    icon: 'truck',
     items: [{ route: 'Suppliers' }, { route: 'Rate Contracts' }],
   },
   {
     name: 'Agency',
+    icon: 'building-2',
     items: [
-      { route: 'Agencies', for: 'manager', ownLabel: 'My agency' },
+      { route: 'Agencies', for: 'manager', ownLabel: 'My Agency' },
       { route: 'Agency Applications', for: 'admin' },
       { route: 'Travel Settings', for: 'admin' },
     ],
   },
   {
-    name: 'Follow-ups',
+    name: 'Follow-Ups',
+    icon: 'list-checks',
+    opened: false,
     items: [{ route: 'Tasks' }, { route: 'Notes' }, { route: 'Call Logs' }],
   },
 ]
@@ -158,7 +165,7 @@ export const dealTabs = [
     details: ['version'],
   },
   {
-    name: 'Price requests',
+    name: 'Price Requests',
     doctype: 'Price Request',
     link: 'deal',
     icon: 'tag',

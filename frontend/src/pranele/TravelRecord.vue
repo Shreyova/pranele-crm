@@ -73,9 +73,27 @@ const title = computed(() => {
 })
 
 // a settings page has no list, so it is its own only crumb
+// the record a travel record belongs to, so its crumbs read
+// Trip Requests > the request > Quotes > the quote, and no "Open" button is needed
+const parentCrumbs = computed(() => {
+  const doc = document.doc || {}
+  if (doc.deal)
+    return [
+      { label: __('Trip Requests'), route: { name: 'Deals' } },
+      { label: doc.deal, route: { name: 'Deal', params: { dealId: doc.deal } } },
+    ]
+  if (doc.trip && props.doctype !== 'Trip')
+    return [
+      { label: __('Trips'), route: { name: 'Trips' } },
+      { label: doc.trip, route: { name: 'Trip', params: { name: doc.trip } } },
+    ]
+  return []
+})
+
 const breadcrumbs = computed(() =>
   page.value.record
     ? [
+        ...parentCrumbs.value,
         { label: __(page.value.route), route: { name: page.value.route } },
         {
           label: title.value,

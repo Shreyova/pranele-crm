@@ -117,6 +117,11 @@
                     :class="{ 'rotate-90': opened }"
                     aria-hidden="true"
                   />
+                  <Icon
+                    v-if="section.icon"
+                    :icon="section.icon"
+                    class="size-4 shrink-0 text-ink-gray-6"
+                  />
                   <span class="truncate">{{ __(section.name) }}</span>
                 </span>
               </SidebarLabel>
