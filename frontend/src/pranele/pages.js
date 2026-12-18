@@ -138,7 +138,7 @@ export const menuGroups = [
   },
   {
     name: 'Agency',
-    icon: 'building-2',
+    icon: 'building',
     items: [
       { route: 'Agencies', for: 'manager', ownLabel: 'My Agency' },
       { route: 'Agency Applications', for: 'admin' },
