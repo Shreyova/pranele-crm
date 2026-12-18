@@ -1,13 +1,14 @@
-/* Pranele: one warm accent, deep Saffron, for everything you act on.
+/* Pranele: one accent, Pranele Blue (#2563eb, the same blue as the Pranele
+   hotel app), for everything you act on.
    Frappe UI has no accent setting, and its grey-10 colour also paints
    tooltips and toasts, so the accent is set only on the controls below by
    redefining Frappe UI's colour variables on them. Light theme only. */
 
 :root:not([data-theme='dark']) {
-  --pranele-accent: #b95300;
-  --pranele-accent-hover: #a84a05;
-  --pranele-accent-active: #9a4204;
-  --pranele-accent-tint: #fdeedf;
+  --pranele-accent: #2563eb;
+  --pranele-accent-hover: #1f53c5;
+  --pranele-accent-active: #1c4ab0;
+  --pranele-accent-tint: #dbe7fc;
 }
 
 /* main buttons (solid gray): Save, Create, Send */
@@ -33,4 +34,16 @@
 :root:not([data-theme='dark']) select.focus\:border-outline-gray-4:focus {
   border-color: var(--pranele-accent);
   box-shadow: 0 0 0 2px var(--pranele-accent-tint);
+}
+
+/* No grey boxes: text fields, pickers and secondary buttons are white with
+   a thin border (Frappe UI's outline look) instead of grey-filled. */
+:root:not([data-theme='dark']) :is(input, textarea, select, button).bg-surface-gray-2 {
+  --surface-gray-2: var(--surface-base, #fff);
+  --surface-gray-3: var(--surface-base, #fff);
+  border: 1px solid var(--outline-gray-2);
+}
+
+:root:not([data-theme='dark']) :is(input, textarea, select, button).bg-surface-gray-2:hover {
+  border-color: var(--outline-gray-3);
 }
