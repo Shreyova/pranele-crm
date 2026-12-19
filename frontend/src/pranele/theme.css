@@ -79,6 +79,7 @@
 #app-header > header > div:last-child {
   flex-shrink: 0;
   padding-right: 0.75rem;
+}
 
 /* White surfaces (light theme): the sidebar and the list's header row are
    white, set apart by thin lines instead of grey panels. The open page in
