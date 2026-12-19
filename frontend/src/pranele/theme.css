@@ -2,7 +2,8 @@
    hotel app), for everything you act on.
    Frappe UI has no accent setting, and its grey-10 colour also paints
    tooltips and toasts, so the accent is set only on the controls below by
-   redefining Frappe UI's colour variables on them. Light theme only. */
+   redefining Frappe UI's colour variables on them. The accent is light theme
+   only; the outline fields below are in both themes. */
 
 :root:not([data-theme='dark']) {
   --pranele-accent: #2563eb;
@@ -36,14 +37,20 @@
   box-shadow: 0 0 0 2px var(--pranele-accent-tint);
 }
 
-/* No grey boxes: text fields, pickers and secondary buttons are white with
-   a thin border (Frappe UI's outline look) instead of grey-filled. */
-:root:not([data-theme='dark']) :is(input, textarea, select, button).bg-surface-gray-2 {
+/* No grey boxes, in light and dark: text fields, pickers and secondary
+   buttons take the page colour with a thin border (Frappe UI's outline look)
+   instead of a grey fill. A read-only field has no fill and a dashed border. */
+:is(input, textarea, select, button).bg-surface-gray-2 {
   --surface-gray-2: var(--surface-base, #fff);
   --surface-gray-3: var(--surface-base, #fff);
   border: 1px solid var(--outline-gray-2);
 }
 
-:root:not([data-theme='dark']) :is(input, textarea, select, button).bg-surface-gray-2:hover {
+:is(input, textarea, select, button).bg-surface-gray-2:hover {
   border-color: var(--outline-gray-3);
+}
+
+:is(input, textarea, select).bg-surface-gray-1:disabled {
+  --surface-gray-1: transparent;
+  border: 1px dashed var(--outline-gray-3);
 }
