@@ -44,7 +44,7 @@ import CustomActions from '@/components/CustomActions.vue'
 import FieldLayout from '@/components/FieldLayout/FieldLayout.vue'
 import { useDocument } from '@/data/document'
 import { getMeta } from '@/stores/meta'
-import { travelPage } from './pages'
+import { routeLabel, travelPage } from './pages'
 import { Breadcrumbs, createResource, toast } from 'frappe-ui'
 import { computed, nextTick, watch } from 'vue'
 
@@ -91,7 +91,7 @@ const parentTitle = createResource({
     filters: parent.value.name,
     fieldname: parent.value.fields,
   }),
-  transform: (r) => Object.values(r || {}).find(Boolean),
+  transform: (r) => Object.values(r || {}).find(Boolean) || '',
 })
 watch(
   () => parent.value?.name,
@@ -118,7 +118,7 @@ const breadcrumbs = computed(() =>
   page.value.record
     ? [
         ...parentCrumbs.value,
-        { label: __(page.value.route), route: { name: page.value.route } },
+        { label: __(routeLabel(page.value.route)), route: { name: page.value.route } },
         {
           label: title.value,
           route: { name: page.value.record, params: { name: props.name } },
@@ -126,7 +126,7 @@ const breadcrumbs = computed(() =>
       ]
     : [
         {
-          label: __(page.value.label || page.value.route),
+          label: __(routeLabel(page.value.route)),
           route: { name: page.value.route },
         },
       ],

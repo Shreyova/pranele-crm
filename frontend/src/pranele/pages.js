@@ -183,3 +183,15 @@ export const dealTabs = [
 export function dealTab(name) {
   return dealTabs.find((tab) => tab.name === name)
 }
+
+// The name a list's breadcrumb shows: the same as its sidebar entry.
+export function routeLabel(routeName) {
+  const item = menuGroups
+    .flatMap((group) => group.items)
+    .find((item) => item.route === routeName && item.label)
+  return (
+    item?.label ||
+    travelPages.find((page) => page.route === routeName)?.label ||
+    routeName
+  )
+}
