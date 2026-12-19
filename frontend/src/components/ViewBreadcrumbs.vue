@@ -9,7 +9,7 @@
           : 'text-ink-gray-7',
       ]"
     >
-      {{ __(routeName) }}
+      {{ __(routeLabel(routeName)) }}
     </router-link>
     <span
       v-if="viewControls && viewControls.viewsDropdownOptions"
@@ -66,6 +66,7 @@
 <script setup>
 import Icon from '@/components/Icon.vue'
 import { Dropdown } from 'frappe-ui'
+import { routeLabel } from '@/pranele/pages'
 
 defineProps({
   routeName: { type: String, required: true },
