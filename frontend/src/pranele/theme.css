@@ -54,3 +54,29 @@
   --surface-gray-1: transparent;
   border: 1px dashed var(--outline-gray-3);
 }
+
+/* A narrow window: the breadcrumb shrinks (and cuts its long crumbs with "…")
+   so the page's buttons, Save included, stay on screen instead of pushing the
+   page into a sideways scroll. */
+#app-header {
+  min-width: 0;
+}
+#app-header > header {
+  min-width: 0;
+}
+#app-header > header > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+#app-header > header > div:first-child nav,
+#app-header > header > div:first-child ol {
+  min-width: 0;
+  overflow: hidden;
+}
+#app-header > header > div:first-child :is(a, button, span) {
+  white-space: nowrap;
+}
+#app-header > header > div:last-child {
+  flex-shrink: 0;
+  padding-right: 0.75rem;
+}
