@@ -79,4 +79,34 @@
 #app-header > header > div:last-child {
   flex-shrink: 0;
   padding-right: 0.75rem;
+
+/* White surfaces (light theme): the sidebar and the list's header row are
+   white, set apart by thin lines instead of grey panels. The open page in
+   the sidebar gets a pale accent tint instead of a raised white card. */
+:root:not([data-theme='dark']) {
+  --pranele-accent-wash: #eef3fe;
+}
+
+:root:not([data-theme='dark']) nav.bg-surface-sidebar,
+:root:not([data-theme='dark']) div:has(> nav.bg-surface-sidebar) {
+  background-color: var(--surface-base, #fff);
+}
+
+:root:not([data-theme='dark']) .group\/sidebar-item.shadow-sm {
+  background-color: var(--pranele-accent-wash);
+  box-shadow: none;
+  color: var(--pranele-accent);
+  font-weight: 500;
+}
+
+:root:not([data-theme='dark']) div.grid.bg-surface-gray-2.rounded-4 {
+  background-color: transparent;
+  border-bottom: 1px solid var(--outline-gray-2);
+  border-radius: 0;
+}
+
+/* the small grey chips: keyboard shortcuts and the page-size picker */
+:root:not([data-theme='dark']) span.bg-surface-gray-2.rounded-1,
+:root:not([data-theme='dark']) div.bg-surface-gray-2:not(.grid):not([class*='h-']) {
+  background-color: transparent;
 }
