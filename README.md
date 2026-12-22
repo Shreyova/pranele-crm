@@ -15,7 +15,7 @@ This is Pranele's fork of [Frappe CRM](https://github.com/frappe/crm). Users see
 | App | Repository | What it holds |
 | --- | --- | --- |
 | `crm` | this repository | Frappe CRM with Pranele's branding, the Agency menu, travel pages in the sidebar, and display fixes |
-| `pranele_travel` | [Shreyova/pranele_travel](https://github.com/Shreyova/pranele_travel) | The travel features: trips, suppliers and rates, packages, quotes, itineraries, booking requests and the client quote page |
+| `pranele_travel` | [Shreyova/pranele-travel](https://github.com/Shreyova/pranele-travel) | The travel features: trips, suppliers and rates, packages, quotes, itineraries, booking requests and the client quote page |
 
 We keep this fork as small as we can. Travel features go in `pranele_travel`; this repository only holds changes that can't be made from outside the CRM.
 
@@ -37,7 +37,7 @@ On a Frappe 16 bench:
 
 ```bash
 bench get-app https://github.com/Shreyova/pranele-crm --branch pranele
-bench get-app https://github.com/Shreyova/pranele_travel --branch main
+bench get-app https://github.com/Shreyova/pranele-travel --branch main
 bench --site your-site install-app crm
 bench --site your-site install-app pranele_travel
 bench --site your-site migrate
@@ -45,7 +45,7 @@ bench --site your-site migrate
 
 On Frappe Cloud, add both repositories to the bench group on those branches, deploy, then install both apps on the site.
 
-For a full local test setup, follow [Run it on your own machine](https://github.com/Shreyova/pranele_travel#run-it-on-your-own-machine) in the pranele_travel README.
+For a full local test setup, follow [Run it on your own machine](https://github.com/Shreyova/pranele-travel#run-it-on-your-own-machine) in the pranele_travel README.
 
 ## Development
 
