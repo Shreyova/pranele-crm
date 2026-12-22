@@ -10,7 +10,7 @@ Thank you for helping. Developers, designers, translators and people who run hot
 
 ## Set up
 
-Follow [Run it on your own machine](https://github.com/Shreyova/pranele_travel#run-it-on-your-own-machine) in the pranele_travel README, then run `pre-commit install` in `apps/crm`. Read [AGENTS.md](AGENTS.md) for where code goes and the rules for API methods.
+Follow [Run it on your own machine](https://github.com/Shreyova/pranele-travel#run-it-on-your-own-machine) in the pranele_travel README, then run `pre-commit install` in `apps/crm`. Read [AGENTS.md](AGENTS.md) for where code goes and the rules for API methods.
 
 ## Workflow
 
@@ -42,7 +42,7 @@ Run `pre-commit run --all-files` before you push. Never add a line to `crm/api/a
 
 ## Upstream
 
-This is a fork of [Frappe CRM](https://github.com/frappe/crm). Put travel features in [pranele_travel](https://github.com/Shreyova/pranele_travel), not here. Only change CRM code when it can't be done from outside, and keep those changes small so upstream syncs stay easy. Upstream syncs are merged from a Frappe CRM release tag on a `sync/upstream-YYYY-MM-DD` branch.
+This is a fork of [Frappe CRM](https://github.com/frappe/crm). Put travel features in [pranele_travel](https://github.com/Shreyova/pranele-travel), not here. Only change CRM code when it can't be done from outside, and keep those changes small so upstream syncs stay easy. Upstream syncs are merged from a Frappe CRM release tag on a `sync/upstream-YYYY-MM-DD` branch.
 
 ## Licence
 
