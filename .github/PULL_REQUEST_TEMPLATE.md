@@ -14,7 +14,7 @@ Closes #
 
 ## Checklist
 
-- [ ] The pull request targets `pranele`
+- [ ] The pull request targets `main`
 - [ ] The title follows [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `chore:`)
 - [ ] One concern, small diff, no unrelated reformatting
 - [ ] Tests pass (cd frontend && yarn test:run; bench run-tests --app crm)
