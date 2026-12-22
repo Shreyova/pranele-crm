@@ -36,7 +36,7 @@ Everything else is Frappe CRM. Its features and documentation are at [docs.frapp
 On a Frappe 16 bench:
 
 ```bash
-bench get-app https://github.com/Shreyova/pranele-crm --branch pranele
+bench get-app https://github.com/Shreyova/pranele-crm --branch main
 bench get-app https://github.com/Shreyova/pranele-travel --branch main
 bench --site your-site install-app crm
 bench --site your-site install-app pranele_travel
@@ -49,14 +49,14 @@ For a full local test setup, follow [Run it on your own machine](https://github.
 
 ## Development
 
-- Pull requests target the `pranele` branch, not `develop` (that is upstream's).
+- Pull requests target `main`. The `develop` and `upstream-main` branches are upstream Frappe CRM's.
 - Read [AGENTS.md](AGENTS.md) and [crm/api/CONVENTIONS.md](crm/api/CONVENTIONS.md) before adding a whitelisted method. Pre-commit enforces them.
 - Frontend: `cd frontend && yarn install && yarn dev`. Tests: `cd frontend && yarn test:run`.
 - Server tests: `bench --site <site> run-tests --app crm`.
 
 ### Syncing with Frappe CRM
 
-Upstream changes come in through a `sync/upstream-YYYY-MM-DD` branch cut from `pranele`, merged from a Frappe CRM release tag, tested, and opened as a pull request. Urgent security fixes can come in between releases.
+Upstream changes come in through a `sync/upstream-YYYY-MM-DD` branch cut from `main`, merged from a Frappe CRM release tag, tested, and opened as a pull request. Urgent security fixes can come in between releases.
 
 ```bash
 git remote add upstream https://github.com/frappe/crm.git

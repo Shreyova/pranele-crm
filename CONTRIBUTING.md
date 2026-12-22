@@ -15,7 +15,7 @@ Follow [Run it on your own machine](https://github.com/Shreyova/pranele-travel#r
 ## Workflow
 
 1. Fork [Shreyova/pranele-crm](https://github.com/Shreyova/pranele-crm) and clone your fork.
-2. Branch from `pranele` with a short prefix and a kebab-case name:
+2. Branch from `main` with a short prefix and a kebab-case name:
 
    | Prefix | Use for |
    | --- | --- |
@@ -26,7 +26,7 @@ Follow [Run it on your own machine](https://github.com/Shreyova/pranele-travel#r
    | `sync/upstream-YYYY-MM-DD` | bringing in upstream changes (maintainers) |
 
 3. Commit with [Conventional Commits](https://www.conventionalcommits.org/): `feat: add homestay mode`, `fix: keep guest files private`. Add `!` for a breaking change.
-4. Open a pull request from your fork into `Shreyova/pranele-crm:pranele`. Fill in the template, link the issue with `Closes #N`, and add before and after screenshots for any screen you changed.
+4. Open a pull request from your fork into `Shreyova/pranele-crm:main`. Fill in the template, link the issue with `Closes #N`, and add before and after screenshots for any screen you changed.
 5. A maintainer reviews and merges. Keep one concern per pull request and the diff small, with no reformatting of code you did not need to touch.
 
 ## Tests
