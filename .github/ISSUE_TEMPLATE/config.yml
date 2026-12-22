@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/Shreyova/pranele-crm/security/advisories/new
+    about: Report it privately. Please never open a public issue for a security problem.
+  - name: Problem in Frappe CRM itself
+    url: https://github.com/frappe/crm/issues
+    about: Bugs that also happen in upstream Frappe CRM belong there.
