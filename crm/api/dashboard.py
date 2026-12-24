@@ -7,6 +7,7 @@ from frappe.query_builder.functions import Avg, Coalesce, Count, Date, DateForma
 from pypika.functions import Function
 
 from crm.fcrm.doctype.crm_dashboard.crm_dashboard import create_default_manager_dashboard
+from crm.permissions import org_hierarchy
 from crm.utils import sales_user_only
 
 # Lost and On Hold are exits from the pipeline, not steps in it.
@@ -160,24 +161,45 @@ def get_insights_dashboard_row(settings, dashboard: str):
 	frappe.throw(_("Dashboard {0} is not added to CRM").format(dashboard))
 
 
+def _dashboard_scope(user: str | None) -> tuple[str | None, list[str] | None]:
+	"""Resolve the caller's own, team or unrestricted chart scope."""
+	current = frappe.session.user
+	if not {"Sales Manager", "System Manager"}.intersection(frappe.get_roles()):
+		return current, [current]
+	if not org_hierarchy.permission_query_conditions(current, "CRM Lead"):
+		return user, None
+	owners = org_hierarchy.team_members_query(current).run(pluck=True)
+	if user and user not in owners:
+		frappe.throw(_("You can only see the figures of your own team."), frappe.PermissionError)
+	return user, owners
+
+
 @frappe.whitelist()
 @sales_user_only
-def get_dashboard(from_date: str | None = None, to_date: str | None = None, user: str | None = None):
-	"""
-	Get the dashboard data for the CRM dashboard.
-	"""
+def get_dashboard(
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	include_users: bool = False,
+) -> list | dict:
+	"""Return dashboard charts and optionally the users available in the owner filter."""
 
 	if not from_date or not to_date:
 		from_date = frappe.utils.get_first_day(from_date or frappe.utils.nowdate())
 		to_date = frappe.utils.get_last_day(to_date or frappe.utils.nowdate())
 
-	roles = frappe.get_roles(frappe.session.user)
-	is_sales_manager = "Sales Manager" in roles or "System Manager" in roles
-	is_sales_user = "Sales User" in roles and not is_sales_manager
+	user, allowed = _dashboard_scope(user)
+	owners = None if user else allowed
+	layout = _dashboard_layout()
+	for item in layout:
+		method = _CHARTS.get(item["name"])
+		item["data"] = method(from_date, to_date, user, owners) if method else None
+	if include_users:
+		return {"layout": layout, "users": allowed}
+	return layout
 
-	if is_sales_user:
-		user = frappe.session.user
 
+def _dashboard_layout():
 	dashboard = frappe.db.exists("CRM Dashboard", "Manager Dashboard")
 
 	layout = []
@@ -187,14 +209,6 @@ def get_dashboard(from_date: str | None = None, to_date: str | None = None, user
 		frappe.db.commit()  # persist the auto-created default dashboard  # nosemgrep
 	else:
 		layout = json.loads(frappe.db.get_value("CRM Dashboard", "Manager Dashboard", "layout") or "[]")
-
-	for l in layout:
-		method_name = f"get_{l['name']}"
-		if hasattr(frappe.get_attr("crm.api.dashboard"), method_name):
-			method = getattr(frappe.get_attr("crm.api.dashboard"), method_name)
-			l["data"] = method(from_date, to_date, user)
-		else:
-			l["data"] = None
 
 	return layout
 
@@ -211,22 +225,21 @@ def get_chart(
 		from_date = frappe.utils.get_first_day(from_date or frappe.utils.nowdate())
 		to_date = frappe.utils.get_last_day(to_date or frappe.utils.nowdate())
 
-	roles = frappe.get_roles(frappe.session.user)
-	is_sales_manager = "Sales Manager" in roles or "System Manager" in roles
-	is_sales_user = "Sales User" in roles and not is_sales_manager
+	user, allowed = _dashboard_scope(user)
+	owners = None if user else allowed
 
-	if is_sales_user:
-		user = frappe.session.user
-
-	method_name = f"get_{name}"
-	if hasattr(frappe.get_attr("crm.api.dashboard"), method_name):
-		method = getattr(frappe.get_attr("crm.api.dashboard"), method_name)
-		return method(from_date, to_date, user)
-	else:
+	method = _CHARTS.get(name)
+	if not method:
 		return {"error": _("Invalid chart name")}
+	return method(from_date, to_date, user, owners)
 
 
-def get_total_leads(from_date: str | None = None, to_date: str | None = None, user: str | None = None):
+def get_total_leads(
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
+):
 	"""
 	Get lead count for the dashboard.
 	"""
@@ -241,13 +254,13 @@ def get_total_leads(from_date: str | None = None, to_date: str | None = None, us
 
 	# Build conditions for current period
 	current_cond = (Lead.creation >= from_date) & (Lead.creation < to_date_plus_one)
-	if user:
-		current_cond = current_cond & (Lead.lead_owner == user)
+	if (owned := owned_by(Lead.lead_owner, user, owners)) is not None:
+		current_cond = current_cond & owned
 
 	# Build conditions for previous period
 	prev_cond = (Lead.creation >= prev_from_date) & (Lead.creation < from_date)
-	if user:
-		prev_cond = prev_cond & (Lead.lead_owner == user)
+	if (owned := owned_by(Lead.lead_owner, user, owners)) is not None:
+		prev_cond = prev_cond & owned
 
 	# Build query with CASE expressions
 	query = scoped_from(Lead).select(
@@ -273,7 +286,12 @@ def get_total_leads(from_date: str | None = None, to_date: str | None = None, us
 	}
 
 
-def get_ongoing_deals(from_date: str | None = None, to_date: str | None = None, user: str | None = None):
+def get_ongoing_deals(
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
+):
 	"""
 	Get ongoing deal count for the dashboard, and also calculate average deal value for ongoing deals.
 	"""
@@ -293,15 +311,15 @@ def get_ongoing_deals(from_date: str | None = None, to_date: str | None = None, 
 		& (Deal.creation < to_date_plus_one)
 		& (Status.type.notin(["Won", "Lost"]))
 	)
-	if user:
-		current_cond = current_cond & (Deal.deal_owner == user)
+	if (owned := owned_by(Deal.deal_owner, user, owners)) is not None:
+		current_cond = current_cond & owned
 
 	# Build conditions for previous period
 	prev_cond = (
 		(Deal.creation >= prev_from_date) & (Deal.creation < from_date) & (Status.type.notin(["Won", "Lost"]))
 	)
-	if user:
-		prev_cond = prev_cond & (Deal.deal_owner == user)
+	if (owned := owned_by(Deal.deal_owner, user, owners)) is not None:
+		prev_cond = prev_cond & owned
 
 	# Build query with CASE expressions
 	query = (
@@ -333,7 +351,10 @@ def get_ongoing_deals(from_date: str | None = None, to_date: str | None = None, 
 
 
 def get_average_ongoing_deal_value(
-	from_date: str | None = None, to_date: str | None = None, user: str | None = None
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
 ):
 	"""
 	Get ongoing deal count for the dashboard, and also calculate average deal value for ongoing deals.
@@ -354,15 +375,15 @@ def get_average_ongoing_deal_value(
 		& (Deal.creation < to_date_plus_one)
 		& (Status.type.notin(["Won", "Lost"]))
 	)
-	if user:
-		current_cond = current_cond & (Deal.deal_owner == user)
+	if (owned := owned_by(Deal.deal_owner, user, owners)) is not None:
+		current_cond = current_cond & owned
 
 	# Build conditions for previous period
 	prev_cond = (
 		(Deal.creation >= prev_from_date) & (Deal.creation < from_date) & (Status.type.notin(["Won", "Lost"]))
 	)
-	if user:
-		prev_cond = prev_cond & (Deal.deal_owner == user)
+	if (owned := owned_by(Deal.deal_owner, user, owners)) is not None:
+		prev_cond = prev_cond & owned
 
 	# Calculate deal value with exchange rate
 	deal_value_expr = Deal.deal_value * IfNull(Deal.exchange_rate, 1)
@@ -394,7 +415,12 @@ def get_average_ongoing_deal_value(
 	}
 
 
-def get_won_deals(from_date: str | None = None, to_date: str | None = None, user: str | None = None):
+def get_won_deals(
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
+):
 	"""
 	Get won deal count for the dashboard, and also calculate average deal value for won deals.
 	"""
@@ -412,13 +438,13 @@ def get_won_deals(from_date: str | None = None, to_date: str | None = None, user
 	current_cond = (
 		(Deal.closed_date >= from_date) & (Deal.closed_date < to_date_plus_one) & (Status.type == "Won")
 	)
-	if user:
-		current_cond = current_cond & (Deal.deal_owner == user)
+	if (owned := owned_by(Deal.deal_owner, user, owners)) is not None:
+		current_cond = current_cond & owned
 
 	# Build conditions for previous period
 	prev_cond = (Deal.closed_date >= prev_from_date) & (Deal.closed_date < from_date) & (Status.type == "Won")
-	if user:
-		prev_cond = prev_cond & (Deal.deal_owner == user)
+	if (owned := owned_by(Deal.deal_owner, user, owners)) is not None:
+		prev_cond = prev_cond & owned
 
 	# Build query with CASE expressions
 	query = (
@@ -450,7 +476,10 @@ def get_won_deals(from_date: str | None = None, to_date: str | None = None, user
 
 
 def get_average_won_deal_value(
-	from_date: str | None = None, to_date: str | None = None, user: str | None = None
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
 ):
 	"""
 	Get won deal count for the dashboard, and also calculate average deal value for won deals.
@@ -469,13 +498,13 @@ def get_average_won_deal_value(
 	current_cond = (
 		(Deal.closed_date >= from_date) & (Deal.closed_date < to_date_plus_one) & (Status.type == "Won")
 	)
-	if user:
-		current_cond = current_cond & (Deal.deal_owner == user)
+	if (owned := owned_by(Deal.deal_owner, user, owners)) is not None:
+		current_cond = current_cond & owned
 
 	# Build conditions for previous period
 	prev_cond = (Deal.closed_date >= prev_from_date) & (Deal.closed_date < from_date) & (Status.type == "Won")
-	if user:
-		prev_cond = prev_cond & (Deal.deal_owner == user)
+	if (owned := owned_by(Deal.deal_owner, user, owners)) is not None:
+		prev_cond = prev_cond & owned
 
 	# Calculate deal value with exchange rate
 	deal_value_expr = Deal.deal_value * IfNull(Deal.exchange_rate, 1)
@@ -507,7 +536,12 @@ def get_average_won_deal_value(
 	}
 
 
-def get_average_deal_value(from_date: str | None = None, to_date: str | None = None, user: str | None = None):
+def get_average_deal_value(
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
+):
 	"""
 	Get average deal value for the dashboard.
 	"""
@@ -523,13 +557,13 @@ def get_average_deal_value(from_date: str | None = None, to_date: str | None = N
 
 	# Build conditions for current period
 	current_cond = (Deal.creation >= from_date) & (Deal.creation < to_date_plus_one) & (Status.type != "Lost")
-	if user:
-		current_cond = current_cond & (Deal.deal_owner == user)
+	if (owned := owned_by(Deal.deal_owner, user, owners)) is not None:
+		current_cond = current_cond & owned
 
 	# Build conditions for previous period
 	prev_cond = (Deal.creation >= prev_from_date) & (Deal.creation < from_date) & (Status.type != "Lost")
-	if user:
-		prev_cond = prev_cond & (Deal.deal_owner == user)
+	if (owned := owned_by(Deal.deal_owner, user, owners)) is not None:
+		prev_cond = prev_cond & owned
 
 	# Calculate deal value with exchange rate
 	deal_value_expr = Deal.deal_value * IfNull(Deal.exchange_rate, 1)
@@ -562,7 +596,10 @@ def get_average_deal_value(from_date: str | None = None, to_date: str | None = N
 
 
 def get_average_time_to_close_a_lead(
-	from_date: str | None = None, to_date: str | None = None, user: str | None = None
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
 ):
 	"""
 	Get average time to close deals for the dashboard.
@@ -581,8 +618,8 @@ def get_average_time_to_close_a_lead(
 
 	# Base condition: closed_date is not null and status type is Won
 	base_cond = (Deal.closed_date.isnotnull()) & (Status.type == "Won")
-	if user:
-		base_cond = base_cond & (Deal.deal_owner == user)
+	if (owned := owned_by(Deal.deal_owner, user, owners)) is not None:
+		base_cond = base_cond & owned
 
 	# Current period condition
 	current_cond = (Deal.closed_date >= from_date) & (Deal.closed_date < to_date_plus_one)
@@ -627,7 +664,10 @@ def get_average_time_to_close_a_lead(
 
 
 def get_average_time_to_close_a_deal(
-	from_date: str | None = None, to_date: str | None = None, user: str | None = None
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
 ):
 	"""
 	Get average time to close deals for the dashboard.
@@ -646,8 +686,8 @@ def get_average_time_to_close_a_deal(
 
 	# Base condition: closed_date is not null and status type is Won
 	base_cond = (Deal.closed_date.isnotnull()) & (Status.type == "Won")
-	if user:
-		base_cond = base_cond & (Deal.deal_owner == user)
+	if (owned := owned_by(Deal.deal_owner, user, owners)) is not None:
+		base_cond = base_cond & owned
 
 	# Current period condition
 	current_cond = (Deal.closed_date >= from_date) & (Deal.closed_date < to_date_plus_one)
@@ -689,7 +729,12 @@ def get_average_time_to_close_a_deal(
 	}
 
 
-def get_sales_trend(from_date: str | None = None, to_date: str | None = None, user: str | None = None):
+def get_sales_trend(
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
+):
 	"""
 	Get sales trend data for the dashboard.
 	[
@@ -718,8 +763,8 @@ def get_sales_trend(from_date: str | None = None, to_date: str | None = None, us
 		.where(Date(Lead.creation).between(from_date, to_date))
 	)
 
-	if user:
-		leads_query = leads_query.where(Lead.lead_owner == user)
+	if (owned := owned_by(Lead.lead_owner, user, owners)) is not None:
+		leads_query = leads_query.where(owned)
 
 	leads_query = leads_query.groupby(Date(Lead.creation))
 
@@ -737,8 +782,8 @@ def get_sales_trend(from_date: str | None = None, to_date: str | None = None, us
 		.where(Date(Deal.creation).between(from_date, to_date))
 	)
 
-	if user:
-		deals_query = deals_query.where(Deal.deal_owner == user)
+	if (owned := owned_by(Deal.deal_owner, user, owners)) is not None:
+		deals_query = deals_query.where(owned)
 
 	deals_query = deals_query.groupby(Date(Deal.creation))
 
@@ -791,7 +836,12 @@ def get_sales_trend(from_date: str | None = None, to_date: str | None = None, us
 	}
 
 
-def get_forecasted_revenue(from_date: str | None = None, to_date: str | None = None, user: str | None = None):
+def get_forecasted_revenue(
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
+):
 	"""
 	Get forecasted revenue for the dashboard.
 	[
@@ -840,8 +890,8 @@ def get_forecasted_revenue(from_date: str | None = None, to_date: str | None = N
 		.orderby(DateFormat(CRMDeal.expected_closure_date, "%Y-%m"))
 	)
 
-	if user:
-		query = query.where(CRMDeal.deal_owner == user)
+	if (owned := owned_by(CRMDeal.deal_owner, user, owners)) is not None:
+		query = query.where(owned)
 
 	result = query.run(as_dict=True)
 
@@ -938,7 +988,10 @@ def get_funnel_conversion(
 
 
 def get_deals_by_stage_axis(
-	from_date: str | None = None, to_date: str | None = None, user: str | None = None
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
 ):
 	"""
 	Get deal data by stage for the dashboard.
@@ -966,8 +1019,8 @@ def get_deals_by_stage_axis(
 		.orderby(Count("*"), order=frappe.qb.desc)
 	)
 
-	if user:
-		query = query.where(CRMDeal.deal_owner == user)
+	if (owned := owned_by(CRMDeal.deal_owner, user, owners)) is not None:
+		query = query.where(owned)
 
 	result = query.run(as_dict=True)
 
@@ -987,7 +1040,10 @@ def get_deals_by_stage_axis(
 
 
 def get_deals_by_stage_donut(
-	from_date: str | None = None, to_date: str | None = None, user: str | None = None
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
 ):
 	"""
 	Get deal data by stage for the dashboard.
@@ -1015,8 +1071,8 @@ def get_deals_by_stage_donut(
 		.orderby(Count("*"), order=frappe.qb.desc)
 	)
 
-	if user:
-		query = query.where(CRMDeal.deal_owner == user)
+	if (owned := owned_by(CRMDeal.deal_owner, user, owners)) is not None:
+		query = query.where(owned)
 
 	result = query.run(as_dict=True)
 
@@ -1029,7 +1085,12 @@ def get_deals_by_stage_donut(
 	}
 
 
-def get_lost_deal_reasons(from_date: str | None = None, to_date: str | None = None, user: str | None = None):
+def get_lost_deal_reasons(
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
+):
 	"""
 	Get lost deal reasons for the dashboard.
 	[
@@ -1057,8 +1118,8 @@ def get_lost_deal_reasons(from_date: str | None = None, to_date: str | None = No
 		.orderby(Count("*"), order=frappe.qb.desc)
 	)
 
-	if user:
-		query = query.where(CRMDeal.deal_owner == user)
+	if (owned := owned_by(CRMDeal.deal_owner, user, owners)) is not None:
+		query = query.where(owned)
 
 	result = query.run(as_dict=True)
 
@@ -1080,7 +1141,12 @@ def get_lost_deal_reasons(from_date: str | None = None, to_date: str | None = No
 	}
 
 
-def get_leads_by_source(from_date: str | None = None, to_date: str | None = None, user: str | None = None):
+def get_leads_by_source(
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
+):
 	"""
 	Get lead data by source for the dashboard.
 	[
@@ -1104,8 +1170,8 @@ def get_leads_by_source(from_date: str | None = None, to_date: str | None = None
 		.orderby(Count("*"), order=frappe.qb.desc)
 	)
 
-	if user:
-		query = query.where(CRMLead.lead_owner == user)
+	if (owned := owned_by(CRMLead.lead_owner, user, owners)) is not None:
+		query = query.where(owned)
 
 	result = query.run(as_dict=True)
 
@@ -1118,7 +1184,12 @@ def get_leads_by_source(from_date: str | None = None, to_date: str | None = None
 	}
 
 
-def get_deals_by_source(from_date: str | None = None, to_date: str | None = None, user: str | None = None):
+def get_deals_by_source(
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
+):
 	"""
 	Get deal data by source for the dashboard.
 	[
@@ -1142,8 +1213,8 @@ def get_deals_by_source(from_date: str | None = None, to_date: str | None = None
 		.orderby(Count("*"), order=frappe.qb.desc)
 	)
 
-	if user:
-		query = query.where(CRMDeal.deal_owner == user)
+	if (owned := owned_by(CRMDeal.deal_owner, user, owners)) is not None:
+		query = query.where(owned)
 
 	result = query.run(as_dict=True)
 
@@ -1156,7 +1227,12 @@ def get_deals_by_source(from_date: str | None = None, to_date: str | None = None
 	}
 
 
-def get_deals_by_territory(from_date: str | None = None, to_date: str | None = None, user: str | None = None):
+def get_deals_by_territory(
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
+):
 	"""
 	Get deal data by territory for the dashboard.
 	[
@@ -1187,8 +1263,8 @@ def get_deals_by_territory(from_date: str | None = None, to_date: str | None = N
 		)
 	)
 
-	if user:
-		query = query.where(CRMDeal.deal_owner == user)
+	if (owned := owned_by(CRMDeal.deal_owner, user, owners)) is not None:
+		query = query.where(owned)
 
 	result = query.run(as_dict=True)
 
@@ -1215,7 +1291,10 @@ def get_deals_by_territory(from_date: str | None = None, to_date: str | None = N
 
 
 def get_deals_by_salesperson(
-	from_date: str | None = None, to_date: str | None = None, user: str | None = None
+	from_date: str | None = None,
+	to_date: str | None = None,
+	user: str | None = None,
+	owners: list[str] | None = None,
 ):
 	"""
 	Get deal data by salesperson for the dashboard.
@@ -1250,8 +1329,8 @@ def get_deals_by_salesperson(
 		)
 	)
 
-	if user:
-		query = query.where(CRMDeal.deal_owner == user)
+	if (owned := owned_by(CRMDeal.deal_owner, user, owners)) is not None:
+		query = query.where(owned)
 
 	result = query.run(as_dict=True)
 
@@ -1342,3 +1421,25 @@ def get_furthest_stages(from_date, to_date, user: str | None = None, owners: lis
 		.groupby(visit_deal)
 		.run(as_dict=True)
 	)
+
+
+_CHARTS = {
+	"total_leads": get_total_leads,
+	"ongoing_deals": get_ongoing_deals,
+	"average_ongoing_deal_value": get_average_ongoing_deal_value,
+	"won_deals": get_won_deals,
+	"average_won_deal_value": get_average_won_deal_value,
+	"average_deal_value": get_average_deal_value,
+	"average_time_to_close_a_lead": get_average_time_to_close_a_lead,
+	"average_time_to_close_a_deal": get_average_time_to_close_a_deal,
+	"sales_trend": get_sales_trend,
+	"forecasted_revenue": get_forecasted_revenue,
+	"funnel_conversion": get_funnel_conversion,
+	"deals_by_stage_axis": get_deals_by_stage_axis,
+	"deals_by_stage_donut": get_deals_by_stage_donut,
+	"lost_deal_reasons": get_lost_deal_reasons,
+	"leads_by_source": get_leads_by_source,
+	"deals_by_source": get_deals_by_source,
+	"deals_by_territory": get_deals_by_territory,
+	"deals_by_salesperson": get_deals_by_salesperson,
+}
