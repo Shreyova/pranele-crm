@@ -1,6 +1,7 @@
-// Pranele: the travel desk's pages inside CRM, and Sri's menu groups.
+// Pranele: the travel desk's pages inside CRM, and its menu.
 // Everything Pranele adds to the CRM frontend lives in this folder, so an
-// upstream sync touches only one-line hooks in router.js, AppSidebar.vue, main.js
+// upstream sync touches only one-line hooks in router.js, AppSidebar.vue, layouts.js (the
+// desktop shell), main.js
 // (theme.css, the Pranele Blue accent), Deal.vue and Activities.vue.
 
 // One entry per travel doctype that gets a list and a record page in CRM.
@@ -101,44 +102,68 @@ export function travelPage(doctype) {
   )
 }
 
-// Sri's grouping: sales and pricing from the first enquiry to the approved
-// quote, then the trip itself, then suppliers. CRM's follow-ups come last.
+// The menu, as the design system's modules: each is an icon in the main rail
+// (a section in the phone's drawer), and its items are the lists beside the work.
+// `hue` is the module's status colour; `pinned` modules sit below the rail's line.
 // An item names a route; a route this build does not have is left out.
+// `group` starts a labelled group of items in the sub-rail.
 // `for: 'admin'` items show only to the Pranele admin (System Manager);
 // `for: 'manager'` items also to agency owners (Sales Manager), with
 // `ownLabel` as their label for owners.
-export const menuGroups = [
-  { name: null, items: [{ route: 'Home' }, { route: 'Dashboard' }] },
+export const modules = [
   {
-    name: 'Sales & Pricing',
-    icon: 'indian-rupee',
+    name: 'Today',
+    icon: 'sun',
+    hue: 'amber',
     items: [
-      { route: 'Leads', label: 'Enquiries' },
-      { route: 'Deals', label: 'Trip Requests' },
-      { route: 'Organizations', label: 'Families & Companies' },
-      { route: 'Contacts', label: 'Clients' },
-      { route: 'Price Requests' },
-      { route: 'Quotes' },
-      { route: 'Packages' },
+      { route: 'Home' },
+      { route: 'Tasks', group: 'Follow-Ups' },
+      { route: 'Notes', group: 'Follow-Ups' },
+      { route: 'Call Logs', group: 'Follow-Ups' },
     ],
   },
   {
     name: 'Trips',
-    icon: 'plane',
+    icon: 'map',
+    hue: 'blue',
     items: [
+      { route: 'Leads', label: 'Enquiries' },
+      { route: 'Deals', label: 'Trip Requests' },
+      { route: 'Quotes' },
       { route: 'Trips' },
-      { route: 'Booking Requests' },
       { route: 'Concerns' },
     ],
   },
   {
+    name: 'Clients',
+    icon: 'contact',
+    hue: 'pink',
+    items: [
+      { route: 'Contacts', label: 'Clients' },
+      { route: 'Organizations', label: 'Families & Companies' },
+    ],
+  },
+  {
     name: 'Suppliers',
-    icon: 'truck',
-    items: [{ route: 'Suppliers' }, { route: 'Rate Contracts' }],
+    icon: 'building-complex',
+    hue: 'teal',
+    items: [
+      { route: 'Suppliers' },
+      { route: 'Price Requests' },
+      { route: 'Booking Requests' },
+      { route: 'Rate Contracts' },
+    ],
+  },
+  {
+    name: 'Packages',
+    icon: 'package',
+    hue: 'violet',
+    items: [{ route: 'Packages' }],
   },
   {
     name: 'Agency',
-    icon: 'building',
+    icon: 'briefcase',
+    hue: 'green',
     items: [
       { route: 'Agencies', for: 'manager', ownLabel: 'My Agency' },
       { route: 'Agency Applications', for: 'admin' },
@@ -146,12 +171,28 @@ export const menuGroups = [
     ],
   },
   {
-    name: 'Follow-Ups',
-    icon: 'list-checks',
-    opened: false,
-    items: [{ route: 'Tasks' }, { route: 'Notes' }, { route: 'Call Logs' }],
+    name: 'Reports',
+    icon: 'chart-column',
+    hue: 'orange',
+    pinned: true,
+    items: [{ route: 'Dashboard' }],
   },
 ]
+
+// The list each record page belongs to, so its module stays selected.
+const recordLists = {
+  Lead: 'Leads',
+  Deal: 'Deals',
+  Contact: 'Contacts',
+  Organization: 'Organizations',
+  'Client Travellers': 'Contacts',
+  ...Object.fromEntries(travelPages.map((page) => [page.record, page.route])),
+}
+
+// The list route a page belongs to: its own for a list, its list's for a record.
+export function listRoute(routeName) {
+  return recordLists[routeName] || routeName
+}
 
 // Tabs on the trip request (CRM Deal) page: the travel records made for it.
 // `name` is the tab's title; `link` the field that points at the trip request;
@@ -186,8 +227,8 @@ export function dealTab(name) {
 
 // The name a list's breadcrumb shows: the same as its sidebar entry.
 export function routeLabel(routeName) {
-  const item = menuGroups
-    .flatMap((group) => group.items)
+  const item = modules
+    .flatMap((module) => module.items)
     .find((item) => item.route === routeName && item.label)
   return (
     item?.label ||
