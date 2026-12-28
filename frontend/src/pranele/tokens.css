@@ -1,0 +1,130 @@
+/* The Pranele design system's tokens, with a --pranele- prefix so they never
+   clash with Frappe UI's own variables. theme.css maps Frappe UI onto them; use
+   them directly for what Frappe UI has no variable for. Never use raw hex.
+   Corner radii are not here: Frappe UI's rounded-3, -4, -6 and -7 are already
+   the design's 6, 8, 12 and 16px. */
+
+:root {
+  --pranele-canvas: #f4f4f2;
+  --pranele-surface: #ffffff;
+  --pranele-surface-subtle: #fafaf9;
+  --pranele-surface-hover: #f1f1ef;
+  --pranele-surface-active: #e9e9e6;
+  --pranele-border: #e8e7e4;
+  --pranele-border-strong: #d5d4d0;
+  --pranele-text: #18181b;
+  --pranele-text-secondary: #5d5c58;
+  --pranele-text-tertiary: #6c6b66;
+  --pranele-primary: #3e63dd;
+  --pranele-primary-hover: #3358d4;
+  --pranele-on-primary: #ffffff;
+  --pranele-ink: #18181b;
+  --pranele-on-ink: #ffffff;
+  --pranele-accent: #3e63dd;
+  --pranele-accent-hover: #3358d4;
+  --pranele-accent-soft: #edf1fe;
+  --pranele-accent-text: #2f4eb8;
+  --pranele-focus: #3e63dd;
+  --pranele-card-lavender: #e6e6fb;
+  --pranele-card-sky: #dcedfb;
+  --pranele-card-mint: #dff1dd;
+  --pranele-card-peach: #fbeed8;
+  --pranele-card-rose: #fbe3e6;
+  --pranele-ai: #6a45e8;
+  --pranele-ai-soft: #f5f2ff;
+  --pranele-ai-border: #e6deff;
+  --pranele-ai-1: #ff8a5b;
+  --pranele-ai-2: #c063ff;
+  --pranele-ai-3: #5b7cff;
+  --pranele-ai-4: #2fd3c2;
+  --pranele-status-green: #18784c;
+  --pranele-status-green-soft: #e9f6ef;
+  --pranele-status-amber: #9a6400;
+  --pranele-status-amber-soft: #fdf4dc;
+  --pranele-status-orange: #b04600;
+  --pranele-status-orange-soft: #fdeee3;
+  --pranele-status-red: #c62a2f;
+  --pranele-status-red-soft: #fdecec;
+  --pranele-status-blue: #2f4eb8;
+  --pranele-status-blue-soft: #edf1fe;
+  --pranele-status-violet: #7240c2;
+  --pranele-status-violet-soft: #f4effd;
+  --pranele-status-teal: #0a7369;
+  --pranele-status-teal-soft: #e6f6f4;
+  --pranele-status-pink: #b8336a;
+  --pranele-status-pink-soft: #fcedf3;
+  --pranele-status-gray: #62615c;
+  --pranele-status-gray-soft: #f1f1ef;
+  --pranele-overlay: rgba(24,24,27,0.28);
+
+  --pranele-shadow-panel: 0 0 0 1px rgba(24,24,27,0.05), 0 1px 2px rgba(24,24,27,0.04), 0 8px 24px -12px rgba(24,24,27,0.08);
+  --pranele-shadow-raised: 0 0 0 1px rgba(24,24,27,0.05), 0 1px 2px rgba(24,24,27,0.04), 0 14px 32px -18px rgba(30,40,90,0.22);
+  --pranele-shadow-card: 0 0 0 1px rgba(24,24,27,0.06), 0 1px 2px rgba(24,24,27,0.05);
+  --pranele-shadow-pop: 0 0 0 1px rgba(24,24,27,0.06), 0 16px 48px -8px rgba(24,24,27,0.22);
+
+  --pranele-size-header: 52px;
+  --pranele-size-rail: 68px;
+  --pranele-size-subrail: 224px;
+  --pranele-size-context: 352px;
+  --pranele-size-row: 44px;
+  --pranele-size-control: 32px;
+}
+
+:root[data-theme='dark'] {
+  --pranele-canvas: #09090a;
+  --pranele-surface: #141415;
+  --pranele-surface-subtle: #19191b;
+  --pranele-surface-hover: #202023;
+  --pranele-surface-active: #2a2a2e;
+  --pranele-border: #26262a;
+  --pranele-border-strong: #36363b;
+  --pranele-text: #f2f2f3;
+  --pranele-text-secondary: #a5a5ab;
+  --pranele-text-tertiary: #8b8b92;
+  --pranele-primary: #3f62e0;
+  --pranele-primary-hover: #4a6ce6;
+  --pranele-on-primary: #ffffff;
+  --pranele-ink: #f2f2f3;
+  --pranele-on-ink: #141415;
+  --pranele-accent: #6e8dfa;
+  --pranele-accent-hover: #8aa3ff;
+  --pranele-accent-soft: #18203f;
+  --pranele-accent-text: #9cb1ff;
+  --pranele-focus: #8aa3ff;
+  --pranele-card-lavender: #22223a;
+  --pranele-card-sky: #16283a;
+  --pranele-card-mint: #182c1d;
+  --pranele-card-peach: #30261a;
+  --pranele-card-rose: #33191d;
+  --pranele-ai: #a594ff;
+  --pranele-ai-soft: #1d1830;
+  --pranele-ai-border: #352b5c;
+  --pranele-ai-1: #ff9d75;
+  --pranele-ai-2: #cf85ff;
+  --pranele-ai-3: #7a95ff;
+  --pranele-ai-4: #4fe0d1;
+  --pranele-status-green: #3dd68c;
+  --pranele-status-green-soft: #10261b;
+  --pranele-status-amber: #ffc53d;
+  --pranele-status-amber-soft: #2a210a;
+  --pranele-status-orange: #ff8b3e;
+  --pranele-status-orange-soft: #2d1a0b;
+  --pranele-status-red: #ff6369;
+  --pranele-status-red-soft: #301313;
+  --pranele-status-blue: #7b9bff;
+  --pranele-status-blue-soft: #18203f;
+  --pranele-status-violet: #bf8cff;
+  --pranele-status-violet-soft: #24193a;
+  --pranele-status-teal: #33d6c4;
+  --pranele-status-teal-soft: #0d2725;
+  --pranele-status-pink: #ff7aa8;
+  --pranele-status-pink-soft: #2e1320;
+  --pranele-status-gray: #9d9da4;
+  --pranele-status-gray-soft: #202023;
+  --pranele-overlay: rgba(0,0,0,0.6);
+
+  --pranele-shadow-panel: 0 0 0 1px rgba(255,255,255,0.06), 0 8px 24px -12px rgba(0,0,0,0.6);
+  --pranele-shadow-raised: 0 0 0 1px rgba(255,255,255,0.07), 0 14px 32px -18px rgba(0,0,0,0.75);
+  --pranele-shadow-card: 0 0 0 1px rgba(255,255,255,0.07);
+  --pranele-shadow-pop: 0 0 0 1px rgba(255,255,255,0.08), 0 16px 48px -8px rgba(0,0,0,0.8);
+}

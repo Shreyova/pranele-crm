@@ -1,40 +1,110 @@
-/* Pranele: one accent, Pranele Blue (#2563eb, the same blue as the Pranele
-   hotel app), for everything you act on.
-   Frappe UI has no accent setting, and its grey-10 colour also paints
-   tooltips and toasts, so the accent is set only on the controls below by
-   redefining Frappe UI's colour variables on them. The accent is light theme
-   only; the outline fields below are in both themes. */
+/* Makes Frappe UI follow the Pranele design system, in light and dark, by
+   pointing its colour variables at the tokens in tokens.css. */
 
-:root:not([data-theme='dark']) {
-  --pranele-accent: #2563eb;
-  --pranele-accent-hover: #1f53c5;
-  --pranele-accent-active: #1c4ab0;
-  --pranele-accent-tint: #dbe7fc;
+@font-face {
+  font-family: 'Geist';
+  src: url('./fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
 }
 
-/* main buttons (solid gray): Save, Create, Send */
-:root:not([data-theme='dark']) button.bg-surface-gray-10,
-/* switches that are on, ticked boxes, picked radio buttons */
-:root:not([data-theme='dark']) button[role='switch'],
-:root:not([data-theme='dark']) input[type='checkbox'],
-:root:not([data-theme='dark']) [role='radio'] {
-  --surface-gray-10: var(--pranele-accent);
-  --surface-gray-9: var(--pranele-accent-hover);
-  --surface-gray-8: var(--pranele-accent-active);
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('./fonts/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
 }
 
-/* the page you are on: its icon in the accent */
-:root:not([data-theme='dark']) [data-state='active'].group\/sidebar-item svg,
-:root:not([data-theme='dark']) [data-state='active'].group\/sidebar-item [class*='lucide-'] {
-  color: var(--pranele-accent);
+/* The full Geist release: the design system's own copy has no rupee sign.
+   InterVar stays as the fallback for scripts Geist does not cover */
+:root {
+  font-family: Geist, InterVar, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+:root .font-mono {
+  font-family: 'Geist Mono', ui-monospace, Menlo, monospace;
+}
+
+:root,
+:root[data-theme='dark'] {
+  --surface-base: var(--pranele-surface);
+  --surface-gray-1: var(--pranele-surface-subtle);
+  --surface-gray-2: var(--pranele-surface-hover);
+  --surface-gray-3: var(--pranele-surface-active);
+  --surface-gray-10: var(--pranele-ink);
+
+  --ink-gray-9: var(--pranele-text);
+  --ink-gray-8: var(--pranele-text);
+  --ink-gray-6: var(--pranele-text-secondary);
+  --ink-gray-5: var(--pranele-text-tertiary);
+  --ink-blue-link: var(--pranele-accent);
+
+  --outline-gray-1: var(--pranele-border);
+  --outline-gray-2: var(--pranele-border);
+  --outline-gray-3: var(--pranele-border-strong);
+  --outline-elevation-1: var(--pranele-border);
+  --outline-elevation-2: var(--pranele-border);
+
+  --elevation-sm: var(--pranele-shadow-card);
+  --elevation-base: var(--pranele-shadow-card);
+  --elevation-md: var(--pranele-shadow-raised);
+  --elevation-lg: var(--pranele-shadow-pop);
+  --elevation-xl: var(--pranele-shadow-pop);
+  --elevation-2xl: var(--pranele-shadow-pop);
+
+  --focus-outline-default: 2px solid var(--pranele-focus);
+}
+
+/* dark: text on light fills, and menus and dialogs one step above the panel */
+:root[data-theme='dark'] {
+  --ink-base: var(--pranele-on-ink);
+  --surface-elevation-1: var(--pranele-surface-subtle);
+  --surface-elevation-2: var(--pranele-surface-hover);
+  --surface-elevation-3: var(--pranele-surface-active);
+  --outline-elevation-2: var(--pranele-border-strong);
+}
+
+/* Frappe UI has no accent setting, and its grey-10 also paints tooltips, so the
+   blue is set only on the controls you act on: main buttons (Save, Create,
+   Send), switches that are on, ticked boxes and picked radio buttons */
+button.bg-surface-gray-10,
+button[role='switch'],
+input[type='checkbox'],
+[role='radio'] {
+  --surface-gray-10: var(--pranele-primary);
+  --surface-gray-9: var(--pranele-primary-hover);
+  --surface-gray-8: var(--pranele-primary-hover);
+}
+
+button.bg-surface-gray-10 {
+  --ink-base: var(--pranele-on-primary);
+}
+
+/* the knob of a switch that is on */
+button[role='switch'].bg-surface-gray-10 {
+  --surface-base: var(--pranele-on-primary);
 }
 
 /* the field you are typing in: an accent border and a soft ring */
-:root:not([data-theme='dark']) input.focus\:border-outline-gray-4:focus,
-:root:not([data-theme='dark']) textarea.focus\:border-outline-gray-4:focus,
-:root:not([data-theme='dark']) select.focus\:border-outline-gray-4:focus {
+:root :is(input, textarea, select).focus\:border-outline-gray-4:focus {
   border-color: var(--pranele-accent);
-  box-shadow: 0 0 0 2px var(--pranele-accent-tint);
+  box-shadow: 0 0 0 3px var(--pranele-accent-soft);
+}
+
+:root :is(input, textarea)::placeholder {
+  color: var(--pranele-text-tertiary);
+}
+
+/* the page you are on in the sidebar */
+:root .group\/sidebar-item.shadow-sm {
+  background-color: var(--pranele-accent-soft);
+  box-shadow: none;
+  color: var(--pranele-accent-text);
+  font-weight: 500;
+}
+
+:root [data-state='active'].group\/sidebar-item :is(svg, [class*='lucide-']) {
+  color: var(--pranele-accent);
 }
 
 /* No grey boxes, in light and dark: text fields, pickers and secondary
@@ -43,11 +113,11 @@
 :is(input, textarea, select, button).bg-surface-gray-2 {
   --surface-gray-2: var(--surface-base, #fff);
   --surface-gray-3: var(--surface-base, #fff);
-  border: 1px solid var(--outline-gray-2);
+  border: 1px solid var(--pranele-border-strong);
 }
 
 :is(input, textarea, select, button).bg-surface-gray-2:hover {
-  border-color: var(--outline-gray-3);
+  border-color: var(--outline-gray-4);
 }
 
 :is(input, textarea, select).bg-surface-gray-1:disabled {
@@ -82,22 +152,10 @@
 }
 
 /* White surfaces (light theme): the sidebar and the list's header row are
-   white, set apart by thin lines instead of grey panels. The open page in
-   the sidebar gets a pale accent tint instead of a raised white card. */
-:root:not([data-theme='dark']) {
-  --pranele-accent-wash: #eef3fe;
-}
-
+   white, set apart by thin lines instead of grey panels. */
 :root:not([data-theme='dark']) nav.bg-surface-sidebar,
 :root:not([data-theme='dark']) div:has(> nav.bg-surface-sidebar) {
   background-color: var(--surface-base, #fff);
-}
-
-:root:not([data-theme='dark']) .group\/sidebar-item.shadow-sm {
-  background-color: var(--pranele-accent-wash);
-  box-shadow: none;
-  color: var(--pranele-accent);
-  font-weight: 500;
 }
 
 :root:not([data-theme='dark']) div.grid.bg-surface-gray-2.rounded-4 {
