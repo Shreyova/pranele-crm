@@ -55,6 +55,15 @@ export const emptyRequest = (trip) => ({
   details: '',
 })
 
+/**
+ * What the server gets. It reads an empty end date as the end of the trip, so
+ * without one the request says that it is for its first day only.
+ */
+export const toSend = (form) => ({
+  ...form,
+  date_to: form.date_to || form.date_from,
+})
+
 /** What stops a request from being sent, by field. */
 export function requestErrors(form) {
   const errors = {}
