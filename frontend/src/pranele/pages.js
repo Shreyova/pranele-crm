@@ -121,6 +121,13 @@ export const boardPages = [
   },
 ]
 
+// Everyone that clients travel with, over all clients.
+export const travellersPage = {
+  path: 'travellers',
+  route: 'Travellers',
+  icon: 'id-card',
+}
+
 export function travelPage(doctype) {
   return (
     travelPages.find((page) => page.doctype === doctype) ||
@@ -169,8 +176,9 @@ export const modules = [
     icon: 'contact',
     hue: 'pink',
     items: [
-      { route: 'Contacts', label: 'Clients' },
-      { route: 'Organizations', label: 'Families & Companies' },
+      { route: 'Contacts', label: 'All clients' },
+      { route: 'Organizations', label: 'Families and companies' },
+      { route: 'Travellers' },
     ],
   },
   {

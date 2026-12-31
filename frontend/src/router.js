@@ -75,24 +75,24 @@ const routes = [
     alias: '/contacts',
     path: '/contacts/view/:viewType?',
     name: 'Contacts',
-    component: () => import('@/pages/Contacts.vue'),
+    component: () => import('@/pranele/clients/ClientsPage.vue'),
   },
   {
     path: '/contacts/:contactId',
     name: 'Contact',
-    component: () => import(`@/pages/${handleMobileView('Contact')}.vue`),
+    component: () => import('@/pranele/clients/ClientPage.vue'),
     props: true,
   },
   {
     alias: '/organizations',
     path: '/organizations/view/:viewType?',
     name: 'Organizations',
-    component: () => import('@/pages/Organizations.vue'),
+    component: () => import('@/pranele/clients/FamiliesPage.vue'),
   },
   {
     path: '/organizations/:organizationId',
     name: 'Organization',
-    component: () => import(`@/pages/${handleMobileView('Organization')}.vue`),
+    component: () => import('@/pranele/clients/FamilyPage.vue'),
     props: true,
   },
   {

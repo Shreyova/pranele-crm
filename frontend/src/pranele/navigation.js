@@ -5,6 +5,7 @@ import {
   settingsPages,
   todayPage,
   travelPages,
+  travellersPage,
 } from './pages'
 
 /**
@@ -21,6 +22,7 @@ export function menuSections(links, hasRoute, role = {}) {
     todayPage,
     ...boardPages,
     ...travelPages,
+    travellersPage,
     ...settingsPages,
   ]) {
     known[page.route] ??= {

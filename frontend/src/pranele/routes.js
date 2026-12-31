@@ -1,4 +1,10 @@
-import { boardPages, settingsPages, todayPage, travelPages } from './pages'
+import {
+  boardPages,
+  settingsPages,
+  todayPage,
+  travelPages,
+  travellersPage,
+} from './pages'
 
 // Pages with screens of their own, instead of the plain list and record.
 const screens = {
@@ -54,11 +60,19 @@ export const travelRoutes = [
     component: () => import('./TravelRecord.vue'),
     props: { doctype: page.doctype, name: page.doctype },
   })),
-  // a client's travellers, IDs and preferences: /crm/contacts/<name>/travellers
+  {
+    path: `/${travellersPage.path}`,
+    name: travellersPage.route,
+    component: () => import('./clients/TravellersPage.vue'),
+  },
+  // the button that CRM form scripts add still leads here
   {
     path: '/contacts/:name/travellers',
     name: 'Client Travellers',
-    component: () => import('./ClientTravellers.vue'),
-    props: true,
+    redirect: ({ params }) => ({
+      name: 'Contact',
+      params: { contactId: params.name },
+      hash: '#travellers',
+    }),
   },
 ]
