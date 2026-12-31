@@ -8,6 +8,7 @@ import {
   sortBookings,
   telLink,
   whatsappLink,
+  toSend,
 } from '@/pranele/trip/bookings/bookings'
 
 const booking = (status, more) => ({
@@ -88,5 +89,15 @@ describe('reaching the supplier', () => {
     expect(whatsappLink(asked, {})).toBe('')
     expect(telLink('+91 80-000 11')).toBe('tel:+918000011')
     expect(telLink('')).toBe('')
+  })
+})
+
+describe('toSend', () => {
+  it('asks for one day when there is no end date', () => {
+    const form = { supplier: 'a', date_from: '2027-01-05', date_to: '' }
+    expect(toSend(form).date_to).toBe('2027-01-05')
+    expect(toSend({ ...form, date_to: '2027-01-07' }).date_to).toBe(
+      '2027-01-07',
+    )
   })
 })
