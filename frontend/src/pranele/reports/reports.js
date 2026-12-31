@@ -207,6 +207,10 @@ export function isEmptyChart({ data = [], series = [] }) {
   return !data.some((row) => series.some(({ name }) => Number(row[name])))
 }
 
+/** The rows with `label` where the server has no name to put under a bar. */
+export const withLabel = (rows, key, label) =>
+  rows.map((row) => (row[key] ? row : { ...row, [key]: label }))
+
 const MONEY_SERIES = ['forecasted', 'actual', 'value']
 
 /**

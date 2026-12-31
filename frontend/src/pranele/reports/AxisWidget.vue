@@ -14,7 +14,7 @@ import { statusesStore } from '@/stores/statuses'
 import { getAxisChartKind, toAxisChartProps } from '@/utils/dashboardCharts'
 import { AreaChart, BarChart, LineChart } from 'frappe-ui/charts'
 import { computed } from 'vue'
-import { dressAxisChart, stageColors } from './reports'
+import { dressAxisChart, stageColors, withLabel } from './reports'
 
 const props = defineProps({
   widget: { type: Object, required: true },
@@ -29,7 +29,11 @@ const kind = computed(() => getAxisChartKind(props.widget.data))
 const chart = computed(() => {
   const { name, data } = props.widget
   const stages = name === 'funnel_conversion'
-  return dressAxisChart(toAxisChartProps(data), {
+  const options = toAxisChartProps(data)
+  if (name === 'deals_by_salesperson') {
+    options.data = withLabel(options.data, options.x, __('No owner'))
+  }
+  return dressAxisChart(options, {
     colors: props.palette.colors,
     currency,
     barColors: stages

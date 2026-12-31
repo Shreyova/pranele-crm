@@ -10,6 +10,7 @@ import {
   placeWidgets,
   shareText,
   stageColors,
+  withLabel,
 } from '@/pranele/reports/reports'
 
 const widget = (name, x, y, w, h, type = 'number_chart') => ({
@@ -152,6 +153,16 @@ describe('charts', () => {
   })
   it('mixes with a shortened white', () => {
     expect(mix('#000000', '#fff', 0.5)).toBe('#808080')
+  })
+  it('names the bar of trip requests without an owner', () => {
+    const rows = [
+      { salesperson: 'Asha', deals: 2 },
+      { salesperson: null, deals: 1 },
+    ]
+    expect(withLabel(rows, 'salesperson', 'No owner')).toEqual([
+      rows[0],
+      { salesperson: 'No owner', deals: 1 },
+    ])
   })
   it('is empty with only zeros', () => {
     const series = [{ name: 'a' }]
