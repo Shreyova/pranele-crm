@@ -40,10 +40,12 @@ const model = defineModel({ type: Array, required: true })
 const names = ref({})
 async function add(supplier) {
   if (!supplier || model.value.includes(supplier)) return
-  model.value = [...model.value, supplier]
+  // the model itself has the new list only after the parent took it
+  const next = [...model.value, supplier]
+  model.value = next
   // without the names, the list shows the ids
   names.value = await loadSuppliers(
-    model.value.map((name) => ({ supplier: name })),
+    next.map((name) => ({ supplier: name })),
   ).catch(() => names.value)
 }
 </script>

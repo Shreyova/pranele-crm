@@ -136,7 +136,9 @@
             @click="copyLink(row.reply_link)"
           />
           <Button
-            v-if="row.whatsapp_link"
+            v-if="
+              row.whatsapp_link && page.data.suppliers[row.supplier]?.whatsapp
+            "
             size="sm"
             iconLeft="lucide-message-circle"
             :label="__('Send on WhatsApp')"
