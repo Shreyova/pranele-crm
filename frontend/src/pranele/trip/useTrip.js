@@ -1,8 +1,15 @@
 import { call } from 'frappe-ui'
-import { ref } from 'vue'
 import { list } from '../api'
+import { serverMessage } from '../enquiry/enquiry'
 import { useCard } from '../today/useToday'
-import { KINDS } from './trip'
+import { saveQueue } from './saveQueue'
+import {
+  KINDS,
+  followsTrip,
+  quoteChanges,
+  tripFacts,
+  withOwnSending,
+} from './trip'
 
 const get = (doctype, name) => call('frappe.client.get', { doctype, name })
 const first = async (doctype, filters, order_by) =>
@@ -32,7 +39,7 @@ async function loadQuote(deal) {
     'version desc, creation desc',
   )
   if (!name) return null
-  const quote = await get('Travel Quote', name)
+  const quote = withOwnSending(await get('Travel Quote', name))
   if (quote.sent_status !== 'Queued') return quote
   // the email may have gone out since; the quote learns it when someone looks
   const status = await call('pranele_travel.sending.refresh_sent_status', {
@@ -78,40 +85,64 @@ const KEYS = {
 }
 
 /**
- * One trip with its records, and the saves the page makes. Saves run one after
- * another, so two fields left quickly can't overtake each other. A save rejects
- * when the server refuses it.
+ * One trip with its records, and the saves the page makes, one after another.
+ * A save rejects when the server refuses it.
  */
 export function useTrip(kind, name) {
   const page = useCard(() => loadTrip(kind, name))
-  const saving = ref(0)
-  let queue = Promise.resolve()
-
-  function run(work) {
-    saving.value++
-    const mine = queue.then(work).finally(() => saving.value--)
-    queue = mine.catch(() => {})
-    return mine
-  }
-  const keep = (doc) => {
-    page.data = { ...page.data, [KEYS[doc.doctype]]: doc }
+  const { saving, run, runIfSaved } = saveQueue()
+  const keep = (saved) => {
+    const key = KEYS[saved.doctype]
+    const doc = key === 'quote' ? withOwnSending(saved) : saved
+    page.data = { ...page.data, [key]: doc }
     return doc
+  }
+
+  const write = async (doc, fieldname) =>
+    keep(
+      await call('frappe.client.set_value', {
+        doctype: doc.doctype,
+        name: doc.name,
+        fieldname,
+      }),
+    )
+
+  /** The new place, dates or travellers go to the draft quote too. */
+  async function updateDraft(values) {
+    const { quote } = page.data
+    if (!quote || !followsTrip(quote)) return
+    const changes = quoteChanges(quote, values)
+    if (!Object.keys(changes).length) return
+    try {
+      await write(quote, changes)
+    } catch (error) {
+      throw new Error(
+        __('The trip is saved, but the quote could not be updated. {0}', [
+          serverMessage(error, ' '),
+        ]),
+        { cause: error },
+      )
+    }
   }
 
   return {
     page,
     saving,
-    run,
+    runIfSaved,
     setFields: (doc, fieldname) =>
-      run(async () =>
-        keep(
-          await call('frappe.client.set_value', {
-            doctype: doc.doctype,
-            name: doc.name,
-            fieldname,
-          }),
-        ),
-      ),
+      run(async () => {
+        const saved = await write(doc, fieldname)
+        if (doc.doctype !== 'Travel Quote') await updateDraft(fieldname)
+        return saved
+      }),
+    /** The quote's next version, with the trip's place, dates and travellers. */
+    makeVersion: () =>
+      runIfSaved(async () => {
+        await newVersion(page.data.quote)
+        keep(await loadQuote(page.data.deal.name))
+        await updateDraft(tripFacts(page.data, page.data.statuses))
+        return page.data.quote
+      }),
     /** `change` gets the record as it is when its turn comes. */
     saveDoc: (key, change) =>
       run(async () =>
@@ -134,7 +165,7 @@ export const convertLead = (lead) =>
 const about = (quote) => ({ doctype: 'Travel Quote', name: quote.name })
 export const sendQuote = (quote) =>
   call('pranele_travel.sending.send_to_client', about(quote))
-export const newVersion = (quote) =>
+const newVersion = (quote) =>
   call(
     'pranele_travel.pranele_travel.doctype.travel_quote.travel_quote.new_version',
     { quote: quote.name },

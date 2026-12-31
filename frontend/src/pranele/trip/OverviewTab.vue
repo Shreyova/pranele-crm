@@ -185,7 +185,14 @@ import LostReasonModal from '@/components/Modals/LostReasonModal.vue'
 import { callEnabled } from '@/composables/telephony'
 import { globalStore } from '@/stores/global'
 import { Button, FormControl } from 'frappe-ui'
-import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
+import {
+  computed,
+  onBeforeUnmount,
+  reactive,
+  ref,
+  useTemplateRef,
+  watch,
+} from 'vue'
 import { RouterLink } from 'vue-router'
 import { serverMessage } from '../enquiry/enquiry'
 import Stepper from '../enquiry/Stepper.vue'
@@ -259,8 +266,15 @@ watch(() => [props.facts.adults, props.facts.children], resetPeople, {
 function setPeople(field, value) {
   people[field] = value
   clearTimeout(waiting)
-  waiting = setTimeout(() => save({ ...people }), 600)
+  waiting = setTimeout(savePeople, 600)
 }
+function savePeople() {
+  clearTimeout(waiting)
+  waiting = null
+  save({ ...people })
+}
+// leaving the tab doesn't wait: the quote may be sent from the next one
+onBeforeUnmount(() => waiting && savePeople())
 
 const client = computed(() => {
   const { lead, deal, contacts } = props.data

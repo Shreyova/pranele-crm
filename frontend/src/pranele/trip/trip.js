@@ -81,6 +81,30 @@ export function recordFor({ lead, deal, trip }, field) {
   return deal || lead
 }
 
+// a quote has its own copy of these, and its prices depend on them
+const QUOTE_FIELDS = OWN_FIELDS
+
+/** A draft follows the trip. One that went out stays as the client saw it. */
+export const followsTrip = (quote) =>
+  quote.status === 'Draft' && !['Queued', 'Sent'].includes(quote.sent_status)
+
+/** A new version is a copy, also of when the version before it was sent. */
+export const withOwnSending = (quote) =>
+  quote.sent_on && quote.sent_on < quote.creation
+    ? { ...quote, sent_status: '', sent_on: null }
+    : quote
+
+/** What the quote needs to match `facts`; what the trip leaves empty is not wrong. */
+export function quoteChanges(quote, facts) {
+  return Object.fromEntries(
+    QUOTE_FIELDS.filter((field) =>
+      field === 'children' && field in facts
+        ? (facts.children || 0) !== (quote.children || 0)
+        : facts[field] && facts[field] !== quote[field],
+    ).map((field) => [field, facts[field] || 0]),
+  )
+}
+
 export const datesWrong = (from, to) => Boolean(from && to && to < from)
 
 export const isReadOnly = (quote) =>
