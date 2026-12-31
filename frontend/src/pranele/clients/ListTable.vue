@@ -3,7 +3,7 @@
   <div class="min-w-0 flex-1 overflow-x-auto">
     <table
       class="w-full border-collapse text-left text-base text-ink-gray-8"
-      :style="{ minWidth: `${columns.length * 130}px` }"
+      :style="{ minWidth: `${columns.length * columnWidth}px` }"
     >
       <thead>
         <tr class="border-b">
@@ -46,6 +46,7 @@ defineProps({
   columns: { type: Array, required: true },
   rows: { type: Array, required: true },
   picked: { type: String, default: '' },
+  columnWidth: { type: Number, default: 130 }, // at least, on average
 })
 defineEmits(['open'])
 </script>

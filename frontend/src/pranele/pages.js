@@ -187,7 +187,7 @@ export const modules = [
     hue: 'teal',
     items: [
       { route: 'Suppliers', label: 'All suppliers' },
-      { route: 'Price Requests' },
+      { route: 'Price Requests', label: 'Price requests' },
       { route: 'Booking Requests' },
       { route: 'Rate Contracts' },
     ],

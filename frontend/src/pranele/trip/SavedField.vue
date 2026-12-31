@@ -39,7 +39,7 @@ import { toNumber } from './trip'
 const props = defineProps({
   label: { type: String, required: true },
   value: { type: [String, Number], default: '' },
-  type: { type: String, default: 'text' }, // text, textarea, number, date, select or link
+  type: { type: String, default: 'text' }, // text, textarea, number, date, datetime, select or link
   doctype: { type: String, default: '' },
   options: { type: Array, default: undefined },
   placeholder: { type: String, default: '' },
@@ -56,7 +56,7 @@ watch(
   (value) => (draft.value = shown(value)),
 )
 
-const picked = ['select', 'date', 'link'].includes(props.type)
+const picked = ['select', 'date', 'datetime', 'link'].includes(props.type)
 function onInput(value) {
   if (picked) pick(value)
   else draft.value = value
