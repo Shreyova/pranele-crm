@@ -124,6 +124,7 @@ import {
 const props = defineProps({
   trip: { type: Object, required: true },
   setFields: { type: Function, required: true },
+  runIfSaved: { type: Function, required: true },
 })
 const emit = defineEmits(['sent'])
 
@@ -159,7 +160,7 @@ async function run(what, work) {
 }
 const email = () =>
   run('email', async () => {
-    const status = await emailItinerary(props.trip)
+    const status = await props.runIfSaved(() => emailItinerary(props.trip))
     if (status === 'Queued') notify.success(__('Email queued for the client'))
     else notify.error(__('Sending failed. Check the email account.'))
     emit('sent')
@@ -169,7 +170,7 @@ const whatsapp = () => {
   const chat = window.open('', '_blank')
   return run('whatsapp', async () => {
     try {
-      const link = await whatsappItinerary(props.trip)
+      const link = await props.runIfSaved(() => whatsappItinerary(props.trip))
       if (!chat) return window.location.assign(link)
       chat.opener = null
       chat.location.href = link
