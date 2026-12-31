@@ -178,7 +178,7 @@ export const modules = [
     icon: 'building-complex',
     hue: 'teal',
     items: [
-      { route: 'Suppliers' },
+      { route: 'Suppliers', label: 'All suppliers' },
       { route: 'Price Requests' },
       { route: 'Booking Requests' },
       { route: 'Rate Contracts' },

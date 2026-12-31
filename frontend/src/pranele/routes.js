@@ -1,5 +1,13 @@
 import { boardPages, settingsPages, todayPage, travelPages } from './pages'
 
+// Pages with screens of their own, instead of the plain list and record.
+const screens = {
+  'Travel Supplier': {
+    list: () => import('./suppliers/SuppliersPage.vue'),
+    record: () => import('./suppliers/SupplierPage.vue'),
+  },
+}
+
 // A list and a record route per travel page: /crm/quotes, /crm/quotes/<name>.
 export const travelRoutes = [
   {
@@ -25,14 +33,18 @@ export const travelRoutes = [
       alias: `/${page.path}`,
       path: `/${page.path}/view/:viewType?`,
       name: page.route,
-      component: () => import('./TravelList.vue'),
-      props: { doctype: page.doctype },
+      component:
+        screens[page.doctype]?.list || (() => import('./TravelList.vue')),
+      props: screens[page.doctype] ? false : { doctype: page.doctype },
     },
     {
       path: `/${page.path}/:name`,
       name: page.record,
-      component: () => import('./TravelRecord.vue'),
-      props: (route) => ({ doctype: page.doctype, name: route.params.name }),
+      component:
+        screens[page.doctype]?.record || (() => import('./TravelRecord.vue')),
+      props: screens[page.doctype]
+        ? true
+        : (route) => ({ doctype: page.doctype, name: route.params.name }),
     },
   ]),
   // a settings doctype's one record: /crm/travel-settings
