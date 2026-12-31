@@ -18,7 +18,13 @@
 /* The full Geist release: the design system's own copy has no rupee sign.
    InterVar stays as the fallback for scripts Geist does not cover */
 :root {
-  font-family: Geist, InterVar, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    Geist,
+    InterVar,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
 }
 
 :root .font-mono {
@@ -109,14 +115,19 @@ button[role='switch'].bg-surface-gray-10 {
 
 /* No grey boxes, in light and dark: text fields, pickers and secondary
    buttons take the page colour with a thin border (Frappe UI's outline look)
-   instead of a grey fill. A read-only field has no fill and a dashed border. */
-:is(input, textarea, select, button).bg-surface-gray-2 {
+   instead of a grey fill. A read-only field has no fill and a dashed border.
+   A clickable list row is also a button, one with [all:unset], and stays plain. */
+:is(input, textarea, select, button).bg-surface-gray-2:not(
+    [class*='[all:unset]']
+  ) {
   --surface-gray-2: var(--surface-base, #fff);
   --surface-gray-3: var(--surface-base, #fff);
   border: 1px solid var(--pranele-border-strong);
 }
 
-:is(input, textarea, select, button).bg-surface-gray-2:hover {
+:is(input, textarea, select, button).bg-surface-gray-2:not(
+    [class*='[all:unset]']
+  ):hover {
   border-color: var(--outline-gray-4);
 }
 
@@ -166,6 +177,7 @@ button[role='switch'].bg-surface-gray-10 {
 
 /* the small grey chips: keyboard shortcuts and the page-size picker */
 :root:not([data-theme='dark']) span.bg-surface-gray-2.rounded-1,
-:root:not([data-theme='dark']) div.bg-surface-gray-2:not(.grid):not([class*='h-']) {
+:root:not([data-theme='dark'])
+  div.bg-surface-gray-2:not(.grid):not([class*='h-']) {
   background-color: transparent;
 }

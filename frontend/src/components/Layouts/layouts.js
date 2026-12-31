@@ -1,7 +1,7 @@
 import { defineAsyncComponent, shallowRef } from 'vue'
 
 const loaders = {
-  desktop: () => import('./DesktopLayout.vue'),
+  desktop: () => import('@/pranele/shell/ShellLayout.vue'),
   mobile: () => import('./MobileLayout.vue'),
 }
 const lazy = {

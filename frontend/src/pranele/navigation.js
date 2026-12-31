@@ -1,16 +1,14 @@
-import { menuGroups, settingsPages, travelPages } from './pages'
+import { listRoute, modules, settingsPages, travelPages } from './pages'
 
 /**
- * The sidebar's sections in Sri's groups. `links` are CRM's own navigation
- * items (label, icon, route) for this screen size; a group item that is not
- * among them or among the travel pages is left out, and so is an empty group.
- * `role` says which `for` items show: { admin, manager } booleans.
+ * The menu's modules with the items this person can open. `links` are CRM's own
+ * navigation items (label, icon, route) for this screen size; an item that is
+ * not among them or among the travel pages is left out, and so is an empty
+ * module. `role` says which `for` items show: { admin, manager } booleans.
  */
 export function menuSections(links, hasRoute, role = {}) {
   const shown = (item) =>
-    !item.for ||
-    role.admin ||
-    (item.for === 'manager' && role.manager)
+    !item.for || role.admin || (item.for === 'manager' && role.manager)
   const known = Object.fromEntries(links.map((link) => [link.route, link]))
   for (const page of [...travelPages, ...settingsPages]) {
     known[page.route] ??= {
@@ -19,13 +17,14 @@ export function menuSections(links, hasRoute, role = {}) {
       route: page.route,
     }
   }
-  return menuGroups
-    .map((group) => ({
-      name: group.name || 'All Views',
-      hideLabel: !group.name,
-      icon: group.icon,
-      opened: group.opened ?? true,
-      views: group.items
+  return modules
+    .map((module) => ({
+      name: module.name,
+      icon: module.icon,
+      hue: module.hue,
+      pinned: Boolean(module.pinned),
+      opened: true,
+      views: module.items
         .filter(
           (item) => known[item.route] && hasRoute(item.route) && shown(item),
         )
@@ -36,8 +35,53 @@ export function menuSections(links, hasRoute, role = {}) {
             known[item.route].label,
           icon: known[item.route].icon,
           key: item.route,
+          group: item.group,
           to: { name: item.route },
         })),
     }))
     .filter((section) => section.views.length)
+}
+
+/** The section a page belongs to, from its route name; a record's is its list's. */
+export function sectionFor(sections, routeName) {
+  const list = listRoute(routeName)
+  return sections.find((section) =>
+    section.views.some((view) => view.key === list),
+  )
+}
+
+/**
+ * What the sub-rail shows for a section: its items in labelled groups, then the
+ * pinned and public saved views of its lists. Empty when there is nothing to
+ * choose between, so the sub-rail can stay away.
+ */
+export function subRailGroups(section, { pinned = [], publicViews = [] } = {}) {
+  if (!section) return []
+  const groups = []
+  for (const view of section.views) {
+    const last = groups.at(-1)
+    if (last && last.label === view.group) last.items.push(view)
+    else groups.push({ label: view.group, items: [view] })
+  }
+  const lists = new Map(section.views.map((view) => [view.key, view]))
+  const saved = (views) =>
+    views
+      .filter((view) => lists.has(view.route_name))
+      .map((view) => ({
+        label: view.label,
+        icon: view.icon || lists.get(view.route_name).icon,
+        key: String(view.name), // a number, while the address has it as text
+        to: {
+          name: view.route_name,
+          params: { viewType: view.type || 'list' },
+          query: { view: view.name },
+        },
+      }))
+  groups.push(
+    { label: 'Pinned Views', items: saved(pinned) },
+    { label: 'Public Views', items: saved(publicViews) },
+  )
+  const filled = groups.filter((group) => group.items.length)
+  const count = filled.reduce((sum, group) => sum + group.items.length, 0)
+  return count > 1 ? filled : []
 }
