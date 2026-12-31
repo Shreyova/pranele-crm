@@ -46,6 +46,7 @@ import { loadUpdateSettings, sendNow } from './useMessages'
 const props = defineProps({
   trip: { type: Object, required: true },
   setFields: { type: Function, required: true },
+  runIfSaved: { type: Function, required: true },
 })
 const emit = defineEmits(['sent'])
 
@@ -79,7 +80,7 @@ const busy = ref('')
 async function send(kind) {
   busy.value = kind
   try {
-    const { status } = await sendNow(props.trip, kind)
+    const { status } = await props.runIfSaved(() => sendNow(props.trip, kind))
     if (status === 'Failed') {
       notify.error(__('Could not send. Check the client’s email.'))
     } else notify.success(__('{0} sent to the client', [__(kind)]))

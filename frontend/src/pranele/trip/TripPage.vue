@@ -121,6 +121,7 @@
           :trip="data.trip"
           :concerns="concerns"
           :setFields="setFields"
+          :runIfSaved="runIfSaved"
           @sent="reloadTrip()"
         />
         <QuoteTab
