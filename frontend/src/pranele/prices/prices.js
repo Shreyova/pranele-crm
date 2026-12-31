@@ -80,6 +80,34 @@ export function withSupplier(request, supplier, gone = false) {
   }
 }
 
+/**
+ * What is typed in a new request, as the server gets it. Without an end date it
+ * is for its first day; the server would fill in the end of the trip.
+ */
+export const requestValues = (form) => ({
+  ...form,
+  deal: form.deal || null,
+  date_from: form.date_from || null,
+  date_to: form.date_to || form.date_from || null,
+  reply_by: form.reply_by || null,
+})
+
+/**
+ * The typed values the server replaced with the trip request's: it takes one
+ * adult, no children and an empty place for not filled in.
+ */
+export function replacedValues(typed, saved) {
+  return Object.fromEntries(
+    ['destination', 'adults', 'children']
+      .filter((field) => (typed[field] || '') !== (saved[field] || ''))
+      .map((field) => [field, typed[field]]),
+  )
+}
+
+/** Whether suppliers could no longer answer: their links close at `reply_by`. */
+export const replyTimePassed = (reply_by, now) =>
+  Boolean(reply_by) && reply_by <= now.format('YYYY-MM-DD HH:mm:ss')
+
 /** Opens a chat with the supplier, their reply link typed in. */
 export function whatsappLink(request, row, supplier) {
   const chat = chatLink(supplier?.whatsapp)

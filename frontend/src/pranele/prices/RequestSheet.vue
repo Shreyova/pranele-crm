@@ -35,7 +35,12 @@
           required
           :label="__('From')"
         />
-        <FormControl v-model="form.date_to" type="date" :label="__('To')" />
+        <FormControl
+          v-model="form.date_to"
+          type="date"
+          :label="__('To')"
+          :description="__('Left empty, it is for one day.')"
+        />
       </div>
       <div class="flex flex-wrap gap-6">
         <Stepper v-model="form.adults" :label="__('Adults')" :min="1" />
@@ -54,6 +59,7 @@
         type="datetime"
         :label="__('Reply by')"
         :description="__('Left empty, suppliers get 24 hours from sending.')"
+        :error="lateReply"
       />
       <SupplierPicker v-model="form.suppliers" />
     </form>
@@ -92,13 +98,16 @@
 <script setup>
 import Link from '@/components/Controls/Link.vue'
 import { Button, Dialog, FormControl } from 'frappe-ui'
-import { reactive, ref, useId, useTemplateRef } from 'vue'
+import { reactive, ref, useId, useTemplateRef, watch } from 'vue'
 import { withDealDetails } from '../dealDefaults'
 import { serverMessage } from '../enquiry/enquiry'
 import Stepper from '../enquiry/Stepper.vue'
 import Sheet from '../Sheet.vue'
+import { systemNow } from '../today/today'
+import { notify } from '../trip/notify'
 import { useServiceTypes } from '../trip/serviceTypes'
 import SupplierPicker from './SupplierPicker.vue'
+import { replyTimePassed, requestValues } from './prices'
 import { createRequest } from './usePrices'
 
 const props = defineProps({ start: { type: Object, required: true } })
@@ -140,19 +149,29 @@ async function fillFrom(deal) {
 
 const busy = ref(false)
 const failure = ref('')
+const lateReply = ref('')
+watch(
+  () => form.reply_by,
+  () => (lateReply.value = ''),
+)
 async function submit() {
   if (busy.value) return
+  if (replyTimePassed(form.reply_by, systemNow())) {
+    lateReply.value = __('Choose a time that is still to come')
+    return
+  }
   busy.value = true
   failure.value = ''
   try {
-    const saved = await createRequest({
-      ...form,
-      deal: form.deal || null,
-      date_from: form.date_from || null,
-      date_to: form.date_to || null,
-      reply_by: form.reply_by || null,
-    })
-    emit('saved', saved.name)
+    const { name, asTyped } = await createRequest(requestValues(form))
+    if (!asTyped) {
+      notify.error(
+        __(
+          'The draft has the trip’s place or travellers instead of yours. Check it before you send it.',
+        ),
+      )
+    }
+    emit('saved', name)
   } catch (error) {
     failure.value = serverMessage(error, __('The request could not be saved.'))
     sheet.value?.scrollToTop()
