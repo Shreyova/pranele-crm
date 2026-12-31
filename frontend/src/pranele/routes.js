@@ -8,6 +8,9 @@ import {
 
 // Pages with screens of their own, instead of the plain list and record.
 const screens = {
+  'Booking Request': {
+    list: () => import('./trip/bookings/OpenBookingsPage.vue'),
+  },
   'Rate Contract': {
     list: () => import('./rates/ContractsPage.vue'),
     record: () => import('./rates/ContractPage.vue'),
@@ -53,14 +56,14 @@ export const travelRoutes = [
       name: page.route,
       component:
         screens[page.doctype]?.list || (() => import('./TravelList.vue')),
-      props: screens[page.doctype] ? false : { doctype: page.doctype },
+      props: screens[page.doctype]?.list ? false : { doctype: page.doctype },
     },
     {
       path: `/${page.path}/:name`,
       name: page.record,
       component:
         screens[page.doctype]?.record || (() => import('./TravelRecord.vue')),
-      props: screens[page.doctype]
+      props: screens[page.doctype]?.record
         ? true
         : (route) => ({ doctype: page.doctype, name: route.params.name }),
     },

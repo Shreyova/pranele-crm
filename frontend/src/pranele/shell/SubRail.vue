@@ -40,8 +40,13 @@
         <span class="truncate" :title="__(item.label)">
           {{ __(item.label) }}
         </span>
-        <span v-if="item.count" class="count ml-auto tabular-nums">
+        <span
+          v-if="item.count"
+          class="count ml-auto tabular-nums"
+          :class="{ alert: item.alert }"
+        >
           {{ item.count }}
+          <span v-if="item.alert" class="sr-only">{{ __('Late reply') }}</span>
         </span>
       </RouterLink>
     </template>
@@ -88,6 +93,13 @@ defineProps({
 .count {
   font-size: 12px;
   color: var(--pranele-text-tertiary);
+}
+.count.alert {
+  position: relative;
+  border-radius: 999px;
+  padding: 0 6px;
+  color: var(--pranele-status-red);
+  background: var(--pranele-status-red-soft);
 }
 .nav-icon {
   color: var(--pranele-text-tertiary);

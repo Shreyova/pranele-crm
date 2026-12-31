@@ -50,6 +50,8 @@ import { listRoute } from '../pages'
 import { menuSections, sectionFor, subRailGroups } from '../navigation'
 import { typeKeyOf, withTypes } from '../suppliers/suppliers'
 import { ensureSuppliers, supplierRows } from '../suppliers/useSuppliers'
+import { withOpenBookings } from '../trip/bookings/bookings'
+import { ensureOpenBookings, openBookings } from '../trip/bookings/useBookings'
 import MainRail from './MainRail.vue'
 import ShellHeader from './ShellHeader.vue'
 import SubRail from './SubRail.vue'
@@ -74,17 +76,24 @@ const sections = computed(() =>
 )
 const section = computed(() => sectionFor(sections.value, route.name))
 const groups = computed(() =>
-  withTypes(
-    subRailGroups(section.value, {
-      pinned: getPinnedViews(),
-      publicViews: getPublicViews(),
-    }),
-    supplierRows.value,
+  withOpenBookings(
+    withTypes(
+      subRailGroups(section.value, {
+        pinned: getPinnedViews(),
+        publicViews: getPublicViews(),
+      }),
+      supplierRows.value,
+    ),
+    openBookings.value,
   ),
 )
 watch(
   () => section.value?.name === 'Suppliers',
-  (open) => open && ensureSuppliers(),
+  (open) => {
+    if (!open) return
+    ensureSuppliers()
+    ensureOpenBookings()
+  },
   { immediate: true },
 )
 

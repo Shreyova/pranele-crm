@@ -1,4 +1,7 @@
 import {
+  byUrgency,
+  filterOpen,
+  withOpenBookings,
   bookingDates,
   bookingTotals,
   emptyRequest,
@@ -99,5 +102,49 @@ describe('toSend', () => {
     expect(toSend({ ...form, date_to: '2027-01-07' }).date_to).toBe(
       '2027-01-07',
     )
+  })
+})
+
+describe('bookings to confirm', () => {
+  const dates = { today: '2026-12-31', inAWeek: '2027-01-07' }
+  const base = { status: 'Requested', supplier_name: 'Blue Lake' }
+  const rows = [
+    { ...base, name: 'none' },
+    { ...base, name: 'later', reply_by: '2027-01-03 10:00:00' },
+    {
+      ...base,
+      name: 'late',
+      reply_by: '2027-01-04 10:00:00',
+      late: 1,
+      client: 'Nair',
+      deal_owner: 'a@x',
+      travel_from: '2027-01-07',
+    },
+    {
+      ...base,
+      name: 'first',
+      reply_by: '2027-01-02 10:00:00',
+      travel_from: '2026-12-30',
+    },
+  ]
+  const names = (found) => found.map((row) => row.name)
+  it('puts late ones first, then what is due first', () => {
+    expect(names(byUrgency(rows))).toEqual(['late', 'first', 'later', 'none'])
+  })
+  it('filters by reply, departure, owner and words', () => {
+    const found = (filters) => names(filterOpen(rows, filters, dates))
+    expect(found({})).toHaveLength(4)
+    expect(found({ show: 'late' })).toEqual(['late'])
+    expect(found({ show: 'soon' })).toEqual(['late'])
+    expect(found({ owner: 'a@x' })).toEqual(['late'])
+    expect(found({ search: 'nair' })).toEqual(['late'])
+    expect(found({ search: 'lake' })).toHaveLength(4)
+  })
+  it('counts them in the menu and marks a late one', () => {
+    const groups = [{ items: [{ key: 'Booking Requests' }, { key: 'Trips' }] }]
+    const [item, other] = withOpenBookings(groups, rows)[0].items
+    expect([item.count, item.alert]).toEqual([4, true])
+    expect(other.count).toBeUndefined()
+    expect(withOpenBookings(groups, [rows[0]])[0].items[0].alert).toBe(false)
   })
 })

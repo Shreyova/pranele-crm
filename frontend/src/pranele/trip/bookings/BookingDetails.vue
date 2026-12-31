@@ -53,6 +53,14 @@
       </div>
     </dl>
     <Button
+      v-if="toTrip"
+      class="self-start"
+      variant="ghost"
+      iconLeft="lucide-map"
+      :label="__('Open trip')"
+      :route="toTrip"
+    />
+    <Button
       class="self-start"
       variant="ghost"
       iconLeft="lucide-external-link"
@@ -76,6 +84,7 @@ const props = defineProps({
   booking: { type: Object, required: true },
   supplier: { type: Object, default: null },
   sending: { type: Boolean, default: false },
+  toTrip: { type: Object, default: null }, // its route, away from the trip
 })
 defineEmits(['send'])
 
