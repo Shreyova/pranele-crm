@@ -256,7 +256,6 @@ import {
   fillFromPackage,
   loadPackages,
   loadSuppliers,
-  newVersion,
   sendQuote,
 } from './useTrip'
 
@@ -267,6 +266,8 @@ const props = defineProps({
   setFields: { type: Function, required: true },
   saveDoc: { type: Function, required: true },
   reloadQuote: { type: Function, required: true },
+  runIfSaved: { type: Function, required: true },
+  makeVersion: { type: Function, required: true },
 })
 
 const STATUS_THEMES = {
@@ -365,7 +366,9 @@ loadPackages()
   .then((found) => (packages.value = found))
   .catch((error) => console.error('Packages failed to load', error))
 async function usePackage(name) {
-  const { to_price } = await fillFromPackage(quote.value, name)
+  const { to_price } = await props.runIfSaved(() =>
+    fillFromPackage(quote.value, name),
+  )
   await props.reloadQuote()
   if (to_price?.length) {
     notify.warning(
@@ -394,9 +397,8 @@ const more = computed(() => [
     icon: 'lucide-copy',
     onClick: async () => {
       try {
-        await newVersion(quote.value)
-        await props.reloadQuote()
-        notify.success(__('Version {0} is ready', [quote.value.version]))
+        const { version } = await props.makeVersion()
+        notify.success(__('Version {0} is ready', [version]))
       } catch (error) {
         failed(error, __('The new version could not be made.'))
       }
@@ -416,7 +418,7 @@ const sending = ref(false)
 async function send() {
   sending.value = true
   try {
-    const status = await sendQuote(quote.value)
+    const status = await props.runIfSaved(() => sendQuote(quote.value))
     await props.reloadQuote()
     if (status === 'Failed') {
       notify.error(__('Sending failed. Check the email account.'))
