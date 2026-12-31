@@ -33,6 +33,12 @@ const routes = [
   {
     path: '/dashboard',
     name: 'Dashboard',
+    component: () => import('@/pranele/reports/ReportsPage.vue'),
+  },
+  {
+    // where an admin arranges the widgets of the Reports page
+    path: '/dashboard/layout',
+    name: 'Dashboard Layout',
     component: () => import('@/pages/Dashboard.vue'),
   },
   {

@@ -299,7 +299,7 @@ function navigationCommands(tracked) {
     tracked(
       {
         id: `navigate-${item.route}`,
-        title: item.label,
+        title: item.route === 'Dashboard' ? 'Reports' : item.label,
         group: 'Navigate',
         icon: item.icon,
         weight: 0.7,
