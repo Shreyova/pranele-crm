@@ -24,18 +24,30 @@ describe('menuSections', () => {
     }
   })
 
-  it('shows the Agency module by role', () => {
-    expect(names(menuSections(links, all))).not.toContain('Agency')
+  it('shows the settings by role', () => {
     const items = (role) =>
       menuSections(links, all, role)
-        .find((section) => section.name === 'Agency')
+        .find((section) => section.name === 'Settings')
         .views.map((view) => view.label)
-    expect(items({ manager: true })).toEqual(['My Agency'])
-    expect(items({ admin: true })).toEqual([
-      'Agencies',
-      'Agency Applications',
-      'Travel Settings',
+    expect(items({ solo: true })).toEqual([
+      'Agency',
+      'Stages and reasons',
+      'Lead sources',
+      'Phone',
     ])
+    expect(items({})).toContain('Team')
+    expect(items({ manager: true })).toEqual([
+      'Agency',
+      'Team',
+      'Stages and reasons',
+      'Lead sources',
+      'Email and WhatsApp',
+      'Phone',
+      'Response times',
+    ])
+    expect(items({ admin: true })).toEqual(
+      expect.arrayContaining(['Trip messages', 'Agencies', 'Applications']),
+    )
   })
 
   it('leaves out a module with no route or link', () => {
@@ -55,8 +67,14 @@ describe('sectionFor', () => {
     ['Client Travellers', 'Clients'],
     ['Price Request', 'Suppliers'],
     ['Dashboard', 'Reports'],
+    ['Settings', 'Settings'],
+    ['Phone Settings', 'Settings'],
   ])('puts %s in %s', (route, name) => {
     expect(sectionFor(sections, route).name).toBe(name)
+  })
+  it('keeps Team in Settings for one who works alone', () => {
+    const alone = menuSections(links, all, { solo: true })
+    expect(sectionFor(alone, 'Team').name).toBe('Settings')
   })
   it('has none for a page outside the menu', () => {
     expect(sectionFor(sections, 'Data Imports')).toBeUndefined()

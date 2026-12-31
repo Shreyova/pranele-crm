@@ -84,14 +84,78 @@ export const travelPages = [
   },
 ]
 
-// Settings doctypes (one record each) that get a single page in CRM.
+// The pages of the Settings module: /crm/settings/<path>. `for` is as in the
+// menu below; `team` is for more than one person. `summary` is the line on its
+// card.
+export const settingsHome = 'Settings'
 export const settingsPages = [
   {
-    doctype: 'Travel CRM Settings',
-    path: 'travel-settings',
-    route: 'Travel Settings',
-    label: 'Travel Settings',
-    icon: 'settings',
+    path: 'agency',
+    route: 'Agency Settings',
+    label: 'Agency',
+    icon: 'briefcase',
+    hue: 'green',
+    summary: 'Name, logo, GST number and contact details',
+  },
+  {
+    path: 'team',
+    route: 'Team',
+    label: 'Team',
+    icon: 'users',
+    hue: 'blue',
+    team: true,
+    summary: 'Who works here, as owner or staff',
+  },
+  {
+    path: 'trip-messages',
+    route: 'Trip Messages',
+    label: 'Trip messages',
+    icon: 'send',
+    hue: 'violet',
+    for: 'admin',
+    summary: 'When clients and suppliers hear from you',
+  },
+  {
+    path: 'stages',
+    route: 'Stages and Reasons',
+    label: 'Stages and reasons',
+    icon: 'list-checks',
+    hue: 'amber',
+    summary: 'The steps of a trip, and why one is lost',
+  },
+  {
+    path: 'lead-sources',
+    route: 'Lead Sources',
+    label: 'Lead sources',
+    icon: 'compass',
+    hue: 'teal',
+    summary: 'Where enquiries come from',
+  },
+  {
+    path: 'email-and-whatsapp',
+    route: 'Email and WhatsApp',
+    label: 'Email and WhatsApp',
+    icon: 'mail',
+    hue: 'pink',
+    for: 'manager',
+    summary: 'Accounts and templates for messages',
+  },
+  {
+    path: 'phone',
+    route: 'Phone Settings',
+    label: 'Phone',
+    icon: 'phone',
+    hue: 'orange',
+    summary: 'Twilio and Exotel for calls',
+  },
+  {
+    path: 'response-times',
+    route: 'Response Times',
+    label: 'Response times',
+    icon: 'timer',
+    hue: 'red',
+    for: 'manager',
+    summary: 'How soon an enquiry gets an answer',
   },
 ]
 
@@ -129,10 +193,7 @@ export const travellersPage = {
 }
 
 export function travelPage(doctype) {
-  return (
-    travelPages.find((page) => page.doctype === doctype) ||
-    settingsPages.find((page) => page.doctype === doctype)
-  )
+  return travelPages.find((page) => page.doctype === doctype)
 }
 
 // The menu, as the design system's modules: each is an icon in the main rail
@@ -141,8 +202,8 @@ export function travelPage(doctype) {
 // An item names a route; a route this build does not have is left out.
 // `group` starts a labelled group of items in the sub-rail.
 // `for: 'admin'` items show only to the Pranele admin (System Manager);
-// `for: 'manager'` items also to agency owners (Sales Manager), with
-// `ownLabel` as their label for owners.
+// `for: 'manager'` items also to agency owners (Sales Manager). `team` items are
+// left out for a person who works alone. `home` is a module's own first page.
 export const modules = [
   {
     name: 'Today',
@@ -199,21 +260,32 @@ export const modules = [
     items: [{ route: 'Packages', label: 'All packages' }],
   },
   {
-    name: 'Agency',
-    icon: 'briefcase',
-    hue: 'green',
-    items: [
-      { route: 'Agencies', for: 'manager', ownLabel: 'My Agency' },
-      { route: 'Agency Applications', for: 'admin' },
-      { route: 'Travel Settings', for: 'admin' },
-    ],
-  },
-  {
     name: 'Reports',
     icon: 'chart-column',
     hue: 'orange',
     pinned: true,
     items: [{ route: 'Dashboard' }],
+  },
+  {
+    name: 'Settings',
+    icon: 'settings',
+    hue: 'gray',
+    pinned: true,
+    home: settingsHome,
+    items: [
+      ...settingsPages.map(({ route, for: role, team }) => ({
+        route,
+        for: role,
+        team,
+      })),
+      { route: 'Agencies', for: 'admin', group: 'All agencies' },
+      {
+        route: 'Agency Applications',
+        for: 'admin',
+        label: 'Applications',
+        group: 'All agencies',
+      },
+    ],
   },
 ]
 

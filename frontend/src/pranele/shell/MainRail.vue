@@ -11,9 +11,8 @@
         class="my-1 h-px w-8 shrink-0 bg-[var(--pranele-border)]"
       />
       <Tooltip :text="__(section.name)" side="right" :disabled="!railCompact">
-        <component
-          :is="section.views ? RouterLink : PlainButton"
-          v-bind="section.views ? { to: section.views[0].to } : {}"
+        <RouterLink
+          :to="section.home ? { name: section.home } : section.views[0].to"
           class="rail-item"
           :class="{ active: section.name === active }"
           :style="{
@@ -22,7 +21,6 @@
           }"
           :aria-label="__(section.name)"
           :aria-current="section.name === active ? 'true' : undefined"
-          @click="section.onClick?.()"
         >
           <span class="rail-icon">
             <Icon :icon="section.icon" class="size-[19px]" />
@@ -30,7 +28,7 @@
           <span v-if="!railCompact" class="max-w-full truncate">
             {{ __(section.name) }}
           </span>
-        </component>
+        </RouterLink>
       </Tooltip>
     </template>
     <Button
@@ -46,10 +44,9 @@
 
 <script setup>
 import Icon from '@/components/Icon.vue'
-import { showSettings } from '@/composables/settings'
 import { railCompact } from './useShell'
 import { Tooltip } from 'frappe-ui'
-import { computed, h } from 'vue'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
 const props = defineProps({
@@ -57,25 +54,9 @@ const props = defineProps({
   active: { type: String, default: '' },
 })
 
-// `is="button"` would pick up Frappe UI's globally registered Button
-const PlainButton = (_, { slots }) =>
-  h('button', { type: 'button' }, slots.default())
-// declared (as none), so that every attribute, aria-label too, reaches the button
-PlainButton.props = []
-
-// Settings is a dialog, not a page, so it is a button and never selected
-const settings = {
-  name: 'Settings',
-  icon: 'settings',
-  hue: 'gray',
-  pinned: true,
-  onClick: () => (showSettings.value = true),
-}
-
 const ordered = computed(() => [
   ...props.sections.filter((section) => !section.pinned),
   ...props.sections.filter((section) => section.pinned),
-  settings,
 ])
 </script>
 

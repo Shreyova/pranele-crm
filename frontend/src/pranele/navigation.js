@@ -2,6 +2,7 @@ import {
   boardPages,
   listRoute,
   modules,
+  settingsHome,
   settingsPages,
   todayPage,
   travelPages,
@@ -12,11 +13,12 @@ import {
  * The menu's modules with the items this person can open. `links` are CRM's own
  * navigation items (label, icon, route) for this screen size; an item that is
  * not among them or among the travel pages is left out, and so is an empty
- * module. `role` says which `for` items show: { admin, manager } booleans.
+ * module. `role` says which items show: { admin, manager, solo } booleans.
  */
 export function menuSections(links, hasRoute, role = {}) {
   const shown = (item) =>
-    !item.for || role.admin || (item.for === 'manager' && role.manager)
+    !(item.team && role.solo) &&
+    (!item.for || role.admin || (item.for === 'manager' && role.manager))
   const known = Object.fromEntries(links.map((link) => [link.route, link]))
   for (const page of [
     todayPage,
@@ -37,16 +39,14 @@ export function menuSections(links, hasRoute, role = {}) {
       icon: module.icon,
       hue: module.hue,
       pinned: Boolean(module.pinned),
+      home: module.home,
       opened: true,
       views: module.items
         .filter(
           (item) => known[item.route] && hasRoute(item.route) && shown(item),
         )
         .map((item) => ({
-          label:
-            (!role.admin && item.ownLabel) ||
-            item.label ||
-            known[item.route].label,
+          label: item.label || known[item.route].label,
           icon: known[item.route].icon,
           key: item.route,
           group: item.group,
@@ -59,8 +59,13 @@ export function menuSections(links, hasRoute, role = {}) {
 /** The section a page belongs to, from its route name; a record's is its list's. */
 export function sectionFor(sections, routeName) {
   const list = listRoute(routeName)
-  return sections.find((section) =>
-    section.views.some((view) => view.key === list),
+  // a settings page stays in Settings, also when the menu leaves it out
+  const home = settingsPages.some((page) => page.route === routeName)
+    ? settingsHome
+    : routeName
+  return sections.find(
+    (section) =>
+      section.home === home || section.views.some((view) => view.key === list),
   )
 }
 
