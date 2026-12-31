@@ -36,8 +36,10 @@ for (const c of cases) {
 			if (!res.ok()) throw new Error(`Login failed for ${email}: ${res.status()}`)
 		},
 		open: async (path) => {
-			await page.goto(`${BASE_URL}/crm${path}`, { waitUntil: "networkidle" })
-			await page.locator(".animate-pulse").first().waitFor({ state: "detached" }).catch(() => {})
+			await page.goto(`${BASE_URL}/crm${path}`, { waitUntil: "load" })
+			// The test site has no live updates, and the app keeps asking for them: do not wait for silence.
+			await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {})
+			await page.locator(".animate-pulse").first().waitFor({ state: "detached", timeout: 2000 }).catch(() => {})
 		},
 		text: () => page.locator("body").innerText(),
 		// Calls the server as the signed-in person, the way someone would without using our screens.
@@ -71,7 +73,8 @@ for (const c of cases) {
 	for (const k of r.checks) console.log(`   ${k.ok ? "ok  " : "FAIL"} ${k.text}${k.actual ? ` [${k.actual.slice(0, 200)}]` : ""}`)
 	for (const k of new Set(r.consoleErrors)) console.log(`   page error: ${k.slice(0, 200)}`)
 }
-await browser.close()
+// Closing can take long; the report does not wait for it.
+await Promise.race([browser.close(), new Promise((done) => setTimeout(done, 3000))])
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch])
 const failed = results.filter((r) => r.status === "Fail").length
