@@ -12,7 +12,7 @@
     <p v-if="!item.inclusions?.length" class="py-2 text-base text-ink-gray-6">
       {{ __('Nothing included yet.') }}
     </p>
-    <div v-else class="overflow-x-auto">
+    <div v-else class="relative overflow-x-auto">
       <table class="w-full min-w-[640px] text-left text-base text-ink-gray-8">
         <thead>
           <tr class="border-b text-sm text-ink-gray-6">
