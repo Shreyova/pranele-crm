@@ -51,7 +51,7 @@ import { menuSections, sectionFor, subRailGroups } from '../navigation'
 import MainRail from './MainRail.vue'
 import ShellHeader from './ShellHeader.vue'
 import SubRail from './SubRail.vue'
-import { closeOverWork, subRailOpen, toggleSubRail } from './useShell'
+import { closeOverWork, isNarrow, subRailOpen, toggleSubRail } from './useShell'
 import { useEventListener } from '@vueuse/core'
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -89,6 +89,14 @@ const activeKey = computed(() => {
 })
 
 watch(() => route.fullPath, closeOverWork)
+
+// Esc closes the sub-rail where it lies over the work
+useEventListener(window, 'keydown', (event) => {
+  if (event.key !== 'Escape' || event.defaultPrevented) return
+  if (!isNarrow.value || !subRailOpen.value) return
+  if (document.querySelector('[role="dialog"]')) return
+  closeOverWork()
+})
 
 // "[" folds the sub-rail, unless someone is typing or a dialog is open
 useEventListener(window, 'keydown', (event) => {
