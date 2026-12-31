@@ -799,6 +799,8 @@ const props = defineProps({
   doctype: { type: String, default: 'CRM Lead' },
   docname: { type: String, default: '' },
   tabs: { type: Array, default: () => [] },
+  // Pranele: part of a longer page, which must not scroll to the timeline
+  embedded: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['beforeSave', 'afterSave'])
@@ -1253,6 +1255,12 @@ watch([reload, reload_email], ([reload_value, reload_email_value]) => {
   }
 })
 
+function scrollWithin(el) {
+  const box = el.closest('.overflow-y-auto')
+  const top = (node) => node.getBoundingClientRect().top
+  box?.scrollBy({ top: top(el) - top(box) })
+}
+
 function scroll(hash) {
   if (['tasks', 'notes'].includes(route.hash?.slice(1))) return
   setTimeout(() => {
@@ -1263,6 +1271,7 @@ function scroll(hash) {
     } else {
       el = document.getElementById(hash)
     }
+    if (el && props.embedded) return scrollWithin(el)
     if (el && !useElementVisibility(el).value) {
       el.scrollIntoView({ behavior: 'smooth' })
       el.focus()

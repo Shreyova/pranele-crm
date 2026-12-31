@@ -196,6 +196,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { enquiriesSaved, openNewEnquiry } from '../enquiry/useNewEnquiry'
 import { serverMessage } from '../enquiry/enquiry'
 import { systemNow } from '../today/today'
+import { tripRoute } from '../trip/trip'
 import BoardColumn from './BoardColumn.vue'
 import DepartureList from './DepartureList.vue'
 import StageLabel from './StageLabel.vue'
@@ -314,12 +315,7 @@ const empty = computed(() => {
 
 const lostOpen = ref(false)
 
-const PAGES = {
-  'CRM Lead': (name) => ({ name: 'Lead', params: { leadId: name } }),
-  'CRM Deal': (name) => ({ name: 'Deal', params: { dealId: name } }),
-  Trip: (name) => ({ name: 'Trip', params: { name } }),
-}
-const linkTo = (item) => PAGES[item.doctype](item.name)
+const linkTo = (item) => tripRoute(item.doctype, item.name)
 
 const dragged = ref(null)
 function startDrag(event, item) {

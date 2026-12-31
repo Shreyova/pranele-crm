@@ -33,6 +33,7 @@ import {
 import { formatTaskDue, isTaskOverdue } from '@/utils/task'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/users'
+import { tripRoute } from '@/pranele/trip/trip'
 
 // Contextual groups are named after the page ('Lead', 'List'), not listed below.
 const CONTEXT_RANK = 350
@@ -415,6 +416,8 @@ function recordCommand(record, group, tracked) {
 }
 
 function recordRoute(record) {
+  if (['Lead', 'Deal'].includes(record.route))
+    return tripRoute(record.doctype, record.name) // Pranele: the Trip page
   const param = `${record.route.toLowerCase()}Id`
   return { name: record.route, params: { [param]: record.name } }
 }

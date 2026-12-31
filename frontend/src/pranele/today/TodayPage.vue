@@ -78,7 +78,9 @@
             :card="won"
             :to="{ name: 'All Trips', query: { stage: 'confirmed' } }"
             :value="won.data ? money(won.data.value) : ''"
-            :fullValue="won.data ? fullMoney(won.data.value) : undefined"
+            :fullValue="
+              won.data ? fullMoney(won.data.value, currency) : undefined
+            "
             :note="
               won.data?.count === 1
                 ? __('1 trip')
@@ -170,7 +172,7 @@
             <li v-for="trip in travelling.data" :key="trip.name">
               <RouterLink
                 class="row trip flex items-center gap-3 px-4 py-2"
-                :to="{ name: 'Trip', params: { name: trip.name } }"
+                :to="tripRoute('Trip', trip.name)"
               >
                 <span class="min-w-0 flex-1">
                   <span class="block truncate text-base text-ink-gray-9">
@@ -236,7 +238,8 @@ import { enquiriesSaved, openNewEnquiry } from '../enquiry/useNewEnquiry'
 import FollowUpDetails from './FollowUpDetails.vue'
 import KpiCard from './KpiCard.vue'
 import TodayCard from './TodayCard.vue'
-import { isLate, shortMoney, systemNow } from './today'
+import { fullMoney, isLate, shortMoney, systemNow } from './today'
+import { tripRoute } from '../trip/trip'
 import {
   loadDepartures,
   loadEnquiries,
@@ -327,11 +330,6 @@ if (isAdmin()) {
 
 const currency = window.sysdefaults?.currency || 'INR'
 const money = (value) => shortMoney(value, currency)
-const fullMoney = (value) =>
-  new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en', {
-    style: 'currency',
-    currency,
-  }).format(value)
 
 function dueText(row) {
   if (!row.due) return row.since ? timeAgo(row.since) : ''
@@ -357,7 +355,7 @@ function open(row) {
   } else if (row.kind === 'booking') {
     router.push({ name: 'Booking Request', params: { name: row.name } })
   } else {
-    router.push({ name: 'Lead', params: { leadId: row.name } })
+    router.push(tripRoute('CRM Lead', row.name))
   }
 }
 </script>
