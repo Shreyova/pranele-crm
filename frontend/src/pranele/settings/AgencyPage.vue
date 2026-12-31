@@ -35,7 +35,9 @@
             {{ __('No logo') }}
           </span>
           <template v-if="mayEdit">
+            <!-- public: clients see the logo without signing in -->
             <FileUploader
+              :private="false"
               :fileTypes="['image/*']"
               @success="(file) => (form.logo = file.file_url)"
               @failure="notify.error(__('The file could not be uploaded.'))"

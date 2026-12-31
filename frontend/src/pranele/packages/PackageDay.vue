@@ -36,7 +36,9 @@
             alt=""
             class="size-12 rounded-4 object-cover"
           />
+          <!-- public: clients see the photo without signing in -->
           <FileUploader
+            :private="false"
             :fileTypes="['image/*']"
             @success="(file) => savePhoto(file.file_url)"
             @failure="notify.error(__('The photo could not be uploaded.'))"
