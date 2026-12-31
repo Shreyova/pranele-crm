@@ -87,7 +87,11 @@
           @update:modelValue="setTab"
         >
           <template #suffix="{ button }">
-            <LateDot v-if="button.value === 'bookings' && lateAnswer" />
+            <TabDot
+              v-if="dots[button.value]"
+              :hue="dots[button.value].hue"
+              :label="dots[button.value].label"
+            />
           </template>
         </TabButtons>
 
@@ -111,6 +115,14 @@
           v-else-if="tab === 'bookings'"
           :trip="data.trip"
           :card="bookings"
+        />
+        <MessagesTab
+          v-else-if="tab === 'messages'"
+          :trip="data.trip"
+          :concerns="concerns"
+          :setFields="setFields"
+          :runIfSaved="runIfSaved"
+          @sent="reloadTrip()"
         />
         <QuoteTab
           v-else
@@ -141,10 +153,12 @@ import { serverMessage } from '../enquiry/enquiry'
 import { fullMoney } from '../today/today'
 import { useCard } from '../today/useToday'
 import BookingsTab from './bookings/BookingsTab.vue'
-import LateDot from './bookings/LateDot.vue'
 import { isLate } from './bookings/bookings'
 import { loadBookings } from './bookings/useBookings'
+import MessagesTab from './messages/MessagesTab.vue'
+import { loadConcerns } from './messages/useMessages'
 import { notify } from './notify'
+import TabDot from './TabDot.vue'
 import OverviewTab from './OverviewTab.vue'
 import QuoteOutdated from './QuoteOutdated.vue'
 import QuoteTab from './QuoteTab.vue'
@@ -175,6 +189,7 @@ const {
   setFields,
   saveDoc,
   reloadQuote,
+  reloadTrip,
   runIfSaved,
   makeVersion,
 } = useTrip(props.kind, props.name)
@@ -222,19 +237,28 @@ watch(
   { immediate: true },
 )
 
-// asked for with the trip, because the tab itself says when an answer is late
+// asked for with the trip, because the tabs themselves say when something waits
 const bookings = shallowRef(null)
+const concerns = shallowRef(null)
 watch(
   () => data.value?.trip?.name,
   (trip) => {
     bookings.value = trip ? useCard(() => loadBookings(trip)) : null
+    concerns.value = trip ? useCard(() => loadConcerns(trip)) : null
   },
   { immediate: true },
 )
 
-const lateAnswer = computed(() =>
-  Boolean(bookings.value?.data?.bookings.some(isLate)),
-)
+const dots = computed(() => ({
+  bookings: bookings.value?.data?.bookings.some(isLate) && {
+    hue: 'red',
+    label: __('Late reply'),
+  },
+  messages: concerns.value?.data?.some(({ status }) => status === 'Open') && {
+    hue: 'amber',
+    label: __('Open concern'),
+  },
+}))
 
 const tabs = computed(() =>
   [
@@ -244,6 +268,7 @@ const tabs = computed(() =>
       label: __('Bookings'),
       value: 'bookings',
     },
+    data.value.trip && { label: __('Messages'), value: 'messages' },
   ].filter(Boolean),
 )
 const tab = computed(() => {
