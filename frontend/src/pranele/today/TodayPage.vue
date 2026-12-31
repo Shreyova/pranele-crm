@@ -18,7 +18,9 @@
 
   <div class="relative flex min-h-0 flex-1" @keydown.esc="picked = null">
     <div class="min-w-0 flex-1 overflow-y-auto">
-      <div class="mx-auto flex max-w-[1120px] flex-col gap-5 px-3 py-5 sm:px-5">
+      <div
+        class="page mx-auto flex max-w-[1120px] flex-col gap-5 px-3 py-5 sm:px-5"
+      >
         <div>
           <p class="text-sm text-ink-gray-6">
             {{ now.format('dddd, D MMM') }}
@@ -358,8 +360,17 @@ function open(row) {
 </script>
 
 <style scoped>
+.page {
+  container-type: inline-size;
+}
 .kpis {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* four in a row, or two by two: never three and one */
+@container (min-width: 760px) {
+  .kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .lists {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
