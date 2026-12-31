@@ -70,7 +70,7 @@ export function subRailGroups(section, { pinned = [], publicViews = [] } = {}) {
       .map((view) => ({
         label: view.label,
         icon: view.icon || lists.get(view.route_name).icon,
-        key: view.name,
+        key: String(view.name), // a number, while the address has it as text
         to: {
           name: view.route_name,
           params: { viewType: view.type || 'list' },

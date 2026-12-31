@@ -90,6 +90,12 @@ describe('subRailGroups', () => {
     ).toEqual([undefined])
   })
 
+  it('gives a saved view its name as text, as the address has it', () => {
+    const views = { publicViews: [{ ...view, name: 12 }] }
+    const [item] = subRailGroups(section('Trips'), views).at(-1).items
+    expect(item.key).toBe('12')
+  })
+
   it('is empty when there is only one place to go', () => {
     expect(subRailGroups(section('Reports'))).toEqual([])
     expect(subRailGroups(undefined)).toEqual([])
