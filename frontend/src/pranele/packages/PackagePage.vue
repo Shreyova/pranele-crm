@@ -79,17 +79,17 @@ import { serverMessage } from '../enquiry/enquiry'
 import { notify } from '../trip/notify'
 import SavedField from '../trip/SavedField.vue'
 import TripCardBox from '../trip/TripCardBox.vue'
+import { useSavedDoc } from '../useSavedDoc'
 import DaysTab from './DaysTab.vue'
 import InclusionsTab from './InclusionsTab.vue'
 import PackageSheet from './PackageSheet.vue'
 import PriceLine from './PriceLine.vue'
-import { usePackage } from './usePackages'
 
 const props = defineProps({ name: { type: String, required: true } })
 
 const route = useRoute()
 const router = useRouter()
-const { page, saving, save } = usePackage(props.name)
+const { page, saving, save } = useSavedDoc('Tour Package', props.name)
 
 const tab = computed(() => {
   const asked = route.hash.slice(1)

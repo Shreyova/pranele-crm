@@ -8,6 +8,10 @@ import {
 
 // Pages with screens of their own, instead of the plain list and record.
 const screens = {
+  'Rate Contract': {
+    list: () => import('./rates/ContractsPage.vue'),
+    record: () => import('./rates/ContractPage.vue'),
+  },
   'Price Request': {
     list: () => import('./prices/RequestsPage.vue'),
     record: () => import('./prices/RequestPage.vue'),

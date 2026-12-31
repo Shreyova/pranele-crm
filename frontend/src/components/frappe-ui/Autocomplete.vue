@@ -282,7 +282,7 @@ watch(query, (q) => {
 watch(showOptions, (val) => {
   if (val) {
     nextTick(() => {
-      search.value.el.focus()
+      search.value?.el.focus()
     })
   }
 })
