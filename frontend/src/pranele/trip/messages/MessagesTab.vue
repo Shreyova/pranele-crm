@@ -5,11 +5,13 @@
       <ItineraryCard
         :trip="trip"
         :setFields="setFields"
+        :runIfSaved="runIfSaved"
         @sent="$emit('sent')"
       />
       <UpdatesCard
         :trip="trip"
         :setFields="setFields"
+        :runIfSaved="runIfSaved"
         @sent="messages.reload()"
       />
 
@@ -153,6 +155,7 @@ const props = defineProps({
   trip: { type: Object, required: true },
   concerns: { type: Object, required: true },
   setFields: { type: Function, required: true },
+  runIfSaved: { type: Function, required: true },
 })
 defineEmits(['sent'])
 
