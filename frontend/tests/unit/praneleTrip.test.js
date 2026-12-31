@@ -1,3 +1,4 @@
+import { saveQueue } from '@/pranele/trip/saveQueue'
 import {
   copyLine,
   dateRange,
@@ -13,6 +14,9 @@ import {
   tripRoute,
   withLine,
   withPlan,
+  followsTrip,
+  quoteChanges,
+  withOwnSending,
 } from '@/pranele/trip/trip'
 
 const statuses = {
@@ -204,5 +208,80 @@ describe('day plan', () => {
     expect(isTravelling(trip, '2027-01-15')).toBe(false)
     expect(isTravelling({ ...trip, trip_updates: 0 }, '2027-01-13')).toBe(false)
     expect(isTravelling(null, '2027-01-13')).toBe(false)
+  })
+})
+
+describe('a quote and its trip', () => {
+  const quote = {
+    status: 'Draft',
+    destination: 'Munnar',
+    travel_from: '2027-01-03',
+    travel_to: '2027-01-06',
+    adults: 1,
+    children: 2,
+  }
+  it('finds what the quote has wrong', () => {
+    expect(quoteChanges(quote, { ...quote })).toEqual({})
+    expect(quoteChanges(quote, { ...quote, adults: 3, children: 0 })).toEqual({
+      adults: 3,
+      children: 0,
+    })
+    expect(quoteChanges(quote, { travel_to: '2027-01-08' })).toEqual({
+      travel_to: '2027-01-08',
+    })
+  })
+  it('leaves what the trip has empty or was not asked about', () => {
+    expect(quoteChanges(quote, { destination: '', adults: 0 })).toEqual({})
+    expect(quoteChanges({ ...quote, children: null }, { children: 0 })).toEqual(
+      {},
+    )
+  })
+  it('changes a draft only, and not one that went out', () => {
+    expect(followsTrip(quote)).toBe(true)
+    expect(followsTrip({ ...quote, sent_status: 'Failed' })).toBe(true)
+    expect(followsTrip({ ...quote, sent_status: 'Queued' })).toBe(false)
+    expect(followsTrip({ ...quote, status: 'Sent' })).toBe(false)
+  })
+})
+
+describe('withOwnSending', () => {
+  const sent = { sent_status: 'Sent', sent_on: '2027-01-02 10:00:00' }
+  it('forgets what the version before was sent', () => {
+    const copy = { ...sent, creation: '2027-01-03 09:00:00' }
+    expect(withOwnSending(copy).sent_status).toBe('')
+    const own = { ...sent, creation: '2027-01-01 09:00:00' }
+    expect(withOwnSending(own)).toBe(own)
+  })
+})
+
+describe('saveQueue', () => {
+  const later = (done, value) =>
+    new Promise((resolve, reject) =>
+      setTimeout(() => {
+        done.push(value)
+        if (value === 'bad') reject(new Error('refused'))
+        else resolve(value)
+      }, 5),
+    )
+  it('sends only after the saves before it', async () => {
+    const done = []
+    const { saving, run, runIfSaved } = saveQueue()
+    run(() => later(done, 'margin'))
+    const sent = runIfSaved(() => later(done, 'send'))
+    expect(saving.value).toBe(2)
+    await sent
+    expect(done).toEqual(['margin', 'send'])
+    expect(saving.value).toBe(0)
+  })
+  it('does not send when one of them failed, until the next try', async () => {
+    const done = []
+    const { run, runIfSaved } = saveQueue()
+    const save = run(() => later(done, 'bad'))
+    const sent = runIfSaved(() => later(done, 'send'))
+    await expect(save).rejects.toThrow('refused')
+    await expect(sent).rejects.toThrow('not saved')
+    expect(done).toEqual(['bad'])
+    await runIfSaved(() => later(done, 'send'))
+    expect(done).toEqual(['bad', 'send'])
   })
 })

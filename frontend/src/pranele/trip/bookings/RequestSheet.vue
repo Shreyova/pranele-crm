@@ -46,6 +46,16 @@
             :error="shown.date_to"
           />
         </div>
+        <p
+          v-if="form.date_from && !form.date_to"
+          class="mt-1.5 text-sm text-ink-gray-6"
+        >
+          {{
+            __('Without an end date, this asks for {0} only.', [
+              dateRange(form.date_from),
+            ])
+          }}
+        </p>
         <p v-if="outsideTrip(form, trip)" class="outside mt-1.5 text-sm">
           {{
             __('Outside the trip’s dates ({0})', [
@@ -108,7 +118,13 @@ import { serverMessage } from '../../enquiry/enquiry'
 import Stepper from '../../enquiry/Stepper.vue'
 import Sheet from '../../Sheet.vue'
 import { dateRange } from '../trip'
-import { SERVICES, emptyRequest, outsideTrip, requestErrors } from './bookings'
+import {
+  SERVICES,
+  emptyRequest,
+  outsideTrip,
+  requestErrors,
+  toSend,
+} from './bookings'
 import { loadSupplier, requestBooking } from './useBookings'
 
 const props = defineProps({ trip: { type: Object, required: true } })
@@ -143,10 +159,7 @@ async function submit() {
   busy.value = true
   failure.value = ''
   try {
-    const sent = await requestBooking(props.trip.name, {
-      ...form,
-      date_to: form.date_to || null,
-    })
+    const sent = await requestBooking(props.trip.name, toSend(form))
     emit('sent', sent)
   } catch (error) {
     failure.value = serverMessage(error, __('The request could not be sent.'))
