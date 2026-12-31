@@ -230,6 +230,7 @@ import { globalStore } from '@/stores/global'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/users'
 import { greetingFor } from '@/utils/home'
+import { timeAgo } from '@/utils'
 import { formatTaskDue } from '@/utils/task'
 import { enquiriesSaved, openNewEnquiry } from '../enquiry/useNewEnquiry'
 import FollowUpDetails from './FollowUpDetails.vue'
@@ -333,7 +334,7 @@ const fullMoney = (value) =>
   }).format(value)
 
 function dueText(row) {
-  if (!row.due) return ''
+  if (!row.due) return row.since ? timeAgo(row.since) : ''
   if (row.kind === 'task') return formatTaskDue(row.doc)
   return dayjsLocal(row.due).format('D MMM, hh:mm a')
 }

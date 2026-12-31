@@ -49,6 +49,29 @@ describe('todayFilters', () => {
     )
   })
 
+  it('lists every open enquiry without a reply, with or without an SLA', () => {
+    expect(todayFilters.unanswered(['New'])).toEqual({
+      converted: 0,
+      status: ['in', ['New']],
+      communication_status: 'Open',
+    })
+  })
+
+  it('places an enquiry without a time to reply by when it came in', () => {
+    const lead = (name, more) => ({ name, lead_name: name, ...more })
+    const rows = followUpRows({
+      tasks: [],
+      bookings: [],
+      leads: [
+        lead('new', { creation: '2026-12-31 14:00:00' }),
+        lead('due', { response_by: '2026-12-31 11:00:00' }),
+        lead('old', { creation: '2026-12-28 09:00:00' }),
+      ],
+    })
+    expect(rows.map((row) => row.name)).toEqual(['old', 'due', 'new'])
+    expect(isLate(rows[0], now)).toBe(false)
+  })
+
   it('asks for late bookings only while the supplier has not answered', () => {
     expect(todayFilters.lateBookings()).toEqual({
       late: 1,

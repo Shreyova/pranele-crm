@@ -81,7 +81,7 @@ const fields = computed(() => {
     enquiry: [
       [__('Destination'), about],
       [__('Travel dates'), dates(doc.travel_from, doc.travel_to)],
-      [__('Reply due'), props.due],
+      [doc.response_by ? __('Reply due') : __('Came in'), props.due],
     ],
   }
   return [

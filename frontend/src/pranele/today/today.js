@@ -42,10 +42,9 @@ export const todayFilters = {
     status: 'Requested',
     ...(user && { owner: user }),
   }),
-  // "Failed" also stays after a late reply; only those still waiting need one
+  // whatever the SLA says: without an SLA policy its status is empty
   unanswered: (statuses, user) => ({
     ...openEnquiries(statuses),
-    sla_status: ['in', ['First Response Due', 'Failed']],
     communication_status: 'Open',
     ...(user && { lead_owner: user }),
   }),
@@ -157,11 +156,15 @@ export function followUpRows({ tasks, bookings, leads }, names = {}) {
       phone: lead.mobile_no || '',
       due: lead.response_by,
       dueBy: lead.response_by,
+      since: lead.creation,
       owner: lead.lead_owner,
       doc: lead,
     })),
-  ].sort((a, b) => (a.dueBy || '9').localeCompare(b.dueBy || '9'))
+  ].sort((a, b) => sortTime(a).localeCompare(sortTime(b)))
 }
+
+// an enquiry with no time to reply by has waited since it came in
+const sortTime = (row) => row.dueBy || row.since || '9'
 
 /** Whether a follow-up's time has passed, on the server's clock. */
 export function isLate(row, now) {

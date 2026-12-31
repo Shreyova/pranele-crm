@@ -149,10 +149,11 @@ export async function loadFollowUps(user) {
         'travel_to',
         'mobile_no',
         'response_by',
+        'creation',
         'lead_owner',
       ],
       todayFilters.unanswered(statuses, user),
-      { ...page, order_by: 'response_by asc' },
+      { ...page, order_by: 'creation asc' },
     ),
   ])
   const found = { tasks, bookings, leads }
