@@ -129,7 +129,7 @@
         :title="__('Booking request')"
         @close="picked = ''"
       >
-        <BookingDetails v-bind="details" @send="send" />
+        <BookingDetails v-bind="details" @send="send(shown.name)" />
       </SidePanel>
     </div>
   </div>
@@ -147,14 +147,13 @@ import { formatDate } from '@/utils'
 import { useEventListener } from '@vueuse/core'
 import { Badge, Button, Skeleton } from 'frappe-ui'
 import { computed, ref } from 'vue'
-import { serverMessage } from '../../enquiry/enquiry'
-import { notify } from '../notify'
 import SidePanel from '../SidePanel.vue'
 import BookingDetails from './BookingDetails.vue'
 import BookingStatus from './BookingStatus.vue'
 import RequestSheet from './RequestSheet.vue'
 import { bookingDates, bookingTotals, isLate, telLink } from './bookings'
-import { sendBooking } from './useBookings'
+import { refreshOpenBookings } from './useBookings'
+import { tell, useSending } from './useSending'
 
 const props = defineProps({
   trip: { type: Object, required: true },
@@ -177,6 +176,7 @@ const chips = computed(() =>
     .map(([, hue, label]) => ({ hue, label })),
 )
 
+const { sending, send } = useSending(() => props.card.reload())
 const picked = ref('')
 const shown = computed(() =>
   bookings.value.find((booking) => booking.name === picked.value),
@@ -197,36 +197,7 @@ function onSent(sent) {
   asking.value = false
   tell(sent)
   props.card.reload()
-}
-
-const sending = ref(false)
-async function send() {
-  sending.value = true
-  try {
-    tell(await sendBooking(shown.value.name))
-  } catch (error) {
-    notify.error(serverMessage(error, __('The request could not be sent.')))
-    props.card.reload()
-  } finally {
-    sending.value = false
-  }
-}
-
-function tell(sent) {
-  if (sent.emailed) {
-    notify.success(__('Booking request emailed to {0}', [sent.supplier_name]))
-  } else if (sent.whatsapp_link) {
-    // blocked by some browsers this long after the click; the panel has a button
-    window.open(sent.whatsapp_link, '_blank', 'noopener')
-    notify.success(__('Opened WhatsApp for {0}', [sent.supplier_name]))
-  } else {
-    notify.warning(
-      __(
-        '{0} has no email or WhatsApp. Open the request and copy its reply link.',
-        [sent.supplier_name],
-      ),
-    )
-  }
+  refreshOpenBookings()
 }
 </script>
 

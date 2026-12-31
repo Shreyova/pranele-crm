@@ -29,6 +29,44 @@ export function sortBookings(bookings) {
   )
 }
 
+/** Late ones first, then by when the reply is due; without a time comes last. */
+export function byUrgency(bookings) {
+  const key = (booking) => booking.reply_by || '9'
+  return [...bookings].sort(
+    (a, b) => isLate(b) - isLate(a) || key(a).localeCompare(key(b)),
+  )
+}
+
+/** `show` is 'late', 'soon' (the trip starts by `inAWeek`) or '' for all. */
+export function filterOpen(
+  bookings,
+  { search = '', show = '', owner = '' },
+  { today, inAWeek },
+) {
+  const words = search.trim().toLowerCase()
+  return bookings.filter(
+    (booking) =>
+      (!owner || booking.deal_owner === owner) &&
+      (show !== 'late' || isLate(booking)) &&
+      (show !== 'soon' ||
+        (booking.travel_from >= today && booking.travel_from <= inAWeek)) &&
+      `${booking.supplier_name}\n${booking.client || ''}`
+        .toLowerCase()
+        .includes(words),
+  )
+}
+
+/** The menu's groups with how many requests wait, marked when one is late. */
+export const withOpenBookings = (groups, bookings) =>
+  groups.map((group) => ({
+    ...group,
+    items: group.items.map((item) =>
+      item.key === 'Booking Requests'
+        ? { ...item, count: bookings.length, alert: bookings.some(isLate) }
+        : item,
+    ),
+  }))
+
 /** A late request is counted as late and not also as waiting. */
 export function bookingTotals(bookings) {
   const having = (status) =>
