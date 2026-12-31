@@ -95,6 +95,14 @@ export const settingsPages = [
   },
 ]
 
+// The day's numbers and follow-ups, over all the records above.
+export const todayPage = {
+  path: 'today',
+  route: 'Today',
+  label: 'Briefing',
+  icon: 'sun',
+}
+
 export function travelPage(doctype) {
   return (
     travelPages.find((page) => page.doctype === doctype) ||
@@ -116,6 +124,7 @@ export const modules = [
     icon: 'sun',
     hue: 'amber',
     items: [
+      { route: 'Today' },
       { route: 'Home' },
       { route: 'Tasks', group: 'Follow-Ups' },
       { route: 'Notes', group: 'Follow-Ups' },
