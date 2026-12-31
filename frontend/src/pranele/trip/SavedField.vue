@@ -8,7 +8,7 @@
       v-if="type === 'link'"
       :value="draft"
       :doctype="doctype"
-      :label="label"
+      :label="bare ? undefined : label"
       :placeholder="placeholder"
       :disabled="disabled"
       @change="pick"
@@ -18,7 +18,8 @@
       :modelValue="draft"
       :type="type === 'number' ? 'text' : type"
       :inputmode="type === 'number' ? 'decimal' : undefined"
-      :label="label"
+      :label="bare ? undefined : label"
+      :aria-label="bare ? label : undefined"
       :options="options"
       :placeholder="placeholder"
       :disabled="disabled"
@@ -45,6 +46,8 @@ const props = defineProps({
   placeholder: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
   error: { type: String, default: '' },
+  bare: { type: Boolean, default: false }, // in a table, whose column names it
+  quiet: { type: Boolean, default: false }, // the page itself tells what failed
   save: { type: Function, required: true },
 })
 
@@ -81,6 +84,7 @@ async function commit() {
     draft.value = shown(props.value)
   } catch (error) {
     draft.value = shown(props.value)
+    if (props.quiet) return
     notify.error(serverMessage(error, __('The change could not be saved.')))
   }
 }

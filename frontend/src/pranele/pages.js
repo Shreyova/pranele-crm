@@ -189,7 +189,7 @@ export const modules = [
       { route: 'Suppliers', label: 'All suppliers' },
       { route: 'Price Requests', label: 'Price requests' },
       { route: 'Booking Requests' },
-      { route: 'Rate Contracts' },
+      { route: 'Rate Contracts', label: 'Rate contracts' },
     ],
   },
   {
