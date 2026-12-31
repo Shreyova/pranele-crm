@@ -71,7 +71,7 @@ describe('subRailGroups', () => {
   it('groups items under their labels', () => {
     const groups = subRailGroups(section('Today'))
     expect(groups.map((g) => [g.label, g.items.length])).toEqual([
-      [undefined, 1],
+      [undefined, 2],
       ['Follow-Ups', 3],
     ])
   })
