@@ -26,11 +26,9 @@
           </span>
           <!-- private: these can be ID proofs, which only the agency may open -->
           <FileUploader
-            :uploadArgs="{
-              private: true,
-              doctype: 'Travel Supplier',
-              docname: supplier,
-            }"
+            private
+            doctype="Travel Supplier"
+            :docname="supplier"
             @success="(file) => (form.file = file.file_url)"
             @failure="notify.error(__('The file could not be uploaded.'))"
           >
