@@ -1,4 +1,5 @@
-<!-- Where you are, search, and you. Page actions belong to the work area. -->
+<!-- Where you are, search, a new enquiry from any page, and you. Other page
+     actions belong to the work area. -->
 <template>
   <header class="shell-header flex shrink-0 items-center gap-2.5 px-3">
     <div class="w-52 shrink-0">
@@ -18,6 +19,21 @@
     </button>
 
     <div class="flex shrink-0 items-center justify-end gap-1.5 lg:min-w-52">
+      <div class="hidden lg:block">
+        <Button
+          :label="__('New enquiry')"
+          iconLeft="lucide-plus"
+          @click="openNewEnquiry()"
+        />
+      </div>
+      <div class="lg:hidden">
+        <Button
+          icon="lucide-plus"
+          :tooltip="__('New enquiry')"
+          :aria-label="__('New enquiry')"
+          @click="openNewEnquiry()"
+        />
+      </div>
       <button
         v-if="showFlow"
         type="button"
@@ -76,7 +92,8 @@ import {
   unreadNotificationsCount,
 } from '@/stores/notifications'
 import { hasFlowLauncher } from '@/utils/flowLauncher'
-import { KeyboardShortcut } from 'frappe-ui'
+import { Button, KeyboardShortcut } from 'frappe-ui'
+import { openNewEnquiry } from '../enquiry/useNewEnquiry'
 
 const { toggle: toggleNotifications } = notificationsStore()
 const canSendFeedback = useCanSendTrialFeedback()

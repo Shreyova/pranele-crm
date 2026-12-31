@@ -11,7 +11,7 @@
         variant="solid"
         :label="__('New enquiry')"
         iconLeft="lucide-plus"
-        @click="showNewEnquiry = true"
+        @click="openNewEnquiry()"
       />
     </template>
   </LayoutHeader>
@@ -219,13 +219,10 @@
       @call="makeCall(picked.phone)"
     />
   </div>
-
-  <LeadModal v-if="showNewEnquiry" v-model="showNewEnquiry" />
 </template>
 
 <script setup>
 import LayoutHeader from '@/components/LayoutHeader.vue'
-import LeadModal from '@/components/Modals/LeadModal.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useDoctypeModal } from '@/composables/doctypeModal'
 import { callEnabled } from '@/composables/telephony'
@@ -234,6 +231,7 @@ import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/users'
 import { greetingFor } from '@/utils/home'
 import { formatTaskDue } from '@/utils/task'
+import { enquiriesSaved, openNewEnquiry } from '../enquiry/useNewEnquiry'
 import FollowUpDetails from './FollowUpDetails.vue'
 import KpiCard from './KpiCard.vue'
 import TodayCard from './TodayCard.vue'
@@ -282,7 +280,6 @@ const greeting = greetingFor(
   new Date(),
   getUser().first_name || getUser().full_name,
 )
-const showNewEnquiry = ref(false)
 
 // The server returns the people of one's own agency: alone means Solo.
 const solo = crmUsers.length <= 1
@@ -300,6 +297,11 @@ const travelling = useCard(loadTravelling)
 const followUps = useCard(() =>
   loadFollowUps(!solo && scope.value === 'mine' ? user : null),
 )
+
+watch(enquiriesSaved, () => {
+  enquiries.reload()
+  followUps.reload()
+})
 
 const picked = ref(null)
 watch(scope, () => {

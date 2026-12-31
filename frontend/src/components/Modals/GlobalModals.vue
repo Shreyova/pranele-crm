@@ -24,6 +24,7 @@
   <MentionHoverCard />
   <FieldLayoutDialogContainer />
   <CommandPalette />
+  <NewEnquirySheet v-if="newEnquiryOpen" />
 </template>
 <script setup>
 import CommandPalette from '@/components/CommandPalette/CommandPalette.vue'
@@ -35,6 +36,8 @@ import AboutModal from '@/components/Modals/AboutModal.vue'
 import TrialFeedbackModal from '@/components/Modals/TrialFeedbackModal.vue'
 import NoteViewModal from '@/components/Modals/NoteViewModal.vue'
 import MentionHoverCard from '@/components/MentionHoverCard.vue'
+import NewEnquirySheet from '@/pranele/enquiry/NewEnquirySheet.vue'
+import { newEnquiryOpen } from '@/pranele/enquiry/useNewEnquiry'
 import { useNoteView } from '@/composables/noteView'
 import {
   showCreateDocumentModal,
