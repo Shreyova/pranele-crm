@@ -1,0 +1,238 @@
+<!-- One trip, from the enquiry to the journey home. -->
+<template>
+  <LayoutHeader>
+    <template #left-header>
+      <Button
+        variant="ghost"
+        iconLeft="lucide-chevron-left"
+        :label="__('Trips')"
+        @click="goBack"
+      />
+    </template>
+    <template v-if="data" #right-header>
+      <span role="status" class="hidden text-sm text-ink-gray-6 sm:inline">
+        {{ saving ? __('Saving…') : '' }}
+      </span>
+      <Button
+        v-if="canConvert"
+        variant="solid"
+        :label="__('Convert to trip')"
+        :loading="converting"
+        @click="convert"
+      />
+      <Dropdown align="end" :options="more">
+        <Button
+          variant="ghost"
+          icon="lucide-ellipsis"
+          :aria-label="__('More for this trip')"
+        />
+      </Dropdown>
+    </template>
+  </LayoutHeader>
+
+  <div
+    v-if="page.error && !data"
+    role="alert"
+    class="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-base text-ink-gray-7"
+  >
+    {{ __('Could not open this trip.') }}
+    <Button :label="__('Retry')" @click="page.reload()" />
+  </div>
+  <div v-else class="page relative min-h-0 flex-1 overflow-y-auto">
+    <div class="mx-auto flex max-w-[1240px] flex-col gap-4 px-3 py-4 sm:px-5">
+      <template v-if="!data">
+        <Skeleton class="h-7 w-72 rounded-3" />
+        <Skeleton class="h-5 w-96 max-w-full rounded-3" />
+        <Skeleton class="h-72 w-full rounded-6" />
+      </template>
+      <template v-else>
+        <header class="flex flex-col gap-1.5">
+          <h1 class="text-2xl-semibold text-ink-gray-9">{{ facts.title }}</h1>
+          <p
+            class="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-ink-gray-7"
+          >
+            <template v-for="(part, i) in summary" :key="part">
+              <span v-if="i" aria-hidden="true">·</span>
+              <span>{{ part }}</span>
+            </template>
+          </p>
+          <div
+            class="flex flex-wrap items-center gap-x-5 gap-y-2 text-base text-ink-gray-8"
+          >
+            <StageLabel :name="facts.stage" />
+            <span v-if="facts.budget">
+              {{ __('Budget {0}', [fullMoney(facts.budget, currency)]) }}
+            </span>
+            <span v-if="!solo" class="flex items-center gap-2">
+              <span class="text-ink-gray-6">{{ __('Advisor') }}</span>
+              <AssignTo
+                :key="owned.name"
+                v-model="assignees.data"
+                :doctype="owned.doctype"
+                :docname="owned.name"
+              />
+              <!-- the picker names one person, but only shows faces for more -->
+              <template v-if="owner && assignees.data?.length > 1">
+                {{ getUser(owner).full_name }}
+              </template>
+            </span>
+          </div>
+        </header>
+
+        <TabButtons
+          v-if="data.deal"
+          class="self-start"
+          :modelValue="tab"
+          :options="[
+            { label: __('Overview'), value: 'overview' },
+            { label: __('Plan & price'), value: 'plan' },
+          ]"
+          @update:modelValue="setTab"
+        />
+
+        <OverviewTab
+          v-if="tab === 'overview'"
+          :data="data"
+          :facts="facts"
+          :currency="currency"
+          :setFields="setFields"
+          :timelineReady="Boolean(shownDocument?.doc)"
+          @won="page.reload()"
+        />
+        <QuoteTab
+          v-else
+          :data="data"
+          :currency="currency"
+          :saving="saving"
+          :setFields="setFields"
+          :saveDoc="saveDoc"
+          :reloadQuote="reloadQuote"
+        />
+      </template>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import AssignTo from '@/components/AssignTo.vue'
+import LayoutHeader from '@/components/LayoutHeader.vue'
+import { useDocument } from '@/data/document'
+import { usersStore } from '@/stores/users'
+import { Button, Dropdown, Skeleton, TabButtons, usePageMeta } from 'frappe-ui'
+import { computed, ref, shallowRef, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import StageLabel from '../board/StageLabel.vue'
+import { serverMessage } from '../enquiry/enquiry'
+import { fullMoney } from '../today/today'
+import { notify } from './notify'
+import OverviewTab from './OverviewTab.vue'
+import QuoteTab from './QuoteTab.vue'
+import { dateRange, recordRoute, tripFacts, tripRoute } from './trip'
+import { convertLead, useTrip } from './useTrip'
+
+const props = defineProps({
+  kind: { type: String, required: true },
+  name: { type: String, required: true },
+})
+
+const route = useRoute()
+const router = useRouter()
+const { crmUsers, getUser } = usersStore()
+const solo = crmUsers.length <= 1
+const currency = window.sysdefaults?.currency || 'INR'
+
+const { page, saving, setFields, saveDoc, reloadQuote } = useTrip(
+  props.kind,
+  props.name,
+)
+const data = computed(() => page.data)
+const facts = computed(() => tripFacts(data.value, data.value.statuses))
+usePageMeta(() => ({ title: data.value ? facts.value.title : __('Trip') }))
+
+const summary = computed(() => {
+  const { destination, travel_from, travel_to, adults, children } = facts.value
+  return [
+    destination,
+    dateRange(travel_from, travel_to),
+    adults && (adults === 1 ? __('1 adult') : __('{0} adults', [adults])),
+    children &&
+      (children === 1 ? __('1 child') : __('{0} children', [children])),
+  ].filter(Boolean)
+})
+
+// the advisor is on the enquiry or the trip request, never on the Trip itself
+const owned = computed(() => data.value.deal || data.value.lead)
+const assignees = shallowRef({ data: [] })
+const shownDocument = shallowRef(null)
+// from the shared record, which the picker changes
+const owner = computed(() => {
+  const doc = shownDocument.value?.doc
+  return doc ? doc.deal_owner || doc.lead_owner : facts.value.owner
+})
+watch(
+  () => data.value && `${owned.value.doctype}/${owned.value.name}`,
+  (key) => {
+    if (!key) return
+    const shared = useDocument(owned.value.doctype, owned.value.name)
+    assignees.value = shared.assignees
+    shownDocument.value = shared.document
+  },
+  { immediate: true },
+)
+
+const tab = computed(() =>
+  data.value.deal && route.hash === '#plan' ? 'plan' : 'overview',
+)
+// in the hash, because a change of the query loads the page again
+const setTab = (value) =>
+  router.replace({ hash: value === 'plan' ? '#plan' : '' })
+
+/** The board keeps its own filters, so going back shows what was there. */
+function goBack() {
+  const before = String(window.history.state?.back || '')
+  if (/^(\/crm)?\/(all-trips|my-trips|departures)(\?|$)/.test(before)) {
+    router.back()
+  } else router.push({ name: 'All Trips' })
+}
+
+const canConvert = computed(
+  () => !data.value.deal && facts.value.stage !== 'lost',
+)
+const converting = ref(false)
+async function convert() {
+  converting.value = true
+  try {
+    const deal = await convertLead(data.value.lead.name)
+    notify.success(__('This is now a trip request'))
+    router.replace(tripRoute('CRM Deal', deal))
+  } catch (error) {
+    notify.error(
+      serverMessage(error, __('The enquiry could not be converted.')),
+    )
+  } finally {
+    converting.value = false
+  }
+}
+
+const LABELS = {
+  trip: __('Open the full trip'),
+  deal: __('Open the full trip request'),
+  lead: __('Open the full enquiry'),
+}
+const more = computed(() =>
+  Object.keys(LABELS)
+    .filter((key) => data.value[key])
+    .map((key) => ({
+      label: LABELS[key],
+      icon: 'lucide-external-link',
+      onClick: () =>
+        router.push(recordRoute(data.value[key].doctype, data.value[key].name)),
+    })),
+)
+</script>
+
+<style scoped>
+.page {
+  container: trip / inline-size;
+}
+</style>

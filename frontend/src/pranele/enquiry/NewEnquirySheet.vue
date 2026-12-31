@@ -178,6 +178,7 @@ import { computed, nextTick, reactive, ref, useId, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 import Sheet from '../Sheet.vue'
 import { systemNow } from '../today/today'
+import { tripRoute } from '../trip/trip'
 import PhoneField from './PhoneField.vue'
 import Stepper from './Stepper.vue'
 import {
@@ -325,7 +326,7 @@ const isChanged = () => JSON.stringify(form) !== JSON.stringify(blank())
 
 function openLead(name) {
   if (!isChanged()) newEnquiryOpen.value = false
-  router.push({ name: 'Lead', params: { leadId: name } })
+  router.push(tripRoute('CRM Lead', name))
 }
 
 const asking = ref(false)

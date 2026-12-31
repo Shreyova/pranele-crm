@@ -42,6 +42,9 @@ const TRIP_STAGES = {
   Cancelled: 'lost',
 }
 const DEAL_STAGES = { Open: 'planning', Ongoing: 'quote', Lost: 'lost' }
+export const tripStage = (status) => TRIP_STAGES[status]
+/** From the status's type; a won trip request has none, its Trip does. */
+export const dealStage = (type) => DEAL_STAGES[type]
 
 /** The nights between two dates, or null when one is missing. */
 export function nights({ travel_from, travel_to }) {

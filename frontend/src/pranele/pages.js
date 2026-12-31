@@ -211,6 +211,7 @@ export const modules = [
 
 // The list each record page belongs to, so its module stays selected.
 const recordLists = {
+  'Trip Page': 'All Trips',
   Lead: 'Leads',
   Deal: 'Deals',
   Contact: 'Contacts',

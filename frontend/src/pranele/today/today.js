@@ -197,3 +197,13 @@ export function concernsByTrip(issues) {
   for (const { trip } of issues) counts[trip] = (counts[trip] || 0) + 1
   return counts
 }
+
+/** An amount in full: ₹1,50,000 or $1,499.50, with cents only when it has some. */
+export function fullMoney(value, currency = 'INR') {
+  return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(value)
+}

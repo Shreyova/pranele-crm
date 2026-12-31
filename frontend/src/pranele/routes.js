@@ -13,6 +13,13 @@ export const travelRoutes = [
     component: () => import('./board/BoardPage.vue'),
     props: page.props || {},
   })),
+  // one trip, from any of its records: /crm/all-trips/request/<name>
+  {
+    path: '/all-trips/:kind(enquiry|request|trip)/:name',
+    name: 'Trip Page',
+    component: () => import('./trip/TripPage.vue'),
+    props: true,
+  },
   ...travelPages.flatMap((page) => [
     {
       alias: `/${page.path}`,

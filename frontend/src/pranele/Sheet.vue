@@ -31,7 +31,7 @@
         <div ref="body" class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           <slot />
         </div>
-        <footer class="shrink-0 border-t px-5 py-3">
+        <footer v-if="$slots.footer" class="shrink-0 border-t px-5 py-3">
           <slot name="footer" />
         </footer>
       </DialogContent>
