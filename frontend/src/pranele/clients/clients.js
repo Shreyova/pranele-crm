@@ -71,17 +71,22 @@ export const familiesOf = (organizations, contacts, deals) =>
     trips: deals.filter((deal) => deal.organization === row.name).length,
   }))
 
-/** Every client's travellers in one list. A client can be listed more than once. */
-export const travellersOf = (contacts) =>
-  [...new Map(contacts.map((contact) => [contact.name, contact])).values()]
-    .flatMap((contact) =>
-      (contact.travellers || []).map((row) => ({
-        ...row,
-        parent: contact.name,
-        client: nameOf(contact),
-      })),
-    )
-    .sort((a, b) => a.traveller_name.localeCompare(b.traveller_name))
+/**
+ * Every client's travellers in one list. The server lists a client once for
+ * each traveller, and puts the travellers in only one of those copies.
+ */
+export function travellersOf(contacts) {
+  const rows = contacts.flatMap((contact) =>
+    (contact.travellers || []).map((row) => ({
+      ...row,
+      parent: contact.name,
+      client: nameOf(contact),
+    })),
+  )
+  return [...new Map(rows.map((row) => [row.name, row])).values()].sort(
+    (a, b) => a.traveller_name.localeCompare(b.traveller_name),
+  )
+}
 
 /** 'expired', 'soon' (within the warning days, today included) or ''. */
 export function expiryOf(date, today, days = EXPIRY_DAYS) {

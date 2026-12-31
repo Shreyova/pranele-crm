@@ -10,6 +10,14 @@
     :empty="__('No families or companies yet.')"
     @clear="search = ''"
   >
+    <template #actions>
+      <Button
+        variant="solid"
+        iconLeft="lucide-plus"
+        :label="__('New family or company')"
+        @click="adding = true"
+      />
+    </template>
     <ListTable
       :columns="[__('Name'), __('Clients'), __('Trips'), __('Website')]"
       :rows="rows"
@@ -29,9 +37,12 @@
       </template>
     </ListTable>
   </ListFrame>
+  <OrganizationModal v-if="adding" v-model="adding" />
 </template>
 
 <script setup>
+import OrganizationModal from '@/components/Modals/OrganizationModal.vue'
+import { Button } from 'frappe-ui'
 import { computed, ref } from 'vue'
 import { useCard } from '../today/useToday'
 import ListFrame from './ListFrame.vue'
@@ -39,6 +50,7 @@ import ListTable from './ListTable.vue'
 import { loadFamilies } from './useClients'
 
 const card = useCard(loadFamilies)
+const adding = ref(false) // its page opens once it is saved
 const search = ref('')
 const rows = computed(() => {
   const words = search.value.trim().toLowerCase()

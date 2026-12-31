@@ -89,6 +89,25 @@ describe('travellers', () => {
       ['Z', 'Asha Nair', 'c1'],
     ])
   })
+  it('keeps them when the server repeats a client without its travellers', () => {
+    const travellers = ['A', 'B', 'C'].map((name) => ({
+      name,
+      traveller_name: name,
+    }))
+    const first = { ...nair, travellers }
+    const copy = { ...nair, travellers: [] }
+    for (const contacts of [
+      [first, copy, copy],
+      [copy, copy, first],
+      [first, nair],
+    ]) {
+      expect(travellersOf(contacts).map((row) => row.name)).toEqual([
+        'A',
+        'B',
+        'C',
+      ])
+    }
+  })
   it('says when an ID has run out or will soon', () => {
     const today = '2026-12-31'
     expect(expiryOf('2026-12-30', today)).toBe('expired')
