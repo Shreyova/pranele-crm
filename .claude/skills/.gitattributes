@@ -1,4 +1,0 @@
-# Windows line endings break these.
-*.sh text eol=lf
-*.py text eol=lf
-*.mjs text eol=lf
