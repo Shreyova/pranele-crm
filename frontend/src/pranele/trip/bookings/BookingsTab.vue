@@ -124,35 +124,16 @@
         </li>
       </ul>
 
-      <aside
-        v-if="shown && wide"
-        class="panel sticky top-0 shrink-0 rounded-6 bg-surface-elevation-1 p-4"
-        :aria-label="__('Booking request')"
-        @keydown.esc="picked = ''"
+      <SidePanel
+        v-if="shown"
+        :title="__('Booking request')"
+        @close="picked = ''"
       >
-        <div class="mb-3 flex items-center justify-between">
-          <h2 class="text-base-medium text-ink-gray-9">
-            {{ __('Booking request') }}
-          </h2>
-          <Button
-            variant="ghost"
-            icon="lucide-x"
-            :aria-label="__('Close')"
-            @click="picked = ''"
-          />
-        </div>
         <BookingDetails v-bind="details" @send="send" />
-      </aside>
+      </SidePanel>
     </div>
   </div>
 
-  <Sheet
-    v-if="shown && !wide"
-    :title="__('Booking request')"
-    @close="picked = ''"
-  >
-    <BookingDetails v-bind="details" @send="send" />
-  </Sheet>
   <RequestSheet
     v-if="asking"
     :trip="trip"
@@ -163,12 +144,12 @@
 
 <script setup>
 import { formatDate } from '@/utils'
-import { useEventListener, useMediaQuery } from '@vueuse/core'
+import { useEventListener } from '@vueuse/core'
 import { Badge, Button, Skeleton } from 'frappe-ui'
 import { computed, ref } from 'vue'
 import { serverMessage } from '../../enquiry/enquiry'
-import Sheet from '../../Sheet.vue'
 import { notify } from '../notify'
+import SidePanel from '../SidePanel.vue'
 import BookingDetails from './BookingDetails.vue'
 import BookingStatus from './BookingStatus.vue'
 import RequestSheet from './RequestSheet.vue'
@@ -180,7 +161,6 @@ const props = defineProps({
   card: { type: Object, required: true },
 })
 
-const wide = useMediaQuery('(min-width: 1200px)')
 const time = (date) => formatDate(date, 'D MMM, h:mm a')
 
 const bookings = computed(() => props.card.data?.bookings || [])
@@ -259,14 +239,8 @@ function tell(sent) {
   color: var(--pranele-status-amber);
   background: var(--pranele-status-amber-soft);
 }
-.rows,
-.panel {
-  box-shadow: var(--pranele-shadow-card);
-}
-.panel {
-  width: 320px;
-}
 .rows {
+  box-shadow: var(--pranele-shadow-card);
   overflow: hidden;
 }
 li + li {

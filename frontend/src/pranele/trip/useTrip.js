@@ -117,6 +117,8 @@ export function useTrip(kind, name) {
       run(async () =>
         keep(await call('frappe.client.save', { doc: change(page.data[key]) })),
       ),
+    reloadTrip: () =>
+      run(async () => keep(await get('Trip', page.data.trip.name))),
     reloadQuote: () =>
       run(async () => {
         const quote = await loadQuote(page.data.deal.name)
