@@ -182,6 +182,7 @@ import { tripRoute } from '../trip/trip'
 import PhoneField from './PhoneField.vue'
 import Stepper from './Stepper.vue'
 import {
+  INDIA,
   amountText,
   codeOf,
   emptyEnquiry,
@@ -194,6 +195,7 @@ import {
 import {
   codes,
   enquiriesSaved,
+  enquiryStart,
   loadCodes,
   newEnquiryOpen,
 } from './useNewEnquiry'
@@ -222,8 +224,21 @@ const { country, currency = 'INR' } = window.sysdefaults || {}
 const today = systemNow().format('YYYY-MM-DD')
 loadCodes()
 
-const blank = () => emptyEnquiry({ country, owner: user })
-const form = reactive(blank())
+let start = enquiryStart.value
+// the country has its own field, so a number with its code would show it twice
+const localNumber = (number = '') => {
+  const own = codeOf(codes.value, country || INDIA.name)
+  return own && number.startsWith(own)
+    ? number.slice(own.length).trim()
+    : number
+}
+const blank = () => ({
+  ...emptyEnquiry({ country, owner: user }),
+  ...start,
+  mobile_no: localNumber(start.mobile_no),
+})
+const opened = blank()
+const form = reactive({ ...opened })
 const code = computed(() => codeOf(codes.value, form.country))
 const nights = computed(() => nightsBetween(form.travel_from, form.travel_to))
 const errors = computed(() => errorsIn(form))
@@ -306,7 +321,9 @@ async function save({ another = false } = {}) {
       }),
     })
     if (another) {
-      Object.assign(form, blank())
+      start = {} // the next one is for someone else
+      Object.assign(opened, blank())
+      Object.assign(form, opened)
       left.clear()
       savedNote.value = __('Enquiry saved')
       sheet.value.scrollToTop()
@@ -322,7 +339,7 @@ async function save({ another = false } = {}) {
   }
 }
 
-const isChanged = () => JSON.stringify(form) !== JSON.stringify(blank())
+const isChanged = () => JSON.stringify(form) !== JSON.stringify(opened)
 
 function openLead(name) {
   if (!isChanged()) newEnquiryOpen.value = false

@@ -4,7 +4,11 @@ import { INDIA, dialCodes } from './enquiry'
 
 export const newEnquiryOpen = ref(false)
 
-export function openNewEnquiry() {
+/** What the next new enquiry starts with, such as a client's name and number. */
+export const enquiryStart = ref({})
+
+export function openNewEnquiry(start = {}) {
+  enquiryStart.value = start
   newEnquiryOpen.value = true
 }
 

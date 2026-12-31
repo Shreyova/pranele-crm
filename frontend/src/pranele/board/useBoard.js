@@ -16,7 +16,7 @@ const SHARED = [
   'children',
   'modified',
 ]
-const FIELDS = {
+export const FIELDS = {
   'CRM Lead': [
     ...SHARED,
     'lead_name',
@@ -54,7 +54,8 @@ const FIELDS = {
   ],
 }
 
-const types = async (doctype) =>
+/** Each status with its type (Open, Ongoing, Won, Lost). */
+export const types = async (doctype) =>
   Object.fromEntries(
     (await list(doctype, ['name', 'type'])).map(({ name, type }) => [
       name,
