@@ -38,7 +38,9 @@
               alt=""
               class="size-12 rounded-4 object-cover"
             />
+            <!-- public: clients see the photo without signing in -->
             <FileUploader
+              :private="false"
               :fileTypes="['image/*']"
               @success="(file) => (form.photo = file.file_url)"
             >
