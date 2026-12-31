@@ -41,7 +41,7 @@
         @click="adding = {}"
       />
     </template>
-    <ListTable :columns="columns" :rows="rows">
+    <ListTable :columns="columns" :rows="rows" :columnWidth="105">
       <template #default="{ row }">
         <td>
           <RouterLink class="whole" :to="linkTo(row.name)">

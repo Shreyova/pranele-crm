@@ -12,7 +12,7 @@
     <p v-if="!offers.length" class="py-2 text-base text-ink-gray-6">
       {{ __('No offers yet.') }}
     </p>
-    <div v-else class="overflow-x-auto">
+    <div v-else class="relative overflow-x-auto">
       <table class="w-full min-w-[640px] text-left text-base text-ink-gray-8">
         <thead>
           <tr class="text-sm text-ink-gray-6">
@@ -61,9 +61,6 @@
                 v-else-if="!closed"
                 size="sm"
                 :label="__('Pick')"
-                :aria-label="
-                  __('Pick {0}', [offer.supplier_name || offer.supplier])
-                "
                 @click="$emit('pick', offer)"
               />
             </td>
