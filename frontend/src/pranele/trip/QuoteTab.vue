@@ -186,6 +186,13 @@
     </footer>
   </div>
 
+  <TripRequests
+    v-if="data.deal"
+    class="mt-4"
+    :deal="data.deal.name"
+    :money="money"
+  />
+
   <LineSheet
     v-if="sheet"
     :line="sheet.line"
@@ -233,6 +240,7 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { withDealDetails } from '../dealDefaults'
 import { serverMessage } from '../enquiry/enquiry'
+import TripRequests from '../prices/TripRequests.vue'
 import { fullMoney, systemNow } from '../today/today'
 import { notify } from './notify'
 import DayPlan from './DayPlan.vue'
