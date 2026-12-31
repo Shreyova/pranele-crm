@@ -1,5 +1,6 @@
 import { call } from 'frappe-ui'
 import { reactive } from 'vue'
+import { count, list } from '../api'
 import {
   concernsByTrip,
   followUpRows,
@@ -12,19 +13,6 @@ import {
   tripDay,
   wonTotals,
 } from './today'
-
-// Everything is read with Frappe's own list calls, which return only the
-// records the signed-in person may see.
-const list = (doctype, fields, filters, options = {}) =>
-  call('frappe.client.get_list', {
-    doctype,
-    fields,
-    filters,
-    limit_page_length: 0,
-    ...options,
-  })
-const count = (doctype, filters) =>
-  call('frappe.client.get_count', { doctype, filters })
 
 const FOLLOW_UPS_SHOWN = 50
 
@@ -55,7 +43,7 @@ export function useCard(load) {
         const data = await load()
         if (mine === latest) card.data = data
       } catch (error) {
-        console.error('Today card failed to load', error)
+        console.error('A card failed to load', error)
         if (mine === latest) card.error = true
       } finally {
         if (mine === latest) card.loading = false

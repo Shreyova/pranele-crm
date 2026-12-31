@@ -1,4 +1,4 @@
-import { settingsPages, todayPage, travelPages } from './pages'
+import { boardPages, settingsPages, todayPage, travelPages } from './pages'
 
 // A list and a record route per travel page: /crm/quotes, /crm/quotes/<name>.
 export const travelRoutes = [
@@ -7,6 +7,12 @@ export const travelRoutes = [
     name: todayPage.route,
     component: () => import('./today/TodayPage.vue'),
   },
+  ...boardPages.map((page) => ({
+    path: `/${page.path}`,
+    name: page.route,
+    component: () => import('./board/BoardPage.vue'),
+    props: page.props || {},
+  })),
   ...travelPages.flatMap((page) => [
     {
       alias: `/${page.path}`,

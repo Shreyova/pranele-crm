@@ -103,6 +103,24 @@ export const todayPage = {
   icon: 'sun',
 }
 
+// Enquiries, trip requests and trips together, by stage.
+export const boardPages = [
+  { path: 'all-trips', route: 'All Trips', label: 'All trips', icon: 'map' },
+  {
+    path: 'my-trips',
+    route: 'My Trips',
+    label: 'Mine',
+    icon: 'user',
+    props: { mine: true },
+  },
+  {
+    path: 'departures',
+    route: 'Departures',
+    icon: 'plane-takeoff',
+    props: { departures: true },
+  },
+]
+
 export function travelPage(doctype) {
   return (
     travelPages.find((page) => page.doctype === doctype) ||
@@ -136,11 +154,14 @@ export const modules = [
     icon: 'map',
     hue: 'blue',
     items: [
-      { route: 'Leads', label: 'Enquiries' },
-      { route: 'Deals', label: 'Trip Requests' },
-      { route: 'Quotes' },
-      { route: 'Trips' },
-      { route: 'Concerns' },
+      { route: 'All Trips' },
+      { route: 'My Trips' },
+      { route: 'Departures' },
+      { route: 'Leads', label: 'Enquiries', group: 'Lists' },
+      { route: 'Deals', label: 'Trip Requests', group: 'Lists' },
+      { route: 'Quotes', group: 'Lists' },
+      { route: 'Trips', group: 'Lists' },
+      { route: 'Concerns', group: 'Lists' },
     ],
   },
   {

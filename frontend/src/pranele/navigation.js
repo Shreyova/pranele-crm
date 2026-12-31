@@ -1,4 +1,5 @@
 import {
+  boardPages,
   listRoute,
   modules,
   settingsPages,
@@ -16,7 +17,12 @@ export function menuSections(links, hasRoute, role = {}) {
   const shown = (item) =>
     !item.for || role.admin || (item.for === 'manager' && role.manager)
   const known = Object.fromEntries(links.map((link) => [link.route, link]))
-  for (const page of [todayPage, ...travelPages, ...settingsPages]) {
+  for (const page of [
+    todayPage,
+    ...boardPages,
+    ...travelPages,
+    ...settingsPages,
+  ]) {
     known[page.route] ??= {
       label: page.label || page.route,
       icon: page.icon,

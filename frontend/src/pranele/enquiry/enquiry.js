@@ -109,11 +109,14 @@ export function toLead(form, code) {
 }
 
 /** The server's own words, without the markup it puts around names. */
-export function serverMessage(error) {
+export function serverMessage(
+  error,
+  otherwise = __('The enquiry could not be saved. Try again.'),
+) {
   const messages = error?.messages?.length ? error.messages : [error?.message]
   const text = messages
     .filter(Boolean)
     .map((message) => String(message).replace(/<[^>]*>/g, ''))
     .join('\n')
-  return text || __('The enquiry could not be saved. Try again.')
+  return text || otherwise
 }
