@@ -1,11 +1,14 @@
 <!--
-  A list page of the Clients module: its title, search, and what shows when the
+  A list page: its title, search, and what shows when the
   list is loading, failed, empty or has no match. The slot is the list itself.
 -->
 <template>
   <LayoutHeader>
     <template #left-header>
       <h1 class="text-lg-medium text-ink-gray-9">{{ title }}</h1>
+    </template>
+    <template v-if="$slots.actions" #right-header>
+      <slot name="actions" />
     </template>
   </LayoutHeader>
   <div class="flex min-h-0 flex-1 flex-col">
@@ -43,10 +46,10 @@
       class="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center text-base text-ink-gray-7"
     >
       <template v-if="total">
-        {{ __('No matches') }}
+        {{ noMatch || __('No matches') }}
         <Button :label="__('Clear filters')" @click="$emit('clear')" />
       </template>
-      <template v-else>{{ empty }}</template>
+      <slot v-else name="empty">{{ empty }}</slot>
     </div>
     <div
       v-else-if="card.data"
@@ -68,7 +71,8 @@ defineProps({
   card: { type: Object, required: true },
   total: { type: Number, required: true },
   shown: { type: Number, required: true },
-  empty: { type: String, required: true },
+  empty: { type: String, default: '' }, // or the slot of that name
+  noMatch: { type: String, default: '' },
 })
 defineEmits(['update:search', 'clear'])
 </script>

@@ -139,11 +139,11 @@
 
 <script setup>
 import Link from '@/components/Controls/Link.vue'
-import { getMeta } from '@/stores/meta'
 import { Button, Checkbox, Dialog, FormControl } from 'frappe-ui'
 import { computed, reactive, ref, useId } from 'vue'
 import { serverMessage } from '../enquiry/enquiry'
 import Sheet from '../Sheet.vue'
+import { useServiceTypes } from './serviceTypes'
 import { copyLine, emptyLine, lineErrors, toNumber } from './trip'
 
 const props = defineProps({
@@ -165,20 +165,7 @@ for (const field of NUMBERS) form[field] = String(form[field] ?? '')
 const before = JSON.stringify(form)
 
 const choices = (values) => values.map((value) => ({ label: __(value), value }))
-// the kinds of service are the doctype's own
-const { doctypeMeta } = getMeta('Quote Line')
-const serviceTypes = computed(() => {
-  const field = doctypeMeta.value?.fields?.find(
-    ({ fieldname }) => fieldname === 'service_type',
-  )
-  const options = field?.options
-  const values = (
-    typeof options === 'string'
-      ? options.split('\n')
-      : (options || []).map((option) => option.value ?? option)
-  ).filter(Boolean)
-  return choices(values.length ? values : [form.service_type])
-})
+const serviceTypes = useServiceTypes('Quote Line', form.service_type)
 
 function values() {
   const line = { ...form }

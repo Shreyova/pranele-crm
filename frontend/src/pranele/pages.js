@@ -196,7 +196,7 @@ export const modules = [
     name: 'Packages',
     icon: 'package',
     hue: 'violet',
-    items: [{ route: 'Packages' }],
+    items: [{ route: 'Packages', label: 'All packages' }],
   },
   {
     name: 'Agency',
