@@ -2,7 +2,7 @@
 <template>
   <div class="overflow-x-auto">
     <table
-      class="w-full min-w-[960px] table-fixed text-left text-base text-ink-gray-8"
+      class="w-full min-w-[1160px] table-fixed text-left text-base text-ink-gray-8"
     >
       <!-- the same widths on every day, so the columns line up down the page -->
       <colgroup>

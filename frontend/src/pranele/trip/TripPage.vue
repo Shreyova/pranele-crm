@@ -90,6 +90,13 @@
           @update:modelValue="setTab"
         />
 
+        <QuoteOutdated
+          v-if="outdated"
+          :quote="data.quote"
+          :changes="outdated"
+          :setFields="setFields"
+          :makeVersion="makeVersion"
+        />
         <OverviewTab
           v-if="tab === 'overview'"
           :data="data"
@@ -107,6 +114,8 @@
           :setFields="setFields"
           :saveDoc="saveDoc"
           :reloadQuote="reloadQuote"
+          :runIfSaved="runIfSaved"
+          :makeVersion="makeVersion"
         />
       </template>
     </div>
@@ -126,8 +135,16 @@ import { serverMessage } from '../enquiry/enquiry'
 import { fullMoney } from '../today/today'
 import { notify } from './notify'
 import OverviewTab from './OverviewTab.vue'
+import QuoteOutdated from './QuoteOutdated.vue'
 import QuoteTab from './QuoteTab.vue'
-import { dateRange, recordRoute, tripFacts, tripRoute } from './trip'
+import {
+  dateRange,
+  followsTrip,
+  quoteChanges,
+  recordRoute,
+  tripFacts,
+  tripRoute,
+} from './trip'
 import { convertLead, useTrip } from './useTrip'
 
 const props = defineProps({
@@ -141,10 +158,15 @@ const { crmUsers, getUser } = usersStore()
 const solo = crmUsers.length <= 1
 const currency = window.sysdefaults?.currency || 'INR'
 
-const { page, saving, setFields, saveDoc, reloadQuote } = useTrip(
-  props.kind,
-  props.name,
-)
+const {
+  page,
+  saving,
+  setFields,
+  saveDoc,
+  reloadQuote,
+  runIfSaved,
+  makeVersion,
+} = useTrip(props.kind, props.name)
 const data = computed(() => page.data)
 const facts = computed(() => tripFacts(data.value, data.value.statuses))
 usePageMeta(() => ({ title: data.value ? facts.value.title : __('Trip') }))
@@ -158,6 +180,15 @@ const summary = computed(() => {
     children &&
       (children === 1 ? __('1 child') : __('{0} children', [children])),
   ].filter(Boolean)
+})
+
+/** What the quote has wrong about the trip; nothing while a draft's save may fix it. */
+const outdated = computed(() => {
+  const { quote, trip } = data.value
+  if (!quote || (saving.value && followsTrip(quote))) return null
+  if (['Completed', 'Cancelled'].includes(trip?.status)) return null
+  const changes = quoteChanges(quote, facts.value)
+  return Object.keys(changes).length ? changes : null
 })
 
 // the advisor is on the enquiry or the trip request, never on the Trip itself
