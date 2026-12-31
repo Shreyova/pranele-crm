@@ -264,7 +264,7 @@ export const modules = [
     icon: 'chart-column',
     hue: 'orange',
     pinned: true,
-    items: [{ route: 'Dashboard' }],
+    items: [{ route: 'Dashboard', label: 'Reports', team: true }],
   },
   {
     name: 'Settings',
@@ -297,6 +297,7 @@ const recordLists = {
   Contact: 'Contacts',
   Organization: 'Organizations',
   'Client Travellers': 'Contacts',
+  'Dashboard Layout': 'Dashboard',
   ...Object.fromEntries(travelPages.map((page) => [page.record, page.route])),
 }
 
