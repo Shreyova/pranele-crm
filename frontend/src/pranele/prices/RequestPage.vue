@@ -75,10 +75,7 @@
           :value="request[field]"
           :disabled="request.status !== 'Draft'"
           v-bind="more"
-          :save="
-            (value) =>
-              save((doc) => ({ ...doc, [field]: value || EMPTY[type] }))
-          "
+          :save="(value) => saveField(field, type, value)"
         />
       </div>
     </TripCardBox>
@@ -156,7 +153,7 @@ import { Button, Dialog } from 'frappe-ui'
 import { computed, ref } from 'vue'
 import RecordFrame from '../clients/RecordFrame.vue'
 import { serverMessage } from '../enquiry/enquiry'
-import { fullMoney } from '../today/today'
+import { fullMoney, systemNow } from '../today/today'
 import { notify } from '../trip/notify'
 import SavedField from '../trip/SavedField.vue'
 import { useServiceTypes } from '../trip/serviceTypes'
@@ -167,7 +164,13 @@ import OffersCard from './OffersCard.vue'
 import RequestStatus from './RequestStatus.vue'
 import SuppliersCard from './SuppliersCard.vue'
 import { copyLink } from './copy'
-import { partyOf, titleOf, withSupplier, withoutOffer } from './prices'
+import {
+  partyOf,
+  replyTimePassed,
+  titleOf,
+  withSupplier,
+  withoutOffer,
+} from './prices'
 import { useRequest } from './usePrices'
 
 const props = defineProps({ name: { type: String, required: true } })
@@ -210,6 +213,13 @@ const fields = computed(() => [
   ],
 ])
 
+async function saveField(field, type, value) {
+  if (field === 'reply_by' && replyTimePassed(value, systemNow())) {
+    throw new Error(__('Choose a time that is still to come'))
+  }
+  await save((doc) => ({ ...doc, [field]: value || EMPTY[type] }))
+}
+
 const failure = ref('')
 async function run(work, otherwise) {
   failure.value = ''
@@ -226,6 +236,15 @@ const sending = ref(false)
 const sent = ref(null)
 const emailed = ref({})
 async function send() {
+  if (replyTimePassed(request.value.reply_by, systemNow())) {
+    failure.value =
+      request.value.status === 'Draft'
+        ? __('The time to reply by has passed. Choose a later one.')
+        : __(
+            'The time to reply by has passed, so another supplier can’t answer. Make a new price request.',
+          )
+    return
+  }
   sending.value = true
   const answer = await run(ask, __('The request could not be sent.'))
   sending.value = false

@@ -1,8 +1,8 @@
 import { call } from 'frappe-ui'
-import { ref } from 'vue'
 import { list } from '../api'
 import { useCard } from '../today/useToday'
-import { clientOf, withCounts } from './prices'
+import { saveQueue } from '../trip/saveQueue'
+import { clientOf, replacedValues, withCounts } from './prices'
 
 const DOCTYPE = 'Price Request'
 const API = 'pranele_travel.price_requests.'
@@ -38,14 +38,28 @@ export async function loadRequests() {
 export const loadTripRequests = (deal) =>
   list(DOCTYPE, FIELDS, { deal }, NEWEST)
 
-export const createRequest = ({ suppliers, ...values }) =>
-  call('frappe.client.insert', {
+/**
+ * Creates the draft as typed: what the server replaced is saved once more. The
+ * draft is there also when that fails; `asTyped` then says it differs.
+ */
+export async function createRequest({ suppliers, ...values }) {
+  const saved = await call('frappe.client.insert', {
     doc: {
       doctype: DOCTYPE,
       ...values,
       suppliers: suppliers.map((supplier) => ({ supplier })),
     },
   })
+  const typed = replacedValues(values, saved)
+  if (!Object.keys(typed).length) return { name: saved.name, asTyped: true }
+  try {
+    await call('frappe.client.save', { doc: { ...saved, ...typed } })
+    return { name: saved.name, asTyped: true }
+  } catch (error) {
+    console.error('A new price request differs from what was typed', error)
+    return { name: saved.name, asTyped: false }
+  }
+}
 
 /** One price request with its offers, its trip's client and its suppliers. */
 export function useRequest(name) {
@@ -68,20 +82,13 @@ export function useRequest(name) {
     }
   })
 
-  const saving = ref(0)
-  let queue = Promise.resolve()
+  const { saving, run, runIfSaved } = saveQueue()
   /** Saves run one after another, each on what the one before it left. */
-  function save(change) {
-    saving.value++
-    const mine = queue
-      .then(async () => {
-        await call('frappe.client.save', { doc: change(page.data.request) })
-        await page.reload()
-      })
-      .finally(() => saving.value--)
-    queue = mine.catch(() => {})
-    return mine
-  }
+  const save = (change) =>
+    run(async () => {
+      await call('frappe.client.save', { doc: change(page.data.request) })
+      await page.reload()
+    })
   const act = (method, args) => async () => {
     const answer = await call(method, args)
     await page.reload()
@@ -91,7 +98,8 @@ export function useRequest(name) {
     page,
     saving,
     save,
-    send: () => queue.then(act(`${API}send_request`, { price_request: name })),
+    // suppliers must get every change, so not after one that failed
+    send: () => runIfSaved(act(`${API}send_request`, { price_request: name })),
     pick: (offer) => act(`${API}pick_offer`, { price_request: name, offer })(),
     addOffer: (values) =>
       act('frappe.client.insert', {

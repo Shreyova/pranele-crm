@@ -1,7 +1,11 @@
+import { dayjs } from 'frappe-ui'
 import {
   canSend,
   filterRequests,
   partyOf,
+  replacedValues,
+  replyTimePassed,
+  requestValues,
   titleOf,
   whatsappLink,
   withCounts,
@@ -82,5 +86,36 @@ describe('one price request', () => {
     expect(decodeURIComponent(link)).toContain(row.reply_link)
     expect(whatsappLink(request, row, { phone: '98450' })).toBe('')
     expect(whatsappLink(request, {}, { whatsapp: '98450' })).toBe('')
+  })
+})
+
+describe('a new price request', () => {
+  it('is for its first day without an end date', () => {
+    const form = { deal: '', date_from: '2027-03-10', date_to: '', adults: 1 }
+    expect(requestValues(form)).toEqual({
+      deal: null,
+      date_from: '2027-03-10',
+      date_to: '2027-03-10',
+      reply_by: null,
+      adults: 1,
+    })
+    expect(requestValues({ ...form, date_to: '2027-03-12' }).date_to).toBe(
+      '2027-03-12',
+    )
+  })
+  it('keeps what was typed over what the server filled in', () => {
+    const typed = { destination: '', adults: 1, children: 0, details: 'x' }
+    expect(
+      replacedValues(typed, { destination: 'Goa', adults: 3, children: 2 }),
+    ).toEqual({ destination: '', adults: 1, children: 0 })
+    expect(
+      replacedValues(typed, { destination: null, adults: 1, children: 0 }),
+    ).toEqual({})
+  })
+  it('can’t be answered once the time to reply by has passed', () => {
+    const now = dayjs('2027-01-05 10:00:00')
+    expect(replyTimePassed('2027-01-05 09:59:00', now)).toBe(true)
+    expect(replyTimePassed('2027-01-05 10:01:00', now)).toBe(false)
+    expect(replyTimePassed('', now)).toBe(false)
   })
 })
