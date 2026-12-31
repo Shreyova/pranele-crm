@@ -83,12 +83,13 @@
           v-if="data.deal"
           class="self-start"
           :modelValue="tab"
-          :options="[
-            { label: __('Overview'), value: 'overview' },
-            { label: __('Plan & price'), value: 'plan' },
-          ]"
+          :options="tabs"
           @update:modelValue="setTab"
-        />
+        >
+          <template #suffix="{ button }">
+            <LateDot v-if="button.value === 'bookings' && lateAnswer" />
+          </template>
+        </TabButtons>
 
         <OverviewTab
           v-if="tab === 'overview'"
@@ -98,6 +99,11 @@
           :setFields="setFields"
           :timelineReady="Boolean(shownDocument?.doc)"
           @won="page.reload()"
+        />
+        <BookingsTab
+          v-else-if="tab === 'bookings'"
+          :trip="data.trip"
+          :card="bookings"
         />
         <QuoteTab
           v-else
@@ -124,6 +130,11 @@ import { useRoute, useRouter } from 'vue-router'
 import StageLabel from '../board/StageLabel.vue'
 import { serverMessage } from '../enquiry/enquiry'
 import { fullMoney } from '../today/today'
+import { useCard } from '../today/useToday'
+import BookingsTab from './bookings/BookingsTab.vue'
+import LateDot from './bookings/LateDot.vue'
+import { isLate } from './bookings/bookings'
+import { loadBookings } from './bookings/useBookings'
 import { notify } from './notify'
 import OverviewTab from './OverviewTab.vue'
 import QuoteTab from './QuoteTab.vue'
@@ -180,12 +191,37 @@ watch(
   { immediate: true },
 )
 
-const tab = computed(() =>
-  data.value.deal && route.hash === '#plan' ? 'plan' : 'overview',
+// asked for with the trip, because the tab itself says when an answer is late
+const bookings = shallowRef(null)
+watch(
+  () => data.value?.trip?.name,
+  (trip) => {
+    bookings.value = trip ? useCard(() => loadBookings(trip)) : null
+  },
+  { immediate: true },
 )
+
+const lateAnswer = computed(() =>
+  Boolean(bookings.value?.data?.bookings.some(isLate)),
+)
+
+const tabs = computed(() =>
+  [
+    { label: __('Overview'), value: 'overview' },
+    data.value.deal && { label: __('Plan & price'), value: 'plan' },
+    data.value.trip && {
+      label: __('Bookings'),
+      value: 'bookings',
+    },
+  ].filter(Boolean),
+)
+const tab = computed(() => {
+  const wanted = route.hash.slice(1)
+  return tabs.value.some(({ value }) => value === wanted) ? wanted : 'overview'
+})
 // in the hash, because a change of the query loads the page again
 const setTab = (value) =>
-  router.replace({ hash: value === 'plan' ? '#plan' : '' })
+  router.replace({ hash: value === 'overview' ? '' : `#${value}` })
 
 /** The board keeps its own filters, so going back shows what was there. */
 function goBack() {
