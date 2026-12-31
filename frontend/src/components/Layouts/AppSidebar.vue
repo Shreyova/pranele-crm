@@ -232,7 +232,8 @@ const route = useRoute()
 
 const { getPinnedViews, getPublicViews } = viewsStore()
 const { toggle: toggleNotificationPanel } = notificationsStore()
-const { isAdmin, isManager } = usersStore()
+const users = usersStore()
+const { isAdmin, isManager } = users
 
 const isSidebarCollapsed = useStorage('isSidebarCollapsed', false)
 
@@ -250,6 +251,7 @@ const allViews = computed(() => {
   let _views = menuSections(links, (name) => router.hasRoute(name), {
     admin: isAdmin(),
     manager: isManager(),
+    solo: users.crmUsers?.length <= 1,
   })
   if (getPublicViews().length) {
     _views.push({

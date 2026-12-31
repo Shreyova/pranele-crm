@@ -64,7 +64,8 @@ import { useRoute } from 'vue-router'
 availabilityStore()
 
 const route = useRoute()
-const { isAdmin, isManager } = usersStore()
+const users = usersStore()
+const { isAdmin, isManager } = users
 const { getPinnedViews, getPublicViews } = viewsStore()
 
 const links = getNavigationItems()
@@ -72,6 +73,7 @@ const sections = computed(() =>
   menuSections(links, (name) => router.hasRoute(name), {
     admin: isAdmin(),
     manager: isManager(),
+    solo: users.crmUsers?.length <= 1,
   }),
 )
 const section = computed(() => sectionFor(sections.value, route.name))

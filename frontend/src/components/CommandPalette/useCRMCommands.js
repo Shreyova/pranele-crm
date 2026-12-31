@@ -33,6 +33,7 @@ import {
 import { formatTaskDue, isTaskOverdue } from '@/utils/task'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/users'
+import { settingsPages } from '@/pranele/pages'
 import { tripRoute } from '@/pranele/trip/trip'
 
 // Contextual groups are named after the page ('Lead', 'List'), not listed below.
@@ -376,7 +377,25 @@ function settingsChildren(tracked, isManager, whatsappInstalled) {
   if (isManager && whatsappInstalled) {
     commands.push(settingsChild('WhatsApp', 'message-circle', 'Integrations'))
   }
+  commands.push(...agencySettings(isManager))
   return commands.map((command) => tracked(command, 'settings'))
+}
+
+// Pranele: the pages of the Settings module; Team too for one who works alone
+function agencySettings(isManager) {
+  const { isAdmin } = usersStore()
+  return settingsPages
+    .filter(
+      (page) => !page.for || isAdmin() || (page.for === 'manager' && isManager),
+    )
+    .map((page) => ({
+      id: `settings-page-${page.path}`,
+      title: __(page.label),
+      group: 'Agency',
+      icon: page.icon,
+      keywords: `configure settings ${page.label}`,
+      perform: () => router.push({ name: page.route }),
+    }))
 }
 
 function settingsChild(page, icon, group, keywords = '') {

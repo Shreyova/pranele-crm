@@ -17,12 +17,14 @@
           type="number"
           inputmode="numeric"
           :min="min"
+          :max="Number.isFinite(max) ? max : undefined"
           @change="set($event.target)"
         />
       </div>
       <Button
         icon="lucide-plus"
         tabindex="-1"
+        :disabled="value >= max"
         :aria-label="__('More: {0}', [label])"
         @click="value++"
       />
@@ -37,12 +39,14 @@ import { useId } from 'vue'
 const props = defineProps({
   label: { type: String, required: true },
   min: { type: Number, default: 0 },
+  max: { type: Number, default: Infinity },
 })
 const value = defineModel({ type: Number, required: true })
 const id = useId()
 
 function set(input) {
-  value.value = Math.max(Math.round(Number(input.value)) || 0, props.min)
+  const number = Math.round(Number(input.value)) || 0
+  value.value = Math.min(Math.max(number, props.min), props.max)
   input.value = value.value // also when the number itself did not change
 }
 </script>

@@ -1,5 +1,6 @@
 import {
   boardPages,
+  settingsHome,
   settingsPages,
   todayPage,
   travelPages,
@@ -27,6 +28,23 @@ const screens = {
     list: () => import('./suppliers/SuppliersPage.vue'),
     record: () => import('./suppliers/SupplierPage.vue'),
   },
+}
+
+const crmScreen = (screen) => ({
+  component: () => import('./settings/CrmScreen.vue'),
+  props: { screen },
+})
+const settingsScreens = {
+  agency: { component: () => import('./settings/AgencyPage.vue') },
+  team: { component: () => import('./settings/TeamPage.vue') },
+  'trip-messages': {
+    component: () => import('./settings/TripMessagesPage.vue'),
+  },
+  stages: { component: () => import('./settings/StagesPage.vue') },
+  'lead-sources': { component: () => import('./settings/SourcesPage.vue') },
+  'email-and-whatsapp': crmScreen('email'),
+  phone: crmScreen('phone'),
+  'response-times': crmScreen('times'),
 }
 
 // A list and a record route per travel page: /crm/quotes, /crm/quotes/<name>.
@@ -68,13 +86,17 @@ export const travelRoutes = [
         : (route) => ({ doctype: page.doctype, name: route.params.name }),
     },
   ]),
-  // a settings doctype's one record: /crm/travel-settings
+  {
+    path: '/settings',
+    name: settingsHome,
+    component: () => import('./settings/SettingsHome.vue'),
+  },
   ...settingsPages.map((page) => ({
-    path: `/${page.path}`,
+    path: `/settings/${page.path}`,
     name: page.route,
-    component: () => import('./TravelRecord.vue'),
-    props: { doctype: page.doctype, name: page.doctype },
+    ...settingsScreens[page.path],
   })),
+  { path: '/travel-settings', redirect: { name: 'Trip Messages' } },
   {
     path: `/${travellersPage.path}`,
     name: travellersPage.route,
