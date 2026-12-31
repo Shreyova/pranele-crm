@@ -29,12 +29,19 @@
         :key="item.key"
         :to="item.to"
         class="nav-item"
-        :class="{ active: item.key === activeKey }"
+        :class="{ active: item.key === activeKey, indent: item.indent }"
         :aria-current="item.key === activeKey ? 'page' : undefined"
       >
-        <Icon :icon="item.icon" class="nav-icon size-[15px] shrink-0" />
+        <Icon
+          v-if="item.icon"
+          :icon="item.icon"
+          class="nav-icon size-[15px] shrink-0"
+        />
         <span class="truncate" :title="__(item.label)">
           {{ __(item.label) }}
+        </span>
+        <span v-if="item.count" class="count ml-auto tabular-nums">
+          {{ item.count }}
         </span>
       </RouterLink>
     </template>
@@ -74,6 +81,13 @@ defineProps({
   font-size: 13.5px;
   font-weight: 500;
   color: var(--pranele-text-secondary);
+}
+.nav-item.indent {
+  padding-left: 32px;
+}
+.count {
+  font-size: 12px;
+  color: var(--pranele-text-tertiary);
 }
 .nav-icon {
   color: var(--pranele-text-tertiary);

@@ -48,6 +48,8 @@ import { getNavigationItems } from '@/utils/navigation'
 import router from '@/router'
 import { listRoute } from '../pages'
 import { menuSections, sectionFor, subRailGroups } from '../navigation'
+import { typeKeyOf, withTypes } from '../suppliers/suppliers'
+import { ensureSuppliers, supplierRows } from '../suppliers/useSuppliers'
 import MainRail from './MainRail.vue'
 import ShellHeader from './ShellHeader.vue'
 import SubRail from './SubRail.vue'
@@ -72,10 +74,18 @@ const sections = computed(() =>
 )
 const section = computed(() => sectionFor(sections.value, route.name))
 const groups = computed(() =>
-  subRailGroups(section.value, {
-    pinned: getPinnedViews(),
-    publicViews: getPublicViews(),
-  }),
+  withTypes(
+    subRailGroups(section.value, {
+      pinned: getPinnedViews(),
+      publicViews: getPublicViews(),
+    }),
+    supplierRows.value,
+  ),
+)
+watch(
+  () => section.value?.name === 'Suppliers',
+  (open) => open && ensureSuppliers(),
+  { immediate: true },
 )
 
 // A saved view's key is its name; a list's is its route. A default view that is
@@ -85,7 +95,7 @@ const activeKey = computed(() => {
   const listed = groups.value.some((group) =>
     group.items.some((item) => item.key === view),
   )
-  return listed ? view : listRoute(route.name)
+  return listed ? view : typeKeyOf(route) || listRoute(route.name)
 })
 
 watch(() => route.fullPath, closeOverWork)
