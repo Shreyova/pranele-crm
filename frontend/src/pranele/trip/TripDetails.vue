@@ -22,7 +22,7 @@
 
 <script setup>
 import { copyToClipboard, formatDate } from '@/utils'
-import { Button } from 'frappe-ui'
+import { Button, dayjs } from 'frappe-ui'
 import { computed } from 'vue'
 
 const props = defineProps({
@@ -48,7 +48,7 @@ const rows = computed(() => {
     },
     quote && {
       label: __('Valid till'),
-      value: quote.valid_till && formatDate(quote.valid_till, 'D MMM YYYY'),
+      value: quote.valid_till && dayjs(quote.valid_till).format('D MMM YYYY'),
     },
     quote && {
       label: __('Sent to client'),
