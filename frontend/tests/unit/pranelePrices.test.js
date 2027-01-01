@@ -122,19 +122,16 @@ describe('a new price request', () => {
   it('makes a quote line from an offer', () => {
     const offer = { name: 'OFF-1', supplier: 'S1', price: 21000 }
     expect(
-      offerLine({ ...request, details: ' Two rooms\nwith breakfast' }, offer),
+      offerLine({ ...request, details: 'Our budget is only 4000' }, offer),
     ).toMatchObject({
       option: 'All',
       service_type: 'Room',
-      description: 'Two rooms',
+      // what and where, never the note to the supplier
+      description: titleOf(request),
       price_source: 'Supplier offer',
       supplier: 'S1',
       supplier_offer: 'OFF-1',
       qty: 1,
     })
-    // a request without details is named by what and where it is for
-    expect(offerLine({ ...request, details: '' }, offer).description).toBe(
-      titleOf(request),
-    )
   })
 })

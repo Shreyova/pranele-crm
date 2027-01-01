@@ -58,13 +58,12 @@ export const partyOf = ({ adults, children }) =>
     .filter(Boolean)
     .join(', ')
 
-/** The quote line for an offer. Its price is for all that was asked, so one. */
+/** The quote line for an offer. Its price is for all that was asked, so one. The
+ * client reads the description, so it never holds what was written to suppliers. */
 export const offerLine = (request, offer) => ({
   ...emptyLine(),
   service_type: request.service_type,
-  description:
-    (request.details || '').trim().split('\n')[0].slice(0, 140) ||
-    titleOf(request),
+  description: titleOf(request),
   price_source: 'Supplier offer',
   supplier: offer.supplier,
   supplier_offer: offer.name,
