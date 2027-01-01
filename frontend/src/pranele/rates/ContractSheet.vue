@@ -31,12 +31,14 @@
         <FormControl
           v-model="form.valid_from"
           type="date"
+          :format="DATE"
           required
           :label="__('Valid from')"
         />
         <FormControl
           v-model="form.valid_to"
           type="date"
+          :format="DATE"
           required
           :label="__('Valid to')"
         />
@@ -109,6 +111,7 @@
 import Link from '@/components/Controls/Link.vue'
 import { Button, Dialog, FormControl } from 'frappe-ui'
 import { reactive, ref, useId, useTemplateRef, watch } from 'vue'
+import { DATE } from '../dates'
 import { serverMessage } from '../enquiry/enquiry'
 import Sheet from '../Sheet.vue'
 import TypeChip from '../suppliers/TypeChip.vue'

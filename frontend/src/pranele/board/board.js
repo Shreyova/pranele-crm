@@ -1,4 +1,5 @@
 import { dayjs } from 'frappe-ui'
+import { dealName, leadName, tripName } from '../names'
 
 // One trip is an enquiry (CRM Lead), then a trip request (CRM Deal), then a
 // Trip. This file turns the three into the same cards and says where each one
@@ -104,7 +105,7 @@ export function toCards(
         'CRM Lead',
         lead,
         statuses.lead[lead.status] === 'Lost' ? 'lost' : 'new',
-        lead.lead_name,
+        leadName(lead),
         {
           owner: lead.lead_owner,
           created: lead.creation,
@@ -120,8 +121,7 @@ export function toCards(
           'CRM Deal',
           deal,
           DEAL_STAGES[statuses.deal[deal.status]],
-          [deal.first_name, deal.last_name].filter(Boolean).join(' ') ||
-            deal.lead_name,
+          dealName(deal),
           {
             owner: deal.deal_owner,
             quote: quote?.standard_sell || quote?.budget_sell || 0,
@@ -131,7 +131,7 @@ export function toCards(
         )
       }),
     ...trips.map((trip) =>
-      card('Trip', trip, TRIP_STAGES[trip.status], trip.client_name, {
+      card('Trip', trip, TRIP_STAGES[trip.status], tripName(trip), {
         owner: trip.deal_owner,
         quote: trip.quote_sell || 0,
         price: trip.selling_price || 0,

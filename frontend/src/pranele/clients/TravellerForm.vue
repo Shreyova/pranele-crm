@@ -22,6 +22,7 @@
       <FormControl
         v-model="form.date_of_birth"
         type="date"
+        :format="DATE"
         :label="__('Date of birth')"
       />
       <template v-if="seesIds">
@@ -35,6 +36,7 @@
         <FormControl
           v-model="form.id_expiry"
           type="date"
+          :format="DATE"
           :label="__('ID expiry')"
         />
       </template>
@@ -89,6 +91,7 @@
 <script setup>
 import { Button, FileUploader, FormControl } from 'frappe-ui'
 import { reactive, ref } from 'vue'
+import { DATE } from '../dates'
 import { serverMessage } from '../enquiry/enquiry'
 import { notify } from '../trip/notify'
 import { ID_TYPES, RELATIONS, travellerForm } from './clients'
