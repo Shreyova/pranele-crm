@@ -17,6 +17,7 @@
       v-else
       :modelValue="draft"
       :type="type === 'number' ? 'text' : type"
+      :format="{ date: DATE, datetime: DATE_TIME }[type]"
       :inputmode="type === 'number' ? 'decimal' : undefined"
       :label="bare ? undefined : label"
       :aria-label="bare ? label : undefined"
@@ -33,6 +34,7 @@
 import Link from '@/components/Controls/Link.vue'
 import { FormControl } from 'frappe-ui'
 import { ref, watch } from 'vue'
+import { DATE, DATE_TIME } from '../dates'
 import { serverMessage } from '../enquiry/enquiry'
 import { notify } from './notify'
 import { toNumber } from './trip'

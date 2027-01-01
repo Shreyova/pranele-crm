@@ -7,7 +7,7 @@
   >
     <template #default>
       <div
-        class="bg-surface-elevation-2 px-4 pb-6 pt-5 sm:px-6"
+        class="as-sheet bg-surface-elevation-2 px-4 pb-6 pt-5 sm:px-6"
         @keydown.meta.enter.capture.prevent.stop="submit"
         @keydown.ctrl.enter.capture.prevent.stop="submit"
       >

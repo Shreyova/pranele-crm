@@ -68,9 +68,6 @@
               "
             />
           </div>
-          <div v-else-if="column.key === 'status'">
-            <IndicatorIcon :class="item.color" />
-          </div>
           <div v-else-if="column.key === 'lead_name'">
             <Avatar
               v-if="item.label"
@@ -122,6 +119,22 @@
               <div>{{ item.timeAgo }}</div>
             </Tooltip>
           </div>
+          <!-- Pranele: every status is a coloured label -->
+          <StatusChip
+            v-else-if="column.key === 'status' && label"
+            :label="label"
+            doctype="CRM Lead"
+            @click="
+              (event) =>
+                emit('applyFilter', {
+                  event,
+                  idx,
+                  column,
+                  item,
+                  firstColumn: columns[0],
+                })
+            "
+          />
           <div v-else-if="column.key === '_liked_by'">
             <Button
               variant="ghost"
@@ -242,13 +255,13 @@
 <script setup>
 import UserAvatar from '@/components/UserAvatar.vue'
 import HeartIcon from '@/components/Icons/HeartIcon.vue'
-import IndicatorIcon from '@/components/Icons/IndicatorIcon.vue'
 import PhoneIcon from '@/components/Icons/PhoneIcon.vue'
 import RatingInput from '@/components/Controls/RatingInput.vue'
 import MultipleAvatar from '@/components/MultipleAvatar.vue'
 import ListBulkActions from '@/components/ListBulkActions.vue'
 import ListRows from '@/components/ListViews/ListRows.vue'
 import { isTranslatable, formatDuration } from '@/utils'
+import StatusChip from '@/pranele/StatusChip.vue'
 import { Avatar, Dropdown, Tooltip } from 'frappe-ui'
 import {
   ListView,

@@ -12,7 +12,7 @@
         variant="solid"
         :label="__('New enquiry')"
         iconLeft="lucide-plus"
-        @click="showLeadModal = true"
+        @click="openNewEnquiry()"
       />
     </template>
   </LayoutHeader>
@@ -262,12 +262,7 @@
     :filtered="!!Object.keys(leads.params?.filters || {}).length"
     docsLink="https://docs.frappe.io/crm/lead"
     importDoctype="CRM Lead"
-    @create="showLeadModal = true"
-  />
-  <LeadModal
-    v-if="showLeadModal"
-    v-model="showLeadModal"
-    :defaults="defaults"
+    @create="openNewEnquiry()"
   />
 </template>
 
@@ -287,7 +282,6 @@ import LeadsListView from '@/components/ListViews/LeadsListView.vue'
 import EmptyState from '@/components/ListViews/EmptyState.vue'
 import KanbanView from '@/components/Kanban/KanbanView.vue'
 import KanbanActivityCounts from '@/components/Kanban/KanbanActivityCounts.vue'
-import LeadModal from '@/components/Modals/LeadModal.vue'
 import ViewControls from '@/components/ViewControls.vue'
 import { useBriefFilter } from '@/composables/briefFilter'
 import { useDoctypeModal } from '@/composables/doctypeModal'
@@ -296,21 +290,20 @@ import { globalStore } from '@/stores/global'
 import { usersStore } from '@/stores/users'
 import { statusesStore } from '@/stores/statuses'
 import { callEnabled } from '@/composables/telephony'
-import { useBroadcast } from '@/composables/useBroadcast'
 import { formatDate, timeAgo, website, formatTime } from '@/utils'
 import { timestampCell } from '@/composables/useTimelinePreferences'
 import { useTelemetry } from '@framework/ui/telemetry'
 import { useCrmOnboarding } from '@/composables/onboarding'
 import { Avatar, Tooltip, Dropdown } from 'frappe-ui'
+import { enquiriesSaved, openNewEnquiry } from '@/pranele/enquiry/useNewEnquiry'
 import { useRoute } from 'vue-router'
-import { ref, computed, reactive, h } from 'vue'
+import { ref, computed, h, watch } from 'vue'
 
 const { getFormattedPercent, getFormattedFloat, getFormattedCurrency } =
   getMeta('CRM Lead')
 const { makeCall } = globalStore()
 const { getUser } = usersStore()
 const { getLeadStatus } = statusesStore()
-const { on } = useBroadcast()
 const { completeStep } = useCrmOnboarding()
 const { capture } = useTelemetry()
 const { showModal } = useDoctypeModal()
@@ -336,13 +329,9 @@ function getRoute(name) {
 }
 
 const leadsListView = ref(null)
-const showLeadModal = ref(false)
 
-on('trigger_lead_create', (data) => {
-  showLeadModal.value = Boolean(data)
-})
-
-const defaults = reactive({})
+// Pranele: one form for every new enquiry
+watch(enquiriesSaved, () => leads.value.reload?.())
 
 // leads data is loaded in the ViewControls component
 const leads = ref({})
@@ -547,11 +536,7 @@ function parseRows(rows, columns = []) {
 function onNewClick(column) {
   let column_field = leads.value.params.column_field
 
-  if (column_field) {
-    defaults[column_field] = column.column.name
-  }
-
-  showLeadModal.value = true
+  openNewEnquiry(column_field ? { [column_field]: column.column.name } : {})
 }
 
 function actions(itemName) {

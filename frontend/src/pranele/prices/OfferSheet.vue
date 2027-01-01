@@ -39,6 +39,7 @@
       <FormControl
         v-model="form.valid_till"
         type="date"
+        :format="DATE"
         :label="__('Price valid till')"
       />
       <FormControl
@@ -81,6 +82,7 @@
 <script setup>
 import { Button, FormControl } from 'frappe-ui'
 import { reactive, ref, useId } from 'vue'
+import { DATE } from '../dates'
 import { serverMessage } from '../enquiry/enquiry'
 import Sheet from '../Sheet.vue'
 import { notify } from '../trip/notify'

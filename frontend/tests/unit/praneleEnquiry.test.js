@@ -104,6 +104,14 @@ it('amountText keeps digits and separators', () => {
 })
 
 describe('toLead', () => {
+  it('keeps what the list started it with, such as a stage', () => {
+    const lead = toLead(
+      form({ first_name: 'Asha', status: 'Contacted' }),
+      '+91',
+    )
+    expect(lead.status).toBe('Contacted')
+  })
+
   it('leaves out empty fields and the country', () => {
     expect(toLead(form({ first_name: ' Asha ' }), '+91')).toEqual({
       doctype: 'CRM Lead',

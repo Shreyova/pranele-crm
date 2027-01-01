@@ -1,7 +1,7 @@
 <template>
   <Dialog v-model:open="show" :size="'xl'" bare>
     <template #default>
-      <div class="px-4 pt-5 pb-6 bg-surface-elevation-2 sm:px-6">
+      <div class="as-sheet px-4 pt-5 pb-6 bg-surface-elevation-2 sm:px-6">
         <div class="flex items-center justify-between mb-5">
           <div>
             <Dialog.Title as-child>

@@ -1,7 +1,7 @@
 <template>
   <Dialog v-model:open="show" :size="'3xl'" bare>
     <template #default>
-      <div class="flex max-h-[calc(100dvh-6rem)] flex-col">
+      <div class="as-sheet flex max-h-[calc(100dvh-6rem)] flex-col">
         <div class="flex min-h-0 flex-1 flex-col bg-surface-elevation-2 pt-5">
           <div class="mb-5 flex items-center justify-between px-4 sm:px-6">
             <div>

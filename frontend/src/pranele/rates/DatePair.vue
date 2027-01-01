@@ -7,6 +7,7 @@
     <div class="dates flex items-center gap-1">
       <FormControl
         type="date"
+        :format="DATE"
         class="min-w-0 flex-1"
         :label="labels[0]"
         :modelValue="from"
@@ -15,6 +16,7 @@
       <span aria-hidden="true">–</span>
       <FormControl
         type="date"
+        :format="DATE"
         class="min-w-0 flex-1"
         :label="labels[1]"
         :modelValue="to"
@@ -28,6 +30,7 @@
 <script setup>
 import { FormControl } from 'frappe-ui'
 import { computed, ref, watch } from 'vue'
+import { DATE } from '../dates'
 import { pairError } from './rates'
 
 const props = defineProps({
