@@ -174,6 +174,13 @@
       />
       <Button
         v-if="!readOnly"
+        :label="__('Mark as accepted')"
+        iconLeft="lucide-check"
+        :disabled="Boolean(saving)"
+        @click="accepting = true"
+      />
+      <Button
+        v-if="!readOnly"
         variant="solid"
         iconLeft="lucide-send"
         :label="
@@ -201,6 +208,13 @@
     :currency="currency"
     :save="(values) => saveLine(sheet.line?.name, values)"
     @close="sheet = null"
+  />
+  <AcceptQuote
+    v-if="accepting"
+    :quote="quote"
+    :money="money"
+    :accept="accept"
+    @close="accepting = false"
   />
   <PackagePicker
     v-if="picking"
@@ -243,6 +257,7 @@ import { serverMessage } from '../enquiry/enquiry'
 import TripRequests from '../prices/TripRequests.vue'
 import { fullMoney, systemNow } from '../today/today'
 import { notify } from './notify'
+import AcceptQuote from './AcceptQuote.vue'
 import DayPlan from './DayPlan.vue'
 import LineSheet from './LineSheet.vue'
 import LineTable from './LineTable.vue'
@@ -261,6 +276,7 @@ import {
   withPlan,
 } from './trip'
 import {
+  acceptQuote,
   fillFromPackage,
   loadPackages,
   loadSuppliers,
@@ -277,6 +293,8 @@ const props = defineProps({
   runIfSaved: { type: Function, required: true },
   makeVersion: { type: Function, required: true },
 })
+
+const emit = defineEmits(['accepted'])
 
 const STATUS_THEMES = {
   Draft: 'gray',
@@ -324,6 +342,12 @@ function addDay() {
 }
 
 const sheet = ref(null) // { line } to change one, { date } for a new one
+const accepting = ref(false)
+async function accept(option) {
+  await props.runIfSaved(() => acceptQuote(quote.value, option))
+  emit('accepted')
+}
+
 const saveLine = (name, values) =>
   props.saveDoc('quote', (doc) => withLine(doc, name, values))
 async function duplicate(line) {

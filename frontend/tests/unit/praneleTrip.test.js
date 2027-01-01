@@ -8,6 +8,7 @@ import {
   lineErrors,
   nextDay,
   optionTotals,
+  optionsInUse,
   recordFor,
   toNumber,
   tripFacts,
@@ -283,5 +284,25 @@ describe('saveQueue', () => {
     expect(done).toEqual(['bad'])
     await runIfSaved(() => later(done, 'send'))
     expect(done).toEqual(['bad', 'send'])
+  })
+})
+
+describe('optionsInUse', () => {
+  const quote = (...options) => ({
+    lines: options.map((option) => ({ option })),
+  })
+  it('lists what the lines name, in the order shown', () => {
+    expect(optionsInUse(quote('Premium', 'Budget'))).toEqual([
+      'Budget',
+      'Premium',
+    ])
+  })
+  it('adds Standard when some lines are in every option', () => {
+    expect(optionsInUse(quote('All', 'Premium'))).toEqual([
+      'Standard',
+      'Premium',
+    ])
+    expect(optionsInUse(quote('', null))).toEqual(['Standard'])
+    expect(optionsInUse({})).toEqual(['Standard'])
   })
 })

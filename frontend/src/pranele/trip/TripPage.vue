@@ -134,6 +134,7 @@
           :reloadQuote="reloadQuote"
           :runIfSaved="runIfSaved"
           :makeVersion="makeVersion"
+          @accepted="page.reload()"
         />
       </template>
     </div>
