@@ -181,3 +181,9 @@ button[role='switch'].bg-surface-gray-10 {
   div.bg-surface-gray-2:not(.grid):not([class*='h-']) {
   background-color: transparent;
 }
+
+/* the page's header on a phone, in its section's colour (ShellLayout.vue has
+   the computer's) */
+:root div:has(> #app-header) {
+  background-color: var(--pranele-section-soft);
+}

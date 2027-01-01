@@ -164,6 +164,6 @@ const onAdded = (name) => router.push({ name: 'Package', params: { name } })
   outline-offset: 2px;
 }
 .wash {
-  background: var(--pranele-status-teal-soft);
+  background: var(--pranele-section-soft);
 }
 </style>
