@@ -12,11 +12,19 @@ export function progressSteps(stage) {
 
 /**
  * What there is to do next: a button's `label` with the `tab` it opens (or
- * `convert`), or only a `note` when it is someone else's turn.
+ * `convert`, or `confirm`), or only a `note` when it is someone else's turn.
  */
 export function nextStep({ stage, quote, trip, bookings, concerns }) {
   if (stage === 'new') {
     return { label: __('Convert to trip'), convert: true }
+  }
+  // accepted without its trip request being confirmed, as older versions did
+  if (['planning', 'quote'].includes(stage) && quote?.status === 'Accepted') {
+    return {
+      label: __('Confirm trip'),
+      confirm: true,
+      note: __('The client accepted the quote'),
+    }
   }
   if (stage === 'planning' || (stage === 'quote' && !wentOut(quote))) {
     if (!quote) return { label: __('Create quote'), tab: 'plan' }

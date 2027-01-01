@@ -71,8 +71,9 @@
           :stage="facts.stage"
           :next="next"
           :tab="tab"
-          :busy="converting"
+          :busy="converting || confirming"
           @convert="convert"
+          @confirm="confirm"
           @open="setTab"
         />
 
@@ -319,6 +320,25 @@ async function convert() {
     )
   } finally {
     converting.value = false
+  }
+}
+
+/** Marks the trip request of an accepted quote as won, which makes its trip. */
+const confirming = ref(false)
+async function confirm() {
+  const { deal, statuses } = data.value
+  const won = Object.keys(statuses.deal).find(
+    (status) => statuses.deal[status] === 'Won',
+  )
+  confirming.value = true
+  try {
+    await setFields(deal, { status: won })
+    await page.reload()
+    notify.success(__('The trip is confirmed'))
+  } catch (error) {
+    notify.error(serverMessage(error, __('The trip could not be confirmed.')))
+  } finally {
+    confirming.value = false
   }
 }
 
