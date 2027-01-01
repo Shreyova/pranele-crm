@@ -1,4 +1,9 @@
-import { menuSections, sectionFor, subRailGroups } from '@/pranele/navigation'
+import {
+  menuKey,
+  menuSections,
+  sectionFor,
+  subRailGroups,
+} from '@/pranele/navigation'
 import { modules, routeLabel, travelPages } from '@/pranele/pages'
 
 const links = [
@@ -82,6 +87,24 @@ describe('sectionFor', () => {
   })
   it('has none for a page outside the menu', () => {
     expect(sectionFor(sections, 'Data Imports')).toBeUndefined()
+  })
+})
+
+describe('the Trips menu', () => {
+  const trips = menuSections(links, all).find(({ name }) => name === 'Trips')
+
+  it('has each place once, without what the page itself switches', () => {
+    expect(trips.views.map((view) => view.label)).toEqual([
+      'All trips',
+      'Quotes',
+      'Traveller Concerns',
+    ])
+  })
+
+  it('marks All trips on the lists tucked under it', () => {
+    expect(menuKey(trips, 'Leads')).toBe('All Trips')
+    expect(menuKey(trips, 'Departures')).toBe('All Trips')
+    expect(menuKey(trips, 'Quotes')).toBe('Quotes')
   })
 })
 
