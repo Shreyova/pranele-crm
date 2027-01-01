@@ -1,6 +1,6 @@
 <!-- The prices asked for one trip request, on its Plan & price tab. -->
 <template>
-  <TripCardBox :title="__('Price requests')">
+  <TripCardBox :title="__('Price requests')" hue="teal">
     <template #actions>
       <Button
         size="sm"

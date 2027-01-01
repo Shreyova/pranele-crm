@@ -21,6 +21,7 @@
     <div class="flex shrink-0 items-center justify-end gap-1.5 lg:min-w-52">
       <div class="hidden lg:block">
         <Button
+          variant="solid"
           :label="__('New enquiry')"
           iconLeft="lucide-plus"
           @click="openNewEnquiry()"
@@ -28,6 +29,7 @@
       </div>
       <div class="lg:hidden">
         <Button
+          variant="solid"
           icon="lucide-plus"
           :tooltip="__('New enquiry')"
           :aria-label="__('New enquiry')"

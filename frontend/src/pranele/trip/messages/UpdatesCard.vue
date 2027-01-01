@@ -1,6 +1,6 @@
 <!-- The messages the client gets by themselves around and during the trip. -->
 <template>
-  <TripCardBox :title="__('Trip updates')">
+  <TripCardBox :title="__('Trip updates')" hue="violet">
     <div class="flex flex-col gap-3">
       <p v-if="off" class="text-base text-ink-gray-7">
         {{ __('Trip updates are off for the agency') }}
