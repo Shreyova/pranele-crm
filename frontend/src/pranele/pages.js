@@ -163,7 +163,7 @@ export const settingsPages = [
 export const todayPage = {
   path: 'today',
   route: 'Today',
-  label: 'Briefing',
+  label: 'Today',
   icon: 'sun',
 }
 
@@ -212,7 +212,6 @@ export const modules = [
     hue: 'amber',
     items: [
       { route: 'Today' },
-      { route: 'Home' },
       { route: 'Tasks', group: 'Follow-Ups' },
       { route: 'Notes', group: 'Follow-Ups' },
       { route: 'Call Logs', group: 'Follow-Ups' },

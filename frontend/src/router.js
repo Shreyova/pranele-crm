@@ -164,7 +164,7 @@ async function mobileHomeRoute() {
   await views.promise
 
   const defaultView = getDefaultView()
-  return defaultView ? viewRoute(defaultView) : { name: 'Leads' }
+  return defaultView ? viewRoute(defaultView) : { name: 'Today' }
 }
 
 async function landingPageRoute() {
@@ -207,12 +207,17 @@ router.beforeEach(async (to, from, next) => {
     next({ name: 'Not Permitted' })
   } else if (to.name === 'Not Permitted' && isLoggedIn && isCrmUser()) {
     next({ name: 'Home' })
-  } else if (to.name === 'Home' && isLoggedIn && isMobileView()) {
+  } else if (
+    to.name === 'Home' &&
+    isLoggedIn &&
+    isMobileView() &&
+    !to.query.full
+  ) {
     next(await mobileHomeRoute())
-  } else if (to.name === 'Home' && isLoggedIn && from === START_LOCATION) {
-    const landing = await landingPageRoute()
-    if (landing) next(landing)
-    else next()
+  } else if (to.name === 'Home' && isLoggedIn && !to.query.full) {
+    // Pranele: Today is the start page; /?full=1 still opens CRM's widgets
+    const landing = from === START_LOCATION ? await landingPageRoute() : null
+    next(landing || { name: 'Today' })
   } else if (!isLoggedIn) {
     window.location.href = '/login?redirect-to=/crm'
   } else if (to.matched.length === 0) {

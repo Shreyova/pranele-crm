@@ -10,7 +10,7 @@ import LucideLayoutDashboard from '~icons/lucide/layout-dashboard'
 import router from '@/router'
 
 export const navigationItems = [
-  { label: 'Home', icon: LucideHouse, route: 'Home', desktopOnly: true },
+  { label: 'Today', icon: LucideHouse, route: 'Home', desktopOnly: true },
   {
     label: 'Dashboard',
     icon: LucideLayoutDashboard,
