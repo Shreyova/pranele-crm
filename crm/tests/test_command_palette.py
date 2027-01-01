@@ -104,6 +104,24 @@ class TestCommandPaletteActivity(CRMTestCase):
 		frappe.set_user(SALES_USER)
 		self.addCleanup(frappe.set_user, "Administrator")
 
+	def test_a_deal_goes_by_its_client(self):
+		frappe.set_user("Administrator")
+		contact = frappe.get_doc(
+			{"doctype": "Contact", "first_name": "Palettename", "last_name": "Client"}
+		).insert(ignore_permissions=True)
+		for owner in (SALES_USER, OTHER_SALES_USER):
+			deal = frappe.get_doc("CRM Deal", make_deal(owner, lead=None))
+			deal.append("contacts", {"contact": contact.name, "full_name": "Palettename Client", "is_primary": 1})
+			deal.flags.ignore_links = True
+			deal.flags.ignore_mandatory = True
+			deal.save(ignore_permissions=True)
+		frappe.set_user(SALES_USER)
+
+		matches = [match for match in search("Palettename")["matches"] if match["doctype"] == "CRM Deal"]
+
+		# one of the two: the other belongs to a colleague
+		self.assertEqual([match["title"] for match in matches], ["Palettename Client"])
+
 	def activity(self, query):
 		return search(query)["activity"]
 
