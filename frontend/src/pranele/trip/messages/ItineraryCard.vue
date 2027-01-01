@@ -36,30 +36,13 @@
         :value="trip.itinerary_intro"
         :save="(itinerary_intro) => setFields(trip, { itinerary_intro })"
       />
-      <div class="flex flex-wrap gap-2">
-        <Button
-          variant="solid"
-          iconLeft="lucide-mail"
-          :label="__('Email to client')"
-          :loading="busy === 'email'"
-          @click="email"
-        />
-        <Button
-          iconLeft="lucide-message-circle"
-          :label="__('Open in WhatsApp')"
-          :loading="busy === 'whatsapp'"
-          @click="whatsapp"
-        />
-        <Button
-          iconLeft="lucide-link"
-          :label="__('Copy client link')"
-          :disabled="!trip.client_link"
-          @click="copy"
-        />
-        <Button
-          iconLeft="lucide-download"
-          :label="__('Download itinerary PDF')"
-          @click="download"
+      <div>
+        <SendMenu
+          :label="__('Send itinerary')"
+          :email="email"
+          :whatsapp="whatsapp"
+          :link="trip.client_link"
+          :pdf="pdfUrl(trip)"
         />
       </div>
 
@@ -105,9 +88,9 @@
 
 <script setup>
 import { formatDate } from '@/utils'
-import { Badge, Button } from 'frappe-ui'
+import { Badge } from 'frappe-ui'
 import { ref, shallowRef, watch } from 'vue'
-import { serverMessage } from '../../enquiry/enquiry'
+import SendMenu from '../../SendMenu.vue'
 import { useCard } from '../../today/useToday'
 import { notify } from '../notify'
 import SavedField from '../SavedField.vue'
@@ -145,50 +128,13 @@ watch(
   { immediate: true },
 )
 
-const busy = ref('')
-async function run(what, work) {
-  busy.value = what
-  try {
-    await work()
-  } catch (error) {
-    notify.error(
-      serverMessage(error, __('Sending failed. Check the email account.')),
-    )
-  } finally {
-    busy.value = ''
-  }
+async function email() {
+  const status = await props.runIfSaved(() => emailItinerary(props.trip))
+  if (status === 'Queued') notify.success(__('Email queued for the client'))
+  else notify.error(__('Sending failed. Check the email account.'))
+  emit('sent')
 }
-const email = () =>
-  run('email', async () => {
-    const status = await props.runIfSaved(() => emailItinerary(props.trip))
-    if (status === 'Queued') notify.success(__('Email queued for the client'))
-    else notify.error(__('Sending failed. Check the email account.'))
-    emit('sent')
-  })
-const whatsapp = () => {
-  // opened by the click itself: a browser blocks a window that opens later
-  const chat = window.open('', '_blank')
-  return run('whatsapp', async () => {
-    try {
-      const link = await props.runIfSaved(() => whatsappItinerary(props.trip))
-      if (!chat) return window.location.assign(link)
-      chat.opener = null
-      chat.location.href = link
-    } catch (error) {
-      chat?.close()
-      throw error
-    }
-  })
-}
-async function copy() {
-  try {
-    await navigator.clipboard.writeText(props.trip.client_link)
-    notify.success(__('Copied'))
-  } catch {
-    notify.error(__('Could not copy the link.'))
-  }
-}
-const download = () => window.open(pdfUrl(props.trip), '_blank', 'noopener')
+const whatsapp = () => props.runIfSaved(() => whatsappItinerary(props.trip))
 
 const open = ref(false)
 const versions = shallowRef(null)

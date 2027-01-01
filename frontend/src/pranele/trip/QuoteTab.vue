@@ -175,16 +175,15 @@
         :disabled="Boolean(saving)"
         @click="accepting = true"
       />
-      <Button
-        v-if="!readOnly"
-        variant="solid"
-        iconLeft="lucide-send"
+      <SendMenu
         :label="
           quote.sent_status === 'Failed' ? __('Send again') : __('Send quote')
         "
-        :disabled="quote.sent_status === 'Queued'"
-        :loading="sending"
-        @click="send"
+        :variant="readOnly ? 'subtle' : 'solid'"
+        :email="readOnly || quote.sent_status === 'Queued' ? null : send"
+        :whatsapp="readOnly ? null : whatsapp"
+        :link="quote.client_link"
+        :pdf="pdfUrl(quote)"
       />
     </footer>
   </div>
@@ -255,9 +254,11 @@ import { serverMessage } from '../enquiry/enquiry'
 import StatusChip from '../StatusChip.vue'
 import TripRequests from '../prices/TripRequests.vue'
 import { offerLine } from '../prices/prices'
+import SendMenu from '../SendMenu.vue'
 import { fullMoney, systemNow } from '../today/today'
-import { notify } from './notify'
 import AcceptQuote from './AcceptQuote.vue'
+import { pdfUrl } from './messages/messages'
+import { notify } from './notify'
 import DayPlan from './DayPlan.vue'
 import LineSheet from './LineSheet.vue'
 import LineTable from './LineTable.vue'
@@ -281,6 +282,7 @@ import {
   loadPackages,
   loadSuppliers,
   sendQuote,
+  whatsappQuote,
 } from './useTrip'
 
 const props = defineProps({
@@ -445,21 +447,14 @@ const more = computed(() => [
 
 const preview = () => window.open(quote.value.client_link, '_blank', 'noopener')
 
-const sending = ref(false)
 async function send() {
-  sending.value = true
-  try {
-    const status = await props.runIfSaved(() => sendQuote(quote.value))
-    await props.reloadQuote()
-    if (status === 'Failed') {
-      notify.error(__('Sending failed. Check the email account.'))
-    } else notify.success(__('Quote sent'))
-  } catch (error) {
-    failed(error, __('The quote could not be sent.'))
-  } finally {
-    sending.value = false
-  }
+  const status = await props.runIfSaved(() => sendQuote(quote.value))
+  await props.reloadQuote()
+  if (status === 'Failed') {
+    notify.error(__('Sending failed. Check the email account.'))
+  } else notify.success(__('Quote sent'))
 }
+const whatsapp = () => props.runIfSaved(() => whatsappQuote(quote.value))
 </script>
 
 <style scoped>

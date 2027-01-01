@@ -37,19 +37,15 @@
           }}
         </span>
         <div class="flex items-center gap-1">
-          <Button
-            v-if="row.reply_link"
+          <SendMenu
             size="sm"
-            iconLeft="lucide-copy"
-            :label="__('Copy link')"
-            @click="copyLink(row.reply_link)"
-          />
-          <Button
-            v-if="request.status !== 'Closed' && chatOf(row)"
-            size="sm"
-            iconLeft="lucide-message-circle"
-            :label="__('Send on WhatsApp')"
-            @click="openWindow(chatOf(row))"
+            variant="subtle"
+            :whatsapp="
+              request.status !== 'Closed' && chatOf(row)
+                ? () => chatOf(row)
+                : null
+            "
+            :link="row.reply_link || ''"
           />
           <Button
             v-if="request.status === 'Draft'"
@@ -79,8 +75,8 @@
 import Link from '@/components/Controls/Link.vue'
 import { formatDate } from '@/utils'
 import { Button } from 'frappe-ui'
+import SendMenu from '../SendMenu.vue'
 import TripCardBox from '../trip/TripCardBox.vue'
-import { copyLink } from './copy'
 import { canSend, whatsappLink } from './prices'
 
 const props = defineProps({
@@ -97,7 +93,6 @@ const offerOf = (row) =>
   props.offers.find((offer) => offer.supplier === row.supplier)
 const chatOf = (row) =>
   whatsappLink(props.request, row, props.suppliers[row.supplier])
-const openWindow = (link) => window.open(link, '_blank', 'noopener')
 </script>
 
 <style scoped>

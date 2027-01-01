@@ -3,26 +3,13 @@
   <div class="flex flex-col gap-4">
     <BookingStatus :booking="booking" />
     <div class="flex flex-wrap gap-2">
-      <Button
-        v-if="open"
-        variant="solid"
-        iconLeft="lucide-send"
-        :label="__('Send to supplier')"
+      <SendMenu
+        :label="open ? __('Send to supplier') : __('Send')"
+        :variant="open ? 'solid' : 'subtle'"
         :loading="sending"
-        @click="$emit('send')"
-      />
-      <Button
-        iconLeft="lucide-link"
-        :label="__('Copy reply link')"
-        :disabled="!link"
-        @click="copy"
-      />
-      <Button
-        v-if="open && supplier?.whatsapp"
-        iconLeft="lucide-message-circle"
-        :label="__('Open in WhatsApp')"
-        :disabled="!link"
-        @click="openWhatsapp"
+        :email="open && canEmail ? () => $emit('send') : null"
+        :whatsapp="open && chat ? () => chat : null"
+        :link="link"
       />
       <a
         v-if="open && telLink(supplier?.phone)"
@@ -75,7 +62,7 @@ import { formatDate } from '@/utils'
 import { Button, dayjs } from 'frappe-ui'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import { notify } from '../notify'
+import SendMenu from '../../SendMenu.vue'
 import BookingStatus from './BookingStatus.vue'
 import { telLink, whatsappLink } from './bookings'
 import { loadBooking } from './useBookings'
@@ -124,22 +111,11 @@ watch(
   { immediate: true },
 )
 
-async function copy() {
-  try {
-    await navigator.clipboard.writeText(link.value)
-    notify.success(__('Copied'))
-  } catch {
-    notify.error(__('Could not copy. Open the full request to see the link.'))
-  }
-}
-function openWhatsapp() {
-  const chat = whatsappLink(
-    { ...props.booking, reply_link: link.value },
-    props.supplier,
-  )
-  window.open(chat, '_blank', 'noopener')
-  notify.success(__('Opened WhatsApp for {0}', [props.booking.supplier_name]))
-}
+const chat = computed(() =>
+  whatsappLink({ ...props.booking, reply_link: link.value }, props.supplier),
+)
+// not known to lack an address: the server then finds another way to ask
+const canEmail = computed(() => !props.supplier || props.supplier.email)
 </script>
 
 <style scoped>

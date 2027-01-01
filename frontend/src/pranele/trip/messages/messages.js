@@ -42,10 +42,15 @@ export function updatesNote(settings) {
   return `${pack} · ${__('day plan at {0}:00', [settings.daily_plan_hour])}`
 }
 
-export const pdfUrl = (trip) =>
+const PRINT_FORMATS = {
+  Trip: 'Pranele Itinerary',
+  'Travel Quote': 'Pranele Quote',
+}
+/** A trip's itinerary or a quote, as the PDF the client gets. */
+export const pdfUrl = (doc) =>
   `/api/method/frappe.utils.print_format.download_pdf?${new URLSearchParams({
-    doctype: 'Trip',
-    name: trip.name,
-    format: 'Pranele Itinerary',
+    doctype: doc.doctype,
+    name: doc.name,
+    format: PRINT_FORMATS[doc.doctype],
     no_letterhead: 1,
   })}`

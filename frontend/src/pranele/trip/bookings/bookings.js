@@ -125,7 +125,8 @@ const digits = (number) => (number || '').replace(/\D/g, '')
 
 /** A chat with the supplier that has their reply link ready to send. */
 export function whatsappLink(booking, supplier) {
-  const number = digits(supplier?.whatsapp)
+  // the phone number, as the server does when there is no WhatsApp number
+  const number = digits(supplier?.whatsapp || supplier?.phone)
   if (!number || !booking.reply_link) return ''
   const text = __(
     'Hello, please confirm or decline our booking request ({0}, {1}) here: {2}',
