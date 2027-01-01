@@ -153,8 +153,9 @@
           <StatusChip
             v-else-if="column.key === 'status' && label"
             :label="label"
+            :status="item.name"
             doctype="CRM Deal"
-            :type="getDealStatus(item.label)?.type"
+            :type="getDealStatus(item.name)?.type"
             @click="
               (event) =>
                 emit('applyFilter', {

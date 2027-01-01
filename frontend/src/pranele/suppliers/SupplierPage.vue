@@ -45,7 +45,7 @@
       </div>
 
       <div class="grid items-start gap-4 lg:grid-cols-2">
-        <TripCardBox :title="__('Contact')">
+        <TripCardBox :title="__('Contact details')">
           <dl class="grid gap-x-4 sm:grid-cols-2">
             <CopyRow
               v-for="[field, label] in CONTACT_FIELDS"

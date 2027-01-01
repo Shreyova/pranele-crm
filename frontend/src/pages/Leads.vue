@@ -289,6 +289,7 @@ import { getMeta } from '@/stores/meta'
 import { globalStore } from '@/stores/global'
 import { usersStore } from '@/stores/users'
 import { statusesStore } from '@/stores/statuses'
+import { statusWord } from '@/pranele/words'
 import { callEnabled } from '@/composables/telephony'
 import { formatDate, timeAgo, website, formatTime } from '@/utils'
 import { timestampCell } from '@/composables/useTimelinePreferences'
@@ -471,7 +472,8 @@ function parseRows(rows, columns = []) {
         _rows[row] = website(lead.website)
       } else if (row == 'status') {
         _rows[row] = {
-          label: lead.status,
+          name: lead.status,
+          label: statusWord('CRM Lead', lead.status),
           color: getLeadStatus(lead.status)?.color,
         }
       } else if (row == 'sla_status') {

@@ -35,7 +35,11 @@
               <span class="truncate font-medium text-ink-gray-9">
                 {{ recordTitle(record) }}
               </span>
-              <StatusChip v-if="record.status" :label="record.status" />
+              <StatusChip
+                v-if="record.status"
+                :label="statusWord(tab.doctype, record.status)"
+                :status="record.status"
+              />
             </div>
             <div class="flex items-center gap-2 text-ink-gray-6">
               <template v-for="field in tab.details" :key="field">
@@ -66,6 +70,7 @@ import { getMeta } from '@/stores/meta'
 import { formatDate, timeAgo } from '@/utils'
 import { dealTab, travelPage } from './pages'
 import StatusChip from './StatusChip.vue'
+import { statusWord } from './words'
 import { withDealDetails } from './dealDefaults'
 import { LoadingIndicator, createListResource } from 'frappe-ui'
 import { computed } from 'vue'

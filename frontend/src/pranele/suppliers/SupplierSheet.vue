@@ -134,7 +134,7 @@ const groups = [
     ],
   },
   {
-    title: __('Contact'),
+    title: __('Contact details'),
     fields: pick('contact_person', 'phone', 'whatsapp', 'email'),
   },
   {

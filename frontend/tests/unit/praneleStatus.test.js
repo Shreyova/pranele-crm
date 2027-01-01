@@ -1,6 +1,23 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { STAGES } from '@/pranele/board/board'
 import { statusHue } from '@/pranele/status'
+
+vi.mock('@/utils', () => ({ formatDate: (value) => value }))
+vi.mock('@/stores/meta', () => ({ getMeta: () => ({}) }))
+vi.mock('@/composables/useTimelinePreferences', () => ({
+  timestampCell: (value) => value,
+}))
+const { getTravelCell } = await import('@/pranele/cells')
+
+describe('a status cell', () => {
+  it("has the board's word and the colour of the real status", () => {
+    expect(getTravelCell('Trip', 'status', { status: 'Under way' })).toEqual({
+      name: 'Under way',
+      label: 'Travelling',
+      color: 'orange',
+    })
+  })
+})
 
 describe('statusHue', () => {
   it('matches the board, step by step', () => {

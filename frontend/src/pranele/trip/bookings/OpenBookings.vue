@@ -129,7 +129,7 @@ const columns = computed(() => [
   __('Trip'),
   __('Reply by'),
   __('Requested on'),
-  ...(props.showOwner ? [__('Owner')] : []),
+  ...(props.showOwner ? [__('Advisor')] : []),
 ])
 
 const list = useTemplateRef('list')

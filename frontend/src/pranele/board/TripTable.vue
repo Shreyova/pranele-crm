@@ -106,7 +106,7 @@ const columns = computed(() =>
     { key: 'adults', label: __('Adults'), number: true },
     { key: 'budget', label: __('Budget'), number: true },
     { key: 'quote', label: __('Quote'), number: true },
-    { key: 'owner', label: __('Owner') },
+    { key: 'owner', label: __('Advisor') },
     { key: 'modified', label: __('Updated'), latestFirst: true },
   ].filter((column) => column.key !== 'owner' || props.showOwner),
 )

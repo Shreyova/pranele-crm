@@ -199,6 +199,7 @@ import { RouterLink } from 'vue-router'
 import { DATE } from '../dates'
 import { serverMessage } from '../enquiry/enquiry'
 import Stepper from '../enquiry/Stepper.vue'
+import { statusWord } from '../words'
 import { notify } from './notify'
 import SavedField from './SavedField.vue'
 import TripCardBox from './TripCardBox.vue'
@@ -216,7 +217,7 @@ const emit = defineEmits(['won'])
 
 const ACTIVITY = [{ name: 'Activity', value: 'activity' }]
 const TRIP_STATUSES = ['Planned', 'Under way', 'Completed', 'Cancelled'].map(
-  (value) => ({ label: __(value), value }),
+  (value) => ({ label: statusWord('Trip', value), value }),
 )
 const { makeCall } = globalStore()
 
@@ -293,7 +294,7 @@ const client = computed(() => {
 
 const dealStatuses = computed(() =>
   Object.keys(props.data.statuses.deal).map((value) => ({
-    label: __(value),
+    label: statusWord('CRM Deal', value),
     value,
   })),
 )

@@ -123,6 +123,7 @@
           <StatusChip
             v-else-if="column.key === 'status' && label"
             :label="label"
+            :status="item.name"
             doctype="CRM Lead"
             @click="
               (event) =>

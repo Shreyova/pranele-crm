@@ -331,10 +331,10 @@ function createCommands(tracked, emit, showModal) {
     ['task', 'Task', 'CRM Task'],
   ].map(([id, title, doctype]) => ({
     id: `create-${id}`,
-    title: `Create ${title}`,
+    title: `New ${title}`,
     group: 'Create',
     icon: 'plus',
-    keywords: `new add ${id}`,
+    keywords: `create add ${id}`,
     perform: () => showModal({ doctype, title }),
   }))
   return [...custom, ...generic].map((item) => tracked(item, 'create'))
@@ -343,10 +343,10 @@ function createCommands(tracked, emit, showModal) {
 function createRouteCommand(id, title, route, event, emit) {
   return {
     id: `create-${id}`,
-    title: `Create ${title}`,
+    title: `New ${title}`,
     group: 'Create',
     icon: 'plus',
-    keywords: `new add ${id}`,
+    keywords: `create add ${id}`,
     async perform() {
       await router.push({ name: route })
       await nextTick()
@@ -430,7 +430,7 @@ function recordCommand(record, group, tracked) {
       // The server matched these on fields the title may not contain.
       keywords: record.keywords,
       translate: false,
-      subtitle: record.doctype.replace('CRM ', ''),
+      subtitle: __(record.doctype.replace('CRM ', '')),
       group,
       icon:
         group === 'Recent'

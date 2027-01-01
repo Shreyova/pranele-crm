@@ -65,6 +65,7 @@
             <StatusChip
               v-if="item.label"
               :label="item.label"
+              :status="item.name"
               @click="
                 (event) =>
                   emit('applyFilter', {

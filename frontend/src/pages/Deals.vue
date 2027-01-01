@@ -271,6 +271,7 @@ import { globalStore } from '@/stores/global'
 import { usersStore } from '@/stores/users'
 import { organizationsStore } from '@/stores/organizations'
 import { statusesStore } from '@/stores/statuses'
+import { statusWord } from '@/pranele/words'
 import { callEnabled } from '@/composables/telephony'
 import { formatDate, timeAgo, website, formatTime } from '@/utils'
 import { timestampCell } from '@/composables/useTimelinePreferences'
@@ -452,7 +453,8 @@ function parseRows(rows, columns = []) {
         _rows[row] = website(deal.website)
       } else if (row == 'status') {
         _rows[row] = {
-          label: deal.status,
+          name: deal.status,
+          label: statusWord('CRM Deal', deal.status),
           color: getDealStatus(deal.status)?.color,
         }
       } else if (row == 'sla_status') {
