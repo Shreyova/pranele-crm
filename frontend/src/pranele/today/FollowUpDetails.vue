@@ -46,6 +46,7 @@
 import { usersStore } from '@/stores/users'
 import { Button, dayjs } from 'frappe-ui'
 import { computed } from 'vue'
+import { statusWord } from '../words'
 
 const props = defineProps({
   row: { type: Object, required: true },
@@ -85,10 +86,10 @@ const fields = computed(() => {
     ],
   }
   return [
-    [__('Status'), __(doc.status)],
+    [__('Status'), statusWord(kind === 'enquiry' && 'CRM Lead', doc.status)],
     ...byKind[kind],
     [__('Phone'), props.row.phone],
-    [__('Owner'), props.showOwner && owner && getUser(owner).full_name],
+    [__('Advisor'), props.showOwner && owner && getUser(owner).full_name],
   ]
     .filter(([, value]) => value)
     .map(([label, value]) => ({ label, value }))

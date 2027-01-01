@@ -1,5 +1,6 @@
 import IndicatorIcon from '@/components/Icons/IndicatorIcon.vue'
-import { parseColor, isTranslatable } from '@/utils'
+import { parseColor } from '@/utils'
+import { statusWord } from '@/pranele/words'
 import { defineStore } from 'pinia'
 import { useTelemetry } from '@framework/ui/telemetry'
 import { createListResource } from 'frappe-ui'
@@ -90,16 +91,13 @@ export const statusesStore = defineStore('crm-statuses', () => {
       }, {})
     }
 
-    let translatable = isTranslatable(
-      doctype == 'deal' ? 'CRM Deal Status' : 'CRM Lead Status',
-    )
-
     let options = []
     for (const status in statusesByName) {
       options.push({
-        label: translatable
-          ? __(statusesByName[status]?.name)
-          : statusesByName[status]?.name,
+        label: statusWord(
+          doctype == 'deal' ? 'CRM Deal' : 'CRM Lead',
+          statusesByName[status]?.name,
+        ),
         value: statusesByName[status]?.name,
         icon: () => h(IndicatorIcon, { class: statusesByName[status]?.color }),
         onClick: async () => {
