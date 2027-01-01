@@ -268,7 +268,8 @@ function filterOptions(options) {
 
 function displayValue(option) {
   if (typeof option === 'string') {
-    let allOptions = groups.value.flatMap((group) => group.items)
+    // all of them, also those the search leaves out right now
+    let allOptions = (props.options || []).flatMap((o) => o?.items || o)
     let selectedOption = allOptions.find((o) => o.value === option)
     return selectedOption?.label || option
   }

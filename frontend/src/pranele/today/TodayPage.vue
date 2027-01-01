@@ -74,7 +74,7 @@
             chipTheme="red"
           />
           <KpiCard
-            :label="__('Won this month')"
+            :label="__('Confirmed this month')"
             tint="mint"
             :card="won"
             :to="{ name: 'All Trips', query: { stage: 'confirmed' } }"

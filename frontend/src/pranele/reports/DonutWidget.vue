@@ -57,6 +57,7 @@
 <script setup>
 import { DonutChart } from 'frappe-ui/charts'
 import { computed } from 'vue'
+import { statusWord } from '../words'
 import { colorOf, donutSlices, shareText, stageColors } from './reports'
 
 const props = defineProps({
@@ -81,7 +82,11 @@ const slices = computed(() => {
     (stage) => types[stage],
     props.palette,
   )
-  return found.map((slice) => ({ ...slice, fill: fills[slice.label] }))
+  return found.map((slice) => ({
+    ...slice,
+    fill: fills[slice.label],
+    label: statusWord('CRM Deal', slice.label),
+  }))
 })
 </script>
 

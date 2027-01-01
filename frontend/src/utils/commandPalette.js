@@ -1,3 +1,4 @@
+import { optionWord } from '@/pranele/words'
 import { call } from 'frappe-ui'
 
 const SCORE = {
@@ -96,7 +97,7 @@ async function linkOptions(doctype) {
     doctype,
   })
   return results.map((result) => ({
-    label: result.label || result.value,
+    label: optionWord(doctype, result.label || result.value),
     value: result.value,
   }))
 }

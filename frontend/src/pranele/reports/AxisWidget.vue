@@ -14,6 +14,7 @@ import { statusesStore } from '@/stores/statuses'
 import { getAxisChartKind, toAxisChartProps } from '@/utils/dashboardCharts'
 import { AreaChart, BarChart, LineChart } from 'frappe-ui/charts'
 import { computed } from 'vue'
+import { statusWord } from '../words'
 import { dressAxisChart, stageColors, withLabel } from './reports'
 
 const props = defineProps({
@@ -25,6 +26,7 @@ const CHARTS = { line: LineChart, area: AreaChart, bar: BarChart }
 const currency = window.sysdefaults?.currency || 'INR'
 const { getDealStatus } = statusesStore()
 
+const stageWord = (stage) => statusWord('CRM Deal', stage)
 const kind = computed(() => getAxisChartKind(props.widget.data))
 const chart = computed(() => {
   const { name, data } = props.widget
@@ -33,16 +35,25 @@ const chart = computed(() => {
   if (name === 'deals_by_salesperson') {
     options.data = withLabel(options.data, options.x, __('No owner'))
   }
+  let barColors
+  if (stages) {
+    const fills = stageColors(
+      data.data.map((row) => row.stage),
+      (stage) => getDealStatus(stage)?.type,
+      props.palette,
+    )
+    barColors = Object.fromEntries(
+      Object.entries(fills).map(([stage, fill]) => [stageWord(stage), fill]),
+    )
+    options.data = options.data.map((row) => ({
+      ...row,
+      [options.x]: stageWord(row[options.x]),
+    }))
+  }
   return dressAxisChart(options, {
     colors: props.palette.colors,
     currency,
-    barColors: stages
-      ? stageColors(
-          data.data.map((row) => row.stage),
-          (stage) => getDealStatus(stage)?.type,
-          props.palette,
-        )
-      : undefined,
+    barColors,
   })
 })
 </script>

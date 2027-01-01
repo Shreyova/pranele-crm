@@ -22,7 +22,7 @@
       :placeholder="attrs.placeholder"
       :disabled="attrs.disabled"
       :placement="attrs.placement"
-      :filterable="false"
+      :filterable="isStatusList(doctype)"
     >
       <template #target="{ open, togglePopover }">
         <slot name="target" v-bind="{ open, togglePopover }" />
@@ -79,6 +79,7 @@
 <script setup>
 import Autocomplete from '@/components/frappe-ui/Autocomplete.vue'
 import { isTranslatable } from '@/utils'
+import { isStatusList, optionWord } from '@/pranele/words'
 import { hasLinkTitle, linkTitle, setLinkTitle } from '@/utils/linkTitle'
 import { watchDebounced } from '@vueuse/core'
 import { createResource } from 'frappe-ui'
@@ -146,7 +147,7 @@ const options = createResource({
     let allData = data.map((option) => {
       setLinkTitle(props.doctype, option.value, option.label)
       return {
-        label: option.label || option.value,
+        label: optionWord(props.doctype, option.label || option.value),
         value: option.value,
         description: stripHtml(option.description),
       }
@@ -205,7 +206,11 @@ function reload(val, force = false) {
 // A GET request sends every param as text, so filters go as JSON; without
 // this an object filter would arrive as "[object Object]".
 function searchParams(txt, filters) {
-  const params = { txt, doctype: props.doctype }
+  const params = {
+    // Pranele: a status is searched by the word it is shown by, not its name
+    txt: isStatusList(props.doctype) ? '' : txt,
+    doctype: props.doctype,
+  }
   if (filters) {
     params.filters =
       typeof filters === 'string' ? filters : JSON.stringify(filters)

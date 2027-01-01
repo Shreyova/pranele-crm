@@ -158,6 +158,7 @@
 <script setup>
 import FilterIcon from '@/components/Icons/FilterIcon.vue'
 import Link from '@/components/Controls/Link.vue'
+import { selectWords } from '@/pranele/words'
 import DurationInput from '@/components/Controls/DurationInput.vue'
 import RatingInput from '@/components/Controls/RatingInput.vue'
 import {
@@ -441,10 +442,7 @@ function getValueControl(f) {
       fieldtype == 'Check' ? ['Yes', 'No'] : getSelectOptions(options)
     return h(Combobox, {
       trigger: 'button',
-      options: _options.map((o) => ({
-        label: o,
-        value: o,
-      })),
+      options: selectWords(props.doctype, field.fieldname, _options),
       modelValue: f.value,
       'onUpdate:modelValue': (v) => updateValue(v, f),
     })
