@@ -109,6 +109,19 @@ export const datesWrong = (from, to) => Boolean(from && to && to < from)
 export const isReadOnly = (quote) =>
   ['Accepted', 'Replaced'].includes(quote.status)
 
+/** A form's tabs with every field read only. */
+export const withoutEditing = (tabs) =>
+  tabs.map((tab) => ({
+    ...tab,
+    sections: tab.sections.map((section) => ({
+      ...section,
+      columns: section.columns.map((column) => ({
+        ...column,
+        fields: column.fields.map((field) => ({ ...field, read_only: 1 })),
+      })),
+    })),
+  }))
+
 export const OPTIONS = [
   { name: 'Budget', tint: 'sky' },
   { name: 'Standard', tint: 'lavender' },

@@ -372,6 +372,7 @@ import Grid from '@/components/Controls/Grid.vue'
 import { createDocument } from '@/composables/document'
 import {
   getFormat,
+  formatDate,
   evaluateDependsOnValue,
   isNull,
   interpolateTemplate,
@@ -627,6 +628,9 @@ const readOnlyValue = computed(() => {
   const { fieldtype, options } = field.value
   if (fieldtype === 'Link') return linkTitle(options, value)
   if (fieldtype === 'Dynamic Link') return linkTitle(data.value[options], value)
+  if (['Date', 'Datetime'].includes(fieldtype) && value) {
+    return formatDate(value, '', true, fieldtype === 'Datetime')
+  }
   return value
 })
 

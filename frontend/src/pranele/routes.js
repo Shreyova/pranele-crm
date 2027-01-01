@@ -14,6 +14,14 @@ const screens = {
   'Booking Request': {
     list: () => import('./trip/bookings/OpenBookingsPage.vue'),
   },
+  // the trip's page has the quote; `full` opens every field of it
+  'Travel Quote': {
+    beforeEnter: async (to) => {
+      if (to.query.full) return true
+      const { quoteOnTrip } = await import('./trip/useTrip')
+      return (await quoteOnTrip(to.params.name).catch(() => null)) || true
+    },
+  },
   'Rate Contract': {
     list: () => import('./rates/ContractsPage.vue'),
     record: () => import('./rates/ContractPage.vue'),
@@ -86,6 +94,7 @@ export const travelRoutes = [
       props: screens[page.doctype]?.record
         ? true
         : (route) => ({ doctype: page.doctype, name: route.params.name }),
+      beforeEnter: screens[page.doctype]?.beforeEnter,
     },
   ]),
   {

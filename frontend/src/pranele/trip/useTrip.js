@@ -8,6 +8,7 @@ import {
   followsTrip,
   quoteChanges,
   tripFacts,
+  tripRoute,
   withOwnSending,
 } from './trip'
 
@@ -32,12 +33,23 @@ async function loadTypes() {
 }
 
 /** The trip request's latest quote: the highest version that was not replaced. */
-async function loadQuote(deal) {
-  const name = await first(
+const latestQuote = (deal) =>
+  first(
     'Travel Quote',
     { deal, status: ['!=', 'Replaced'] },
     'version desc, creation desc',
   )
+
+/** Where a quote is on its trip's page, or null for one that page doesn't show:
+    an older version, or a quote without a trip request. */
+export async function quoteOnTrip(name) {
+  const [quote] = await list('Travel Quote', ['deal'], { name })
+  if (!quote?.deal || (await latestQuote(quote.deal)) !== name) return null
+  return { ...tripRoute('CRM Deal', quote.deal), hash: '#plan' }
+}
+
+async function loadQuote(deal) {
+  const name = await latestQuote(deal)
   if (!name) return null
   const quote = withOwnSending(await get('Travel Quote', name))
   if (quote.sent_status !== 'Queued') return quote

@@ -66,6 +66,7 @@ const PLACES = {
   Leads: 'Enquiries',
   Deals: 'Trip Requests',
   Trips: 'Trips',
+  Quotes: 'Quotes',
   'Trip Page': 'Trip',
   Contact: 'Client',
   Organization: 'Family / Company',
