@@ -74,7 +74,8 @@ export function mainClient({ lead, deal, contacts }, title = '') {
   return {
     contact: main?.name,
     name: main?.full_name || title,
-    mobile: main?.mobile_no || own?.mobile_no,
+    // a contact's other number will do, as it does for the server
+    mobile: main?.mobile_no || main?.phone_nos?.[0]?.phone || own?.mobile_no,
     email: main?.email || own?.email,
   }
 }

@@ -45,6 +45,13 @@ describe('unreachable', () => {
     ).toBe('')
   })
 
+  it('can use WhatsApp with only a phone number, as the server does', () => {
+    const only = { ...contacts[1], phone_nos: [{ name: 'P1', phone: '2' }] }
+    const own = mainClient({ deal: {}, contacts: [only] })
+    expect(own.mobile).toBe('2')
+    expect(unreachable({ client: 'C1' }, own).whatsapp).toBe('')
+  })
+
   it('leaves it to the server for anyone else, and for a full contact', () => {
     expect(unreachable({ client: 'C9' }, client)).toBe(null)
     expect(

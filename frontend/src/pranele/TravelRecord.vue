@@ -77,7 +77,12 @@ const title = computed(() => {
 // Trip Requests > the request > Quotes > the quote, and no "Open" button is needed
 const parent = computed(() => {
   const doc = document.doc || {}
-  if (doc.deal) return { doctype: 'CRM Deal', name: doc.deal, fields: ['organization', 'lead_name'] }
+  if (doc.deal)
+    return {
+      doctype: 'CRM Deal',
+      name: doc.deal,
+      fields: ['organization', 'lead_name'],
+    }
   if (doc.trip && props.doctype !== 'Trip')
     return { doctype: 'Trip', name: doc.trip, fields: ['client_name'] }
   return null
@@ -118,7 +123,10 @@ const breadcrumbs = computed(() =>
   page.value.record
     ? [
         ...parentCrumbs.value,
-        { label: __(routeLabel(page.value.route)), route: { name: page.value.route } },
+        {
+          label: __(routeLabel(page.value.route)),
+          route: { name: page.value.route },
+        },
         {
           label: title.value,
           route: { name: page.value.record, params: { name: props.name } },
