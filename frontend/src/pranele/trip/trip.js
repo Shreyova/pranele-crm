@@ -17,11 +17,15 @@ export function tripRoute(doctype, name) {
   return { name: 'Trip Page', params: { kind, name } }
 }
 
-/** The record's own page, with every field CRM has for it. */
+/** The record's own page, with every field CRM has for it. `full` keeps it
+    from opening the Trip page instead (tripPage.js). */
 export function recordRoute(doctype, name) {
-  if (doctype === 'CRM Lead') return { name: 'Lead', params: { leadId: name } }
-  if (doctype === 'CRM Deal') return { name: 'Deal', params: { dealId: name } }
-  return { name: 'Trip', params: { name } }
+  const query = { full: 1 }
+  if (doctype === 'CRM Lead')
+    return { name: 'Lead', params: { leadId: name }, query }
+  if (doctype === 'CRM Deal')
+    return { name: 'Deal', params: { dealId: name }, query }
+  return { name: 'Trip', params: { name }, query }
 }
 
 const DAY = 'YYYY-MM-DD'

@@ -13,3 +13,4 @@ One row per task; update it with every change. **Done**: every requirement is ve
 | E6 Packages | Not started | | | | |
 | E7 Settings | Not started | | | | |
 | E8 Reports | Not started | | | | |
+| UI consistency and colour | Partial | 18 fixes that make the screens, buttons, words and colours the same everywhere, one pull request each | Branches `fix/…` and `feat/…` of January 2027 | Unit tests and a browser check named in each pull request | The pull requests still open |
