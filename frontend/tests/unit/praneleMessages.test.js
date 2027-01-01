@@ -7,6 +7,7 @@ import {
 } from '@/pranele/trip/messages/messages'
 
 const trip = {
+  doctype: 'Trip',
   name: 'T 1',
   status: 'Planned',
   travel_from: '2027-01-12',
@@ -47,6 +48,11 @@ describe('messages about a trip', () => {
     )
   })
   it('keeps the name of the trip safe in the PDF link', () => {
-    expect(pdfUrl(trip)).toContain('name=T+1&')
+    expect(pdfUrl(trip)).toContain('name=T+1&format=Pranele+Itinerary')
+  })
+  it('gives a quote its own print format', () => {
+    expect(pdfUrl({ doctype: 'Travel Quote', name: 'Q1' })).toContain(
+      'doctype=Travel+Quote&name=Q1&format=Pranele+Quote',
+    )
   })
 })
