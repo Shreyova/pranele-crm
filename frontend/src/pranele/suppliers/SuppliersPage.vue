@@ -10,7 +10,7 @@
       <Button
         variant="solid"
         iconLeft="lucide-plus"
-        :label="__('Add supplier')"
+        :label="__('New supplier')"
         @click="adding = true"
       />
     </template>
@@ -98,11 +98,7 @@
       </template>
       <template v-else>
         {{ __('No suppliers yet') }}
-        <Button
-          variant="solid"
-          :label="__('Add supplier')"
-          @click="adding = true"
-        />
+        <Button :label="__('New supplier')" @click="adding = true" />
       </template>
     </div>
     <div
@@ -131,11 +127,7 @@
             </div>
           </dl>
           <div class="flex flex-wrap gap-2">
-            <Button
-              variant="solid"
-              :label="__('Open page')"
-              @click="open(supplier.name)"
-            />
+            <Button :label="__('Open page')" @click="open(supplier.name)" />
             <ContactButtons :supplier="supplier" />
           </div>
         </div>

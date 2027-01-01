@@ -71,7 +71,7 @@
           type="submit"
           variant="solid"
           :form="formId"
-          :label="__('Add offer')"
+          :label="__('Save offer')"
           :loading="busy"
         />
       </div>

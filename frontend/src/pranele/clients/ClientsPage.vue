@@ -68,11 +68,7 @@
           </div>
         </dl>
         <div class="flex flex-wrap gap-2">
-          <Button
-            variant="solid"
-            :label="__('Open page')"
-            @click="open(client.name)"
-          />
+          <Button :label="__('Open page')" @click="open(client.name)" />
           <CallButton :number="client.mobile_no" />
         </div>
       </div>

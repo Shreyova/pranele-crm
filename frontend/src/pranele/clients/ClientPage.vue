@@ -5,7 +5,7 @@
       <Button
         variant="solid"
         iconLeft="lucide-plus"
-        :label="__('New enquiry')"
+        :label="__('New enquiry for this client')"
         @click="openNewEnquiry(enquiryFor(contact))"
       />
       <Dropdown v-if="canDelete" align="end" :options="more">

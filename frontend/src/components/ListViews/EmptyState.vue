@@ -21,8 +21,7 @@
         <slot name="actions" />
         <Button
           v-if="onCreate"
-          variant="solid"
-          :label="__('Create')"
+          :label="__('New')"
           iconLeft="lucide-plus"
           @click="onCreate"
         />

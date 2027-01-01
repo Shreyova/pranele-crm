@@ -10,7 +10,7 @@
       />
       <Button
         variant="solid"
-        :label="__('Create')"
+        :label="__('New task')"
         iconLeft="lucide-plus"
         @click="createTask"
       />

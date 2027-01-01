@@ -42,7 +42,7 @@
           <Button
             class="w-full"
             variant="solid"
-            :label="__('Create')"
+            :label="__('Save')"
             :loading="loading"
             @click="createOrganization"
           />

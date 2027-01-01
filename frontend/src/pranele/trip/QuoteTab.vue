@@ -9,7 +9,7 @@
     <Button
       variant="solid"
       iconLeft="lucide-plus"
-      :label="__('Create quote')"
+      :label="__('New quote')"
       @click="createQuote"
     />
   </div>

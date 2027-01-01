@@ -27,7 +27,7 @@
           type="submit"
           variant="solid"
           :form="formId"
-          :label="__('Add concern')"
+          :label="__('Save concern')"
           :loading="busy"
         />
       </div>

@@ -6,7 +6,7 @@
     <template #right-header>
       <Button
         variant="solid"
-        :label="__('Create')"
+        :label="__('New note')"
         iconLeft="lucide-plus"
         @click="createNote"
       />

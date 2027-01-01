@@ -10,7 +10,7 @@
       />
       <Button
         variant="solid"
-        :label="__('Create')"
+        :label="__('New trip request')"
         iconLeft="lucide-plus"
         @click="showDealModal = true"
       />

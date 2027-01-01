@@ -114,7 +114,7 @@
           type="submit"
           :form="formId"
           :loading="busy"
-          :label="line ? __('Save line') : __('Add line')"
+          :label="__('Save line')"
         />
       </div>
     </template>

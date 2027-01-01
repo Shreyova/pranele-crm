@@ -42,7 +42,7 @@
           type="submit"
           variant="solid"
           :form="formId"
-          :label="__('Add user')"
+          :label="__('Save user')"
           :loading="busy"
         />
       </div>

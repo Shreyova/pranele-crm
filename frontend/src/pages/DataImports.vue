@@ -10,7 +10,7 @@
       />
       <Button
         variant="solid"
-        :label="__('Create')"
+        :label="__('New import')"
         iconLeft="lucide-plus"
         @click="router.push({ name: 'NewDataImport' })"
       />

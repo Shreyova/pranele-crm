@@ -10,7 +10,7 @@
       />
       <Button
         variant="solid"
-        :label="__('Create')"
+        :label="__('New family or company')"
         iconLeft="lucide-plus"
         @click="showOrganizationModal = true"
       />

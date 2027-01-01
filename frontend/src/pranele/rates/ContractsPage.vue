@@ -31,11 +31,7 @@
     </template>
     <template #empty>
       {{ __('No rate contracts yet') }}
-      <Button
-        variant="solid"
-        :label="__('New rate contract')"
-        @click="adding = true"
-      />
+      <Button :label="__('New rate contract')" @click="adding = true" />
     </template>
     <ListTable :columns="columns" :rows="rows">
       <template #default="{ row }">

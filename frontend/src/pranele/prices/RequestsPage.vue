@@ -35,11 +35,7 @@
     </template>
     <template #empty>
       {{ __('No price requests yet') }}
-      <Button
-        variant="solid"
-        :label="__('New price request')"
-        @click="adding = {}"
-      />
+      <Button :label="__('New price request')" @click="adding = {}" />
     </template>
     <ListTable :columns="columns" :rows="rows" :columnWidth="105">
       <template #default="{ row }">

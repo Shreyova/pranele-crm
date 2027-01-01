@@ -2,7 +2,7 @@
 <template>
   <Sheet
     ref="sheet"
-    :title="supplier ? __('Edit supplier') : __('Add supplier')"
+    :title="supplier ? __('Edit supplier') : __('New supplier')"
     @close="close"
   >
     <form

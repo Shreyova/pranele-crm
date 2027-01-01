@@ -62,7 +62,7 @@
         <div class="flex flex-row-reverse gap-2">
           <Button
             variant="solid"
-            :label="editMode ? __('Update') : __('Create')"
+            :label="__('Save')"
             :loading="editMode ? document.save.loading : create.loading"
             @click="submit"
           />

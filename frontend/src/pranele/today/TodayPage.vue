@@ -6,7 +6,8 @@
         :items="[{ label: __('Today'), route: { name: 'Today' } }]"
       />
     </template>
-    <template #right-header>
+    <!-- on a computer it is in the top bar, which a phone doesn't have -->
+    <template v-if="isMobileView" #right-header>
       <Button
         variant="solid"
         :label="__('New enquiry')"
@@ -231,6 +232,7 @@ import { callEnabled } from '@/composables/telephony'
 import { globalStore } from '@/stores/global'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/users'
+import { isMobileView } from '@/composables/settings'
 import { greetingFor } from '@/utils/home'
 import { timeAgo } from '@/utils'
 import { formatTaskDue } from '@/utils/task'

@@ -67,7 +67,7 @@
           <div class="flex flex-row-reverse gap-2">
             <Button
               variant="solid"
-              :label="__('Create')"
+              :label="__('Save')"
               :loading="isDealCreating"
               @click="createDeal"
             />
