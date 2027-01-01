@@ -1,3 +1,4 @@
+import { leadName } from '../names'
 import { dayjs, getConfig } from 'frappe-ui'
 
 // What the Today page counts and lists. Only filters, sums and sorting live
@@ -151,7 +152,7 @@ export function followUpRows({ tasks, bookings, leads }, names = {}) {
       kind: 'enquiry',
       doctype: 'CRM Lead',
       name: lead.name,
-      title: lead.lead_name || lead.name,
+      title: leadName(lead),
       about: lead.destination || '',
       phone: lead.mobile_no || '',
       due: lead.response_by,

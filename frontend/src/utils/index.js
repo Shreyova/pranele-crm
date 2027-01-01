@@ -1,3 +1,4 @@
+import { DATE, DATE_TIME } from '@/pranele/dates'
 import TaskStatusIcon from '@/components/Icons/TaskStatusIcon.vue'
 import TaskPriorityIcon from '@/components/Icons/TaskPriorityIcon.vue'
 import { usersStore } from '@/stores/users'
@@ -78,17 +79,13 @@ export function getFormat(
   withDate = true,
 ) {
   if (!date && withDate) return ''
-  let dateFormat =
-    window.sysdefaults.date_format
-      .replace('mm', 'MM')
-      .replace('yyyy', 'YYYY')
-      .replace('dd', 'DD') || 'YYYY-MM-DD'
+  let dateFormat = DATE // Pranele: one way to write a date
   let timeFormat = window.sysdefaults.time_format || 'HH:mm:ss'
-  format = format || 'ddd, MMM D, YYYY h:mm a'
+  format = format || `ddd, ${DATE_TIME}`
 
   if (onlyDate) format = dateFormat
   if (onlyTime) format = timeFormat
-  if (onlyTime && onlyDate) format = `${dateFormat} ${timeFormat}`
+  if (onlyTime && onlyDate) format = DATE_TIME
 
   if (withDate) {
     return dayjs(date).format(format)

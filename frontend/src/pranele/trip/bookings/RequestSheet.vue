@@ -36,12 +36,14 @@
           <FormControl
             v-model="form.date_from"
             type="date"
+            :format="DATE"
             :label="__('From')"
             :error="shown.date_from"
           />
           <FormControl
             v-model="form.date_to"
             type="date"
+            :format="DATE"
             :label="__('To')"
             :error="shown.date_to"
           />
@@ -114,6 +116,7 @@
 import Link from '@/components/Controls/Link.vue'
 import { Button, Dialog, FormControl } from 'frappe-ui'
 import { computed, reactive, ref, useId, watch } from 'vue'
+import { DATE } from '../../dates'
 import { serverMessage } from '../../enquiry/enquiry'
 import Stepper from '../../enquiry/Stepper.vue'
 import Sheet from '../../Sheet.vue'

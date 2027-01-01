@@ -1,3 +1,4 @@
+import { dealName } from '../names'
 import { chatLink } from '../suppliers/suppliers'
 import { dateRange } from '../trip/trip'
 
@@ -10,7 +11,7 @@ export const STATUSES = {
 /** Each request with its client and how many suppliers and offers it has. */
 export function withCounts(requests, { deals, suppliers, offers }) {
   const clients = Object.fromEntries(
-    deals.map((deal) => [deal.name, clientOf(deal)]),
+    deals.map((deal) => [deal.name, dealName(deal)]),
   )
   const count = (rows, field, name) =>
     rows.filter((row) => row[field] === name).length
@@ -21,11 +22,6 @@ export function withCounts(requests, { deals, suppliers, offers }) {
     offers: count(offers, 'price_request', row.name),
   }))
 }
-
-export const clientOf = (deal) =>
-  [deal.first_name, deal.last_name].filter(Boolean).join(' ') ||
-  deal.lead_name ||
-  deal.name
 
 export function filterRequests(rows, { search = '', status = '' }) {
   const words = search.trim().toLowerCase()
