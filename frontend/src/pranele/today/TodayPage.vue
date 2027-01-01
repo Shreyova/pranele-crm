@@ -6,14 +6,6 @@
         :items="[{ label: __('Today'), route: { name: 'Today' } }]"
       />
     </template>
-    <template #right-header>
-      <Button
-        variant="solid"
-        :label="__('New enquiry')"
-        iconLeft="lucide-plus"
-        @click="openNewEnquiry()"
-      />
-    </template>
   </LayoutHeader>
 
   <div class="relative flex min-h-0 flex-1" @keydown.esc="picked = null">
@@ -234,7 +226,7 @@ import { usersStore } from '@/stores/users'
 import { greetingFor } from '@/utils/home'
 import { timeAgo } from '@/utils'
 import { formatTaskDue } from '@/utils/task'
-import { enquiriesSaved, openNewEnquiry } from '../enquiry/useNewEnquiry'
+import { enquiriesSaved } from '../enquiry/useNewEnquiry'
 import FollowUpDetails from './FollowUpDetails.vue'
 import KpiCard from './KpiCard.vue'
 import TodayCard from './TodayCard.vue'

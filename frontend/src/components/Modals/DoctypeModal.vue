@@ -62,7 +62,7 @@
         <div class="flex flex-row-reverse gap-2">
           <Button
             variant="solid"
-            :label="editMode ? __('Update') : __('Create')"
+            :label="__('Save')"
             :loading="editMode ? document.save.loading : create.loading"
             @click="submit"
           />
@@ -212,11 +212,18 @@ async function fieldDefaults() {
     const values = {}
     for (const df of docs?.[0]?.fields || []) {
       const value = df.default
-      if (value == null || value === '' || String(value).startsWith(':')) continue
-      if (['Float', 'Currency', 'Percent'].includes(df.fieldtype)) values[df.fieldname] = flt(value)
-      else if (df.fieldtype === 'Int') values[df.fieldname] = parseInt(value) || 0
-      else if (df.fieldtype === 'Check') values[df.fieldname] = ['1', 'true', 'True'].includes(String(value))
-      else if (['Data', 'Select', 'Small Text', 'Text', 'Link'].includes(df.fieldtype)) values[df.fieldname] = value
+      if (value == null || value === '' || String(value).startsWith(':'))
+        continue
+      if (['Float', 'Currency', 'Percent'].includes(df.fieldtype))
+        values[df.fieldname] = flt(value)
+      else if (df.fieldtype === 'Int')
+        values[df.fieldname] = parseInt(value) || 0
+      else if (df.fieldtype === 'Check')
+        values[df.fieldname] = ['1', 'true', 'True'].includes(String(value))
+      else if (
+        ['Data', 'Select', 'Small Text', 'Text', 'Link'].includes(df.fieldtype)
+      )
+        values[df.fieldname] = value
     }
     return values
   } catch {

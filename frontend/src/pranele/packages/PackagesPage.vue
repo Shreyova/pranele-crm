@@ -43,11 +43,7 @@
         {{ __('No packages yet') }}
       </p>
       <p>{{ __('Save a trip you sell often as a package.') }}</p>
-      <Button
-        variant="solid"
-        :label="__('New package')"
-        @click="adding = true"
-      />
+      <Button :label="__('New package')" @click="adding = true" />
     </template>
 
     <ListTable

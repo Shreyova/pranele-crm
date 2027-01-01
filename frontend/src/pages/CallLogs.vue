@@ -10,7 +10,7 @@
       />
       <Button
         variant="solid"
-        :label="__('Create')"
+        :label="__('New call log')"
         iconLeft="lucide-plus"
         @click="createCallLog"
       />

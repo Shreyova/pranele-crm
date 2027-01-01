@@ -10,7 +10,7 @@
       />
       <Button
         variant="solid"
-        :label="__('Create')"
+        :label="__('New enquiry')"
         iconLeft="lucide-plus"
         @click="showLeadModal = true"
       />

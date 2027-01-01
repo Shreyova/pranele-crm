@@ -10,7 +10,7 @@
       />
       <Button
         variant="solid"
-        :label="__('Create')"
+        :label="__('New client')"
         iconLeft="lucide-plus"
         @click="showContactModal = true"
       />

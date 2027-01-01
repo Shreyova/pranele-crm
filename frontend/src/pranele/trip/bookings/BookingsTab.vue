@@ -50,7 +50,7 @@
       </span>
       <Button
         class="ml-auto"
-        variant="solid"
+        :variant="shown ? 'subtle' : 'solid'"
         iconLeft="lucide-plus"
         :label="__('Request booking')"
         @click="asking = true"

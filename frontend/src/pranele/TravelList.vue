@@ -6,7 +6,7 @@
     <template #right-header>
       <Button
         variant="solid"
-        :label="__('Create')"
+        :label="__('New {0}', [__(page.record).toLowerCase()])"
         iconLeft="lucide-plus"
         @click="createRecord()"
       />

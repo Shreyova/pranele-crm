@@ -31,7 +31,6 @@
       <Button
         class="self-start"
         type="submit"
-        variant="solid"
         :label="__('Mark resolved')"
         :loading="busy"
       />
