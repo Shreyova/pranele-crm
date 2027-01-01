@@ -4,6 +4,7 @@ import { sessionStore } from '@/stores/session'
 import { viewsStore } from '@/stores/views'
 import { getLandingPage, landingRoute, viewRoute } from '@/utils/landingPage'
 import { travelRoutes } from '@/pranele/routes'
+import { nameTab } from '@/pranele/shell/pageTitle'
 import { paintSection } from '@/pranele/shell/sectionColour'
 import { tripPageFor } from '@/pranele/trip/tripPage'
 
@@ -311,7 +312,10 @@ router.beforeEach(async (to, from, next) => {
   }
 })
 
-// Pranele: the page takes its menu section's colour
-router.afterEach((to) => paintSection(to.name))
+// Pranele: the page takes its menu section's colour, and names the browser tab
+router.afterEach((to, from) => {
+  paintSection(to.name)
+  nameTab(to, from)
+})
 
 export default router
