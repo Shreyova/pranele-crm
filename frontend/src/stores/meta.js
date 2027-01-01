@@ -1,5 +1,6 @@
 import { createResource } from 'frappe-ui'
 import { noValueFieldTypes, standardFieldsMeta } from '@/utils/model.js'
+import { fullMoney } from '@/pranele/today/today'
 import { formatCurrency, formatNumber } from '@/utils/numberFormat.js'
 import { computed, reactive } from 'vue'
 
@@ -69,7 +70,10 @@ export function getMeta(doctype) {
       }
     }
 
-    return formatCurrency(doc[fieldname], '', currency, precision)
+    if (precision)
+      return formatCurrency(doc[fieldname], '', currency, precision)
+    // Pranele: one way to write money
+    return fullMoney(Number(doc[fieldname] || 0), currency)
   }
 
   function getGridSettings() {

@@ -38,7 +38,7 @@ describe('booking requests', () => {
       declined: 1,
     })
     expect(all.map((row) => lookOf(row).hue)).toEqual([
-      'green',
+      'teal',
       'red',
       'amber',
       'pink',

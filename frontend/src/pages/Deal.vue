@@ -27,7 +27,7 @@
         <template #default="{ open }">
           <Button
             v-if="doc.status"
-            :label="statusLabel(doc.status)"
+            :label="statusWord('CRM Deal', doc.status)"
             :iconRight="open ? 'lucide-chevron-up' : 'lucide-chevron-down'"
           >
             <template #prefix>
@@ -333,6 +333,7 @@
   />
 </template>
 <script setup>
+import { statusWord } from '@/pranele/words'
 import DeleteLinkedDocModal from '@/components/DeleteLinkedDocModal.vue'
 import ErrorPage from '@/components/ErrorPage.vue'
 import Icon from '@/components/Icon.vue'
@@ -369,12 +370,7 @@ import CustomActions from '@/components/CustomActions.vue'
 import EnrichFromWebsite from '@/components/EnrichFromWebsite.vue'
 import FollowUpPopover from '@/components/FollowUp/FollowUpPopover.vue'
 import NextFollowUp from '@/components/FollowUp/NextFollowUp.vue'
-import {
-  openWebsite,
-  setupCustomizations,
-  copyToClipboard,
-  isTranslatable,
-} from '@/utils'
+import { openWebsite, setupCustomizations, copyToClipboard } from '@/utils'
 import { getView } from '@/utils/view'
 import { withRecipientConfirmation } from '@/utils/whatsappRecipient'
 import { getSettings } from '@/stores/settings'
@@ -1013,11 +1009,6 @@ async function openEmailBox() {
     : 'emails'
   const shown = await showActivitiesTab(() => activities.value, activeTab, tab)
   shown?.emailBox?.openEmailBox()
-}
-
-function statusLabel(status) {
-  if (isTranslatable('CRM Deal Status')) return __(status)
-  return status
 }
 
 const showLostReasonModal = ref(false)

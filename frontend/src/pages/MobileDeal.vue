@@ -24,7 +24,7 @@
           <template #default="{ open }">
             <Button
               v-if="doc.status"
-              :label="statusLabel(doc.status)"
+              :label="statusWord('CRM Deal', doc.status)"
               :iconRight="open ? 'lucide-chevron-up' : 'lucide-chevron-down'"
             >
               <template #prefix>
@@ -257,6 +257,7 @@
   />
 </template>
 <script setup>
+import { statusWord } from '@/pranele/words'
 import DeleteLinkedDocModal from '@/components/DeleteLinkedDocModal.vue'
 import ErrorPage from '@/components/ErrorPage.vue'
 import Icon from '@/components/Icon.vue'
@@ -286,7 +287,7 @@ import Link from '@/components/Controls/Link.vue'
 import SidePanelLayout from '@/components/SidePanelLayout.vue'
 import SLASection from '@/components/SLASection.vue'
 import CustomActions from '@/components/CustomActions.vue'
-import { setupCustomizations, isTranslatable } from '@/utils'
+import { setupCustomizations } from '@/utils'
 import { withRecipientConfirmation } from '@/utils/whatsappRecipient'
 import { getView } from '@/utils/view'
 import { getSettings } from '@/stores/settings'
@@ -660,11 +661,6 @@ function updateField(name, value) {
 
 function deleteDeal() {
   showDeleteLinkedDocModal.value = true
-}
-
-function statusLabel(status) {
-  if (isTranslatable('CRM Deal Status')) return __(status)
-  return status
 }
 
 async function triggerStatusChange(value) {

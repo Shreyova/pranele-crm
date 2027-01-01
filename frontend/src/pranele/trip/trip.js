@@ -1,3 +1,4 @@
+import { dealName, leadName } from '../names'
 import { dayjs } from 'frappe-ui'
 import { dealStage, tripStage } from '../board/board'
 
@@ -17,11 +18,15 @@ export function tripRoute(doctype, name) {
   return { name: 'Trip Page', params: { kind, name } }
 }
 
-/** The record's own page, with every field CRM has for it. */
+/** The record's own page, with every field CRM has for it. `full` keeps it
+    from opening the Trip page instead (tripPage.js). */
 export function recordRoute(doctype, name) {
-  if (doctype === 'CRM Lead') return { name: 'Lead', params: { leadId: name } }
-  if (doctype === 'CRM Deal') return { name: 'Deal', params: { dealId: name } }
-  return { name: 'Trip', params: { name } }
+  const query = { full: 1 }
+  if (doctype === 'CRM Lead')
+    return { name: 'Lead', params: { leadId: name }, query }
+  if (doctype === 'CRM Deal')
+    return { name: 'Deal', params: { dealId: name }, query }
+  return { name: 'Trip', params: { name }, query }
 }
 
 const DAY = 'YYYY-MM-DD'
@@ -38,22 +43,16 @@ export function dateRange(from, to) {
 }
 
 /** What the header and the Trip request card read, from whichever records exist. */
-export function tripFacts({ lead, deal, trip }, statuses) {
+export function tripFacts({ lead, deal, trip, contacts }, statuses) {
   const own = trip || deal || lead
   const asked = deal || lead
-  const name = (record) =>
-    [record?.first_name, record?.last_name].filter(Boolean).join(' ')
   let stage = 'new'
   if (trip) stage = tripStage(trip.status)
   else if (deal) stage = dealStage(statuses.deal[deal.status])
   else if (statuses.lead[lead.status] === 'Lost') stage = 'lost'
   return {
     title:
-      trip?.client_name ||
-      name(deal) ||
-      deal?.lead_name ||
-      lead?.lead_name ||
-      own.name,
+      trip?.client_name || (deal ? dealName(deal, contacts) : leadName(lead)),
     // a won trip request has a Trip; without one it is still a confirmed trip
     stage: stage || 'confirmed',
     destination: own.destination || '',

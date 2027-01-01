@@ -17,12 +17,14 @@
           />
           <FormControl
             type="date"
+            :format="DATE"
             :label="__('Travel from')"
             :modelValue="dates.travel_from"
             @update:modelValue="(value) => setDate('travel_from', value)"
           />
           <FormControl
             type="date"
+            :format="DATE"
             :label="__('Travel to')"
             :modelValue="dates.travel_to"
             :error="
@@ -194,6 +196,7 @@ import {
   watch,
 } from 'vue'
 import { RouterLink } from 'vue-router'
+import { DATE } from '../dates'
 import { serverMessage } from '../enquiry/enquiry'
 import Stepper from '../enquiry/Stepper.vue'
 import { statusWord } from '../words'

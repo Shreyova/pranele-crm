@@ -27,7 +27,7 @@
         <template #default="{ open }">
           <Button
             v-if="doc.status"
-            :label="statusLabel(doc.status)"
+            :label="statusWord('CRM Lead', doc.status)"
             :iconRight="open ? 'lucide-chevron-up' : 'lucide-chevron-down'"
           >
             <template #prefix>
@@ -256,6 +256,7 @@
   />
 </template>
 <script setup>
+import { statusWord } from '@/pranele/words'
 import DeleteLinkedDocModal from '@/components/DeleteLinkedDocModal.vue'
 import ErrorPage from '@/components/ErrorPage.vue'
 import Icon from '@/components/Icon.vue'
@@ -290,7 +291,6 @@ import {
   setupCustomizations,
   copyToClipboard,
   validateIsImageFile,
-  isTranslatable,
 } from '@/utils'
 import { getView } from '@/utils/view'
 import { getSettings } from '@/stores/settings'
@@ -691,11 +691,6 @@ async function openEmailBox() {
     : 'emails'
   const shown = await showActivitiesTab(() => activities.value, activeTab, tab)
   shown?.emailBox?.openEmailBox()
-}
-
-function statusLabel(status) {
-  if (isTranslatable('CRM Lead Status')) return __(status)
-  return status
 }
 
 const showLostReasonModal = ref(false)

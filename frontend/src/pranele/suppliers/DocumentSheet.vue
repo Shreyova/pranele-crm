@@ -46,6 +46,7 @@
       <FormControl
         v-model="form.valid_till"
         type="date"
+        :format="DATE"
         :label="__('Valid till')"
       />
     </form>
@@ -80,6 +81,7 @@
 <script setup>
 import { Button, FileUploader, FormControl } from 'frappe-ui'
 import { reactive, ref, useId } from 'vue'
+import { DATE } from '../dates'
 import Sheet from '../Sheet.vue'
 import { notify } from '../trip/notify'
 import { DOCUMENT_TYPES } from './suppliers'

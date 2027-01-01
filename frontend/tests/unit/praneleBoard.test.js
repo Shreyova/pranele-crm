@@ -1,8 +1,10 @@
 import {
   byStage,
   departureWeeks,
+  KINDS,
   filterCards,
   filterOptions,
+  kindOf,
   moveFor,
   movesFrom,
   nights,
@@ -151,6 +153,14 @@ describe('filters', () => {
     expect(found({ search: ' GOA' })).toEqual(['Tom'])
     expect(found({ search: '98450 123' })).toEqual(['Asha Rao'])
     expect(found({ search: '' })).toHaveLength(2)
+  })
+  it('shows one kind: enquiries, trip requests or booked trips', () => {
+    const shown = (kind) =>
+      filterCards(cards, { kind }).every(
+        ({ doctype }) => doctype === kindOf(kind).doctype,
+      )
+    for (const { key } of KINDS) expect(shown(key)).toBe(true)
+    expect(filterCards(cards, { kind: '' })).toHaveLength(cards.length)
   })
   it('combines the chosen filters and the owner', () => {
     expect(found({ month: '2027-01', destination: 'Kerala' })).toEqual([

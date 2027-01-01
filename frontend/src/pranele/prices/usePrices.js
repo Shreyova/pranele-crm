@@ -1,12 +1,21 @@
 import { call } from 'frappe-ui'
 import { list } from '../api'
+import { dealName } from '../names'
 import { useCard } from '../today/useToday'
 import { saveQueue } from '../trip/saveQueue'
-import { clientOf, replacedValues, withCounts } from './prices'
+import { replacedValues, withCounts } from './prices'
 
 const DOCTYPE = 'Price Request'
 const API = 'pranele_travel.price_requests.'
-const CLIENT = ['name', 'first_name', 'last_name', 'lead_name']
+const CLIENT = [
+  'name',
+  'first_name',
+  'last_name',
+  'lead_name',
+  'organization',
+  'destination',
+  { contacts: ['full_name', 'is_primary'] },
+]
 const FIELDS = [
   'name',
   'deal',
@@ -77,7 +86,7 @@ export function useRequest(name) {
     return {
       request,
       offers: comparison.offers,
-      client: deals[0] ? clientOf(deals[0]) : request.deal || '',
+      client: deals[0] ? dealName(deals[0]) : request.deal || '',
       suppliers: Object.fromEntries(suppliers.map((row) => [row.name, row])),
     }
   })

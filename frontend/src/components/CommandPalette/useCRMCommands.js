@@ -34,6 +34,7 @@ import { formatTaskDue, isTaskOverdue } from '@/utils/task'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/users'
 import { settingsPages } from '@/pranele/pages'
+import { openNewEnquiry } from '@/pranele/enquiry/useNewEnquiry'
 import { tripRoute } from '@/pranele/trip/trip'
 
 // Contextual groups are named after the page ('Lead', 'List'), not listed below.
@@ -313,7 +314,14 @@ function navigationCommands(tracked) {
 
 function createCommands(tracked, emit, showModal) {
   const custom = [
-    createRouteCommand('lead', 'Lead', 'Leads', 'trigger_lead_create', emit),
+    {
+      id: 'create-lead',
+      title: 'New enquiry',
+      group: 'Create',
+      icon: 'plus',
+      keywords: 'new add create lead enquiry',
+      perform: () => openNewEnquiry(),
+    },
     createRouteCommand('deal', 'Deal', 'Deals', 'trigger_deal_create', emit),
   ]
   const generic = [
