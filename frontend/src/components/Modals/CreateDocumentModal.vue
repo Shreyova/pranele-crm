@@ -31,14 +31,18 @@
         </div>
       </div>
       <div class="px-4 pb-7 pt-4 sm:px-6">
-        <div class="space-y-2">
+        <div class="flex flex-row-reverse gap-2">
           <Button
             v-for="action in dialogOptions.actions"
             :key="action.label"
-            class="w-full"
             v-bind="action"
             :label="__(action.label)"
             :loading="loading"
+          />
+          <Button
+            :label="__('Cancel')"
+            :disabled="loading"
+            @click="show = false"
           />
         </div>
       </div>
@@ -81,7 +85,7 @@ const dialogOptions = computed(() => {
     doctype = doctype.replace(/^(CRM |FCRM )/, '')
   }
 
-  let title = __('New {0}', [doctype])
+  let title = __('New {0}', [__(doctype).toLowerCase()])
   let size = 'xl'
   let actions = [
     {

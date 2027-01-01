@@ -15,11 +15,7 @@
           <div class="flex gap-2 items-center">
             <Dialog.Title as-child>
               <h3 class="text-3xl-semibold leading-6 text-ink-gray-9">
-                {{
-                  editMode
-                    ? __('Edit {0}', [__(doctypeTitle || doctype)])
-                    : __('Create {0}', [__(doctypeTitle || doctype)])
-                }}
+                {{ editMode ? __('Edit {0}', [what]) : __('New {0}', [what]) }}
               </h3>
             </Dialog.Title>
           </div>
@@ -63,8 +59,13 @@
           <Button
             variant="solid"
             :label="__('Save')"
-            :loading="editMode ? document.save.loading : create.loading"
+            :loading="saving"
             @click="submit"
+          />
+          <Button
+            :label="__('Cancel')"
+            :disabled="saving"
+            @click="show = false"
           />
         </div>
       </div>
@@ -117,7 +118,14 @@ const layout = createResource({
 })
 
 const error = ref(null)
+// "New trip request", not "Create CRM Deal"
+const what = computed(() =>
+  __(props.doctypeTitle || props.doctype.replace(/^F?CRM /, '')).toLowerCase(),
+)
 const editMode = computed(() => Boolean(document.doc?.name))
+const saving = computed(() =>
+  Boolean(editMode.value ? document.save?.loading : _create.loading),
+)
 
 const _create = createResource({
   url: 'frappe.client.insert',

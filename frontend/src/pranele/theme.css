@@ -234,17 +234,6 @@ button[role='switch'].bg-surface-gray-10 {
   border-top: 1px solid var(--pranele-border);
   padding-block: 12px;
 }
-:root .dialog-content:has(.as-sheet) > :nth-child(2):last-child > .space-y-2 {
-  display: flex;
-  justify-content: flex-end;
-}
-:root
-  .dialog-content:has(.as-sheet)
-  > :nth-child(2):last-child
-  > .space-y-2
-  > .w-full {
-  width: auto;
-}
 @media (prefers-reduced-motion: no-preference) {
   :root .dialog-content:has(.as-sheet)[data-state='open'] {
     animation: pranele-sheet-in 180ms ease-out;

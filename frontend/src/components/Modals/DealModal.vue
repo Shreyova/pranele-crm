@@ -71,6 +71,11 @@
               :loading="isDealCreating"
               @click="createDeal"
             />
+            <Button
+              :label="__('Cancel')"
+              :disabled="isDealCreating"
+              @click="show = false"
+            />
           </div>
         </div>
       </div>
