@@ -11,7 +11,7 @@ export const LOOKS = {
   late: { icon: 'lucide-clock-alert', hue: 'red', label: 'Late reply' },
   confirmed: {
     icon: 'lucide-circle-check',
-    hue: 'green',
+    hue: 'teal',
     label: 'Confirmed',
   },
   declined: { icon: 'lucide-circle-x', hue: 'pink', label: 'Declined' },

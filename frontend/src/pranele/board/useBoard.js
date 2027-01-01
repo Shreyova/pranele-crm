@@ -33,6 +33,8 @@ export const FIELDS = {
     'first_name',
     'last_name',
     'lead_name',
+    'organization',
+    { contacts: ['full_name', 'is_primary'] },
     'status',
     'source',
     'budget',

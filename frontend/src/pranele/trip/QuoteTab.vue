@@ -17,11 +17,7 @@
   <div v-if="quote || trip" class="flex flex-col gap-4">
     <TripCardBox v-if="quote" :title="__('Quote')">
       <template #actions>
-        <Badge
-          :label="__(quote.status)"
-          :theme="STATUS_THEMES[quote.status]"
-          variant="subtle"
-        />
+        <StatusChip :label="quote.status" />
         <span class="text-sm text-ink-gray-6">v{{ quote.version || 1 }}</span>
         <Dropdown align="end" :options="more">
           <Button
@@ -239,6 +235,7 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { withDealDetails } from '../dealDefaults'
 import { serverMessage } from '../enquiry/enquiry'
+import StatusChip from '../StatusChip.vue'
 import TripRequests from '../prices/TripRequests.vue'
 import SendMenu from '../SendMenu.vue'
 import { fullMoney, systemNow } from '../today/today'
@@ -280,12 +277,6 @@ const props = defineProps({
   makeVersion: { type: Function, required: true },
 })
 
-const STATUS_THEMES = {
-  Draft: 'gray',
-  Sent: 'blue',
-  Accepted: 'green',
-  Replaced: 'gray',
-}
 const router = useRouter()
 const today = systemNow().format('YYYY-MM-DD')
 const money = (value) => fullMoney(value || 0, props.currency)

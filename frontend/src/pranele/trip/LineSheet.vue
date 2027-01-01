@@ -27,6 +27,7 @@
       <FormControl
         v-model="form.service_date"
         type="date"
+        :format="DATE"
         :label="__('Date')"
         :description="
           form.service_date ? '' : __('Without a date it is for the whole trip')
@@ -141,6 +142,7 @@
 import Link from '@/components/Controls/Link.vue'
 import { Button, Checkbox, Dialog, FormControl } from 'frappe-ui'
 import { computed, reactive, ref, useId } from 'vue'
+import { DATE } from '../dates'
 import { serverMessage } from '../enquiry/enquiry'
 import Sheet from '../Sheet.vue'
 import { useServiceTypes } from './serviceTypes'

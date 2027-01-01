@@ -32,12 +32,14 @@
         <FormControl
           v-model="form.date_from"
           type="date"
+          :format="DATE"
           required
           :label="__('From')"
         />
         <FormControl
           v-model="form.date_to"
           type="date"
+          :format="DATE"
           :label="__('To')"
           :description="__('Left empty, it is for one day.')"
         />
@@ -57,6 +59,7 @@
       <FormControl
         v-model="form.reply_by"
         type="datetime"
+        :format="DATE_TIME"
         :label="__('Reply by')"
         :description="__('Left empty, suppliers get 24 hours from sending.')"
         :error="lateReply"
@@ -99,6 +102,7 @@
 import Link from '@/components/Controls/Link.vue'
 import { Button, Dialog, FormControl } from 'frappe-ui'
 import { reactive, ref, useId, useTemplateRef, watch } from 'vue'
+import { DATE, DATE_TIME } from '../dates'
 import { withDealDetails } from '../dealDefaults'
 import { serverMessage } from '../enquiry/enquiry'
 import Stepper from '../enquiry/Stepper.vue'

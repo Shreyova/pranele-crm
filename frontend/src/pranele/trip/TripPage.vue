@@ -13,13 +13,6 @@
       <span role="status" class="hidden text-sm text-ink-gray-6 sm:inline">
         {{ saving ? __('Saving…') : '' }}
       </span>
-      <Button
-        v-if="canConvert"
-        variant="solid"
-        :label="__('Convert to trip')"
-        :loading="converting"
-        @click="convert"
-      />
       <Dropdown align="end" :options="more">
         <Button
           variant="ghost"
@@ -59,7 +52,6 @@
           <div
             class="flex flex-wrap items-center gap-x-5 gap-y-2 text-base text-ink-gray-8"
           >
-            <StageLabel :name="facts.stage" />
             <span v-if="facts.budget">
               {{ __('Budget {0}', [fullMoney(facts.budget, currency)]) }}
             </span>
@@ -78,6 +70,15 @@
             </span>
           </div>
         </header>
+
+        <TripProgress
+          :stage="facts.stage"
+          :next="next"
+          :tab="tab"
+          :busy="converting"
+          @convert="convert"
+          @open="setTab"
+        />
 
         <TabButtons
           v-if="data.deal"
@@ -148,7 +149,6 @@ import { usersStore } from '@/stores/users'
 import { Button, Dropdown, Skeleton, TabButtons, usePageMeta } from 'frappe-ui'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import StageLabel from '../board/StageLabel.vue'
 import { serverMessage } from '../enquiry/enquiry'
 import { fullMoney } from '../today/today'
 import { useCard } from '../today/useToday'
@@ -162,6 +162,8 @@ import TabDot from './TabDot.vue'
 import OverviewTab from './OverviewTab.vue'
 import QuoteOutdated from './QuoteOutdated.vue'
 import QuoteTab from './QuoteTab.vue'
+import TripProgress from './TripProgress.vue'
+import { nextStep } from './progress'
 import {
   dateRange,
   followsTrip,
@@ -279,16 +281,26 @@ const tab = computed(() => {
 const setTab = (value) =>
   router.replace({ hash: value === 'overview' ? '' : `#${value}` })
 
-/** The board keeps its own filters, so going back shows what was there. */
+/** The board and the lists keep their own filters, so going back shows what was there. */
 function goBack() {
   const before = String(window.history.state?.back || '')
-  if (/^(\/crm)?\/(all-trips|my-trips|departures)(\?|$)/.test(before)) {
+  if (
+    /^(\/crm)?\/(all-trips|my-trips|departures|(leads|deals|trips)\/view[^?]*)(\?|$)/.test(
+      before,
+    )
+  ) {
     router.back()
   } else router.push({ name: 'All Trips' })
 }
 
-const canConvert = computed(
-  () => !data.value.deal && facts.value.stage !== 'lost',
+const next = computed(() =>
+  nextStep({
+    stage: facts.value.stage,
+    quote: data.value.quote,
+    trip: data.value.trip,
+    bookings: bookings.value?.data?.bookings,
+    concerns: concerns.value?.data,
+  }),
 )
 const converting = ref(false)
 async function convert() {

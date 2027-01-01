@@ -46,12 +46,14 @@
           <FormControl
             v-model="form.travel_from"
             type="date"
+            :format="DATE"
             :label="__('Travel from')"
             :description="warnings.travel_from"
           />
           <FormControl
             v-model="form.travel_to"
             type="date"
+            :format="DATE"
             :label="__('Travel to')"
             :description="warnings.travel_to"
           />
@@ -176,6 +178,7 @@ import { useEventListener, useStorage } from '@vueuse/core'
 import { Button, Dialog, FormControl, call, toast } from 'frappe-ui'
 import { computed, nextTick, reactive, ref, useId, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
+import { DATE } from '../dates'
 import Sheet from '../Sheet.vue'
 import { systemNow } from '../today/today'
 import { tripRoute } from '../trip/trip'

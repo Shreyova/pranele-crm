@@ -68,9 +68,6 @@
               "
             />
           </div>
-          <div v-else-if="column.key === 'status'">
-            <IndicatorIcon :class="item.color" />
-          </div>
           <div v-else-if="column.key === 'organization'">
             <Avatar
               v-if="item.label"
@@ -152,6 +149,23 @@
               class="text-ink-gray-9"
             />
           </div>
+          <!-- Pranele: every status is a coloured label -->
+          <StatusChip
+            v-else-if="column.key === 'status' && label"
+            :label="label"
+            doctype="CRM Deal"
+            :type="getDealStatus(item.label)?.type"
+            @click="
+              (event) =>
+                emit('applyFilter', {
+                  event,
+                  idx,
+                  column,
+                  item,
+                  firstColumn: columns[0],
+                })
+            "
+          />
           <div v-else-if="column.key === '_liked_by'">
             <Button
               variant="ghost"
@@ -239,12 +253,13 @@
 import UserAvatar from '@/components/UserAvatar.vue'
 import HeartIcon from '@/components/Icons/HeartIcon.vue'
 import MultipleAvatar from '@/components/MultipleAvatar.vue'
-import IndicatorIcon from '@/components/Icons/IndicatorIcon.vue'
 import PhoneIcon from '@/components/Icons/PhoneIcon.vue'
 import RatingInput from '@/components/Controls/RatingInput.vue'
 import ListBulkActions from '@/components/ListBulkActions.vue'
 import ListRows from '@/components/ListViews/ListRows.vue'
 import { isTranslatable, formatDuration } from '@/utils'
+import StatusChip from '@/pranele/StatusChip.vue'
+import { statusesStore } from '@/stores/statuses'
 import { Avatar, Dropdown, Tooltip } from 'frappe-ui'
 import {
   ListView,
@@ -304,6 +319,7 @@ const isLikeFilterApplied = computed(() => {
 })
 
 const { user } = sessionStore()
+const { getDealStatus } = statusesStore()
 
 function isLiked(item) {
   if (item) {
