@@ -2,6 +2,7 @@ import { dayjs } from 'frappe-ui'
 import {
   canSend,
   filterRequests,
+  offerLine,
   partyOf,
   replacedValues,
   replyTimePassed,
@@ -117,5 +118,23 @@ describe('a new price request', () => {
     expect(replyTimePassed('2027-01-05 09:59:00', now)).toBe(true)
     expect(replyTimePassed('2027-01-05 10:01:00', now)).toBe(false)
     expect(replyTimePassed('', now)).toBe(false)
+  })
+  it('makes a quote line from an offer', () => {
+    const offer = { name: 'OFF-1', supplier: 'S1', price: 21000 }
+    expect(
+      offerLine({ ...request, details: ' Two rooms\nwith breakfast' }, offer),
+    ).toMatchObject({
+      option: 'All',
+      service_type: 'Room',
+      description: 'Two rooms',
+      price_source: 'Supplier offer',
+      supplier: 'S1',
+      supplier_offer: 'OFF-1',
+      qty: 1,
+    })
+    // a request without details is named by what and where it is for
+    expect(offerLine({ ...request, details: '' }, offer).description).toBe(
+      titleOf(request),
+    )
   })
 })

@@ -37,6 +37,8 @@
     v-if="open"
     :key="open"
     :name="open"
+    :quoteOffer="quoteOffer"
+    :quoted="quoted"
     @changed="card.reload()"
     @close="close"
   />
@@ -58,6 +60,8 @@ import { loadTripRequests } from './usePrices'
 const props = defineProps({
   deal: { type: String, required: true },
   money: { type: Function, required: true },
+  quoteOffer: { type: Function, default: null },
+  quoted: { type: Array, default: () => [] },
 })
 const card = useCard(() => loadTripRequests(props.deal))
 
