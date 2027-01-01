@@ -1,6 +1,6 @@
 <!-- A list card of the Today page: tinted heading, then rows, skeleton, error or empty. -->
 <template>
-  <section class="card overflow-hidden rounded-6 bg-surface-base">
+  <section class="card pranele-card overflow-hidden rounded-6 bg-surface-base">
     <header
       class="flex min-h-11 flex-wrap items-center gap-2 px-4 py-2"
       :style="{ background: `var(--pranele-card-${tint})` }"

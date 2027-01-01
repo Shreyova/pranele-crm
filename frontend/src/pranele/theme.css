@@ -162,17 +162,28 @@ button[role='switch'].bg-surface-gray-10 {
   padding-right: 0.75rem;
 }
 
-/* White surfaces (light theme): the sidebar and the list's header row are
-   white, set apart by thin lines instead of grey panels. */
+/* The sidebar is white, set apart by a thin line instead of a grey panel. */
 :root:not([data-theme='dark']) nav.bg-surface-sidebar,
 :root:not([data-theme='dark']) div:has(> nav.bg-surface-sidebar) {
   background-color: var(--surface-base, #fff);
 }
 
-:root:not([data-theme='dark']) div.grid.bg-surface-gray-2.rounded-4 {
-  background-color: transparent;
-  border-bottom: 1px solid var(--outline-gray-2);
-  border-radius: 0;
+/* Colour where the eye needs a hold: a list's column names and its ticked rows
+   take the section's soft colour, and cards lie on the canvas, not white on
+   white. */
+:root {
+  --pranele-hold: var(--pranele-section-soft, var(--pranele-accent-soft));
+}
+:root #app div.grid.bg-surface-gray-2.rounded-4,
+:root #app thead tr:not(.prose *) {
+  background-color: var(--pranele-hold);
+}
+:root #app :is(a, div).flex-col.transition-all.bg-surface-gray-2 {
+  background-color: var(--pranele-hold);
+  box-shadow: inset 3px 0 0 var(--pranele-section, var(--pranele-accent));
+}
+:root #app .overflow-y-auto:has(.pranele-card) {
+  background-color: var(--pranele-canvas);
 }
 
 /* the small grey chips: keyboard shortcuts and the page-size picker */
