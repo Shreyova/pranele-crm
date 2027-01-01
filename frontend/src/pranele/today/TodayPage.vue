@@ -6,6 +6,15 @@
         :items="[{ label: __('Today'), route: { name: 'Today' } }]"
       />
     </template>
+    <!-- on a computer it is in the top bar, which a phone doesn't have -->
+    <template v-if="isMobileView" #right-header>
+      <Button
+        variant="solid"
+        :label="__('New enquiry')"
+        iconLeft="lucide-plus"
+        @click="openNewEnquiry()"
+      />
+    </template>
   </LayoutHeader>
 
   <div class="relative flex min-h-0 flex-1" @keydown.esc="picked = null">
@@ -223,10 +232,11 @@ import { callEnabled } from '@/composables/telephony'
 import { globalStore } from '@/stores/global'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/users'
+import { isMobileView } from '@/composables/settings'
 import { greetingFor } from '@/utils/home'
 import { timeAgo } from '@/utils'
 import { formatTaskDue } from '@/utils/task'
-import { enquiriesSaved } from '../enquiry/useNewEnquiry'
+import { enquiriesSaved, openNewEnquiry } from '../enquiry/useNewEnquiry'
 import FollowUpDetails from './FollowUpDetails.vue'
 import KpiCard from './KpiCard.vue'
 import TodayCard from './TodayCard.vue'
