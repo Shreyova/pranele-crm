@@ -94,10 +94,10 @@ For a full local test setup, follow [Run it on your own machine](https://github.
 
 ## Development
 
-- Pranele's screens are in `frontend/src/pranele/`. Changes to any other Frappe CRM file stay as small as we can keep them, so updates from upstream come in cleanly. Travel records and rules go in `pranele_travel`. More in [docs/pranele/rules.md](docs/pranele/rules.md).
+- Pranele's screens are in `frontend/src/pranele/`. Changes to any other Frappe CRM file stay as small as we can keep them, so updates from upstream come in cleanly. Travel records and rules go in `pranele_travel`.
 - A `crm_dashboard_scope` hook lets other apps limit the dashboard's numbers.
 - Pull requests target `main`. The `develop` and `upstream-main` branches are upstream Frappe CRM's.
-- Read [AGENTS.md](AGENTS.md) and [crm/api/CONVENTIONS.md](crm/api/CONVENTIONS.md) before adding a whitelisted method. Pre-commit enforces them.
+- Read [AGENTS.md](AGENTS.md) and [docs/pranele/rules.md](docs/pranele/rules.md) before adding a whitelisted method.
 - Frontend: `cd frontend && yarn install && yarn dev`. Tests: `cd frontend && yarn test:run`.
 - Server tests: `bench --site <site> run-tests --app crm`.
 
