@@ -1,6 +1,6 @@
 import { dealName } from '../names'
 import { chatLink } from '../suppliers/suppliers'
-import { dateRange } from '../trip/trip'
+import { dateRange, emptyLine } from '../trip/trip'
 
 export const STATUSES = {
   Draft: { hue: 'gray', icon: 'lucide-pencil' },
@@ -53,6 +53,17 @@ export const partyOf = ({ adults, children }) =>
   ]
     .filter(Boolean)
     .join(', ')
+
+/** The quote line for an offer. Its price is for all that was asked, so one. The
+ * client reads the description, so it never holds what was written to suppliers. */
+export const offerLine = (request, offer) => ({
+  ...emptyLine(),
+  service_type: request.service_type,
+  description: titleOf(request),
+  price_source: 'Supplier offer',
+  supplier: offer.supplier,
+  supplier_offer: offer.name,
+})
 
 export const canSend = (request) =>
   request.status !== 'Closed' &&

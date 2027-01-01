@@ -45,11 +45,20 @@
             <td class="whitespace-pre-line">{{ offer.notes }}</td>
             <td>{{ offer.received_via ? __(offer.received_via) : '' }}</td>
             <td class="text-right">
+              <Button
+                v-if="offer.status === 'Chosen' && canQuote && !isQuoted(offer)"
+                size="sm"
+                variant="solid"
+                iconLeft="lucide-file-plus"
+                :label="__('Use in quote')"
+                :loading="quoting"
+                @click="$emit('quote', offer)"
+              />
               <Badge
-                v-if="offer.status === 'Chosen'"
+                v-else-if="offer.status === 'Chosen'"
                 theme="green"
                 variant="subtle"
-                :label="__('Chosen')"
+                :label="isQuoted(offer) ? __('In the quote') : __('Chosen')"
               />
               <span
                 v-else-if="offer.status === 'Not chosen'"
@@ -76,13 +85,17 @@ import { formatDate } from '@/utils'
 import { Badge, Button } from 'frappe-ui'
 import TripCardBox from '../trip/TripCardBox.vue'
 
-defineProps({
+const props = defineProps({
   offers: { type: Array, required: true },
   waiting: { type: Array, required: true }, // suppliers without an offer
   closed: { type: Boolean, required: true },
   money: { type: Function, required: true },
+  canQuote: { type: Boolean, default: false },
+  quoted: { type: Array, default: () => [] }, // the offers the quote has
+  quoting: { type: Boolean, default: false },
 })
-defineEmits(['add', 'pick'])
+defineEmits(['add', 'pick', 'quote'])
+const isQuoted = (offer) => props.quoted.includes(offer.name)
 
 const columns = [
   __('Supplier'),

@@ -13,11 +13,12 @@
         <SubRail
           v-if="groups.length && subRailOpen"
           :title="section.name"
+          :icon="section.icon"
           :groups="groups"
           :activeKey="activeKey"
         />
         <div class="flex h-full min-w-0 flex-1 flex-col overflow-auto">
-          <div class="flex border-b">
+          <div class="work-header flex border-b">
             <Button
               v-if="groups.length && !subRailOpen"
               class="my-auto ml-2 shrink-0"
@@ -31,6 +32,7 @@
           <slot />
         </div>
       </div>
+      <AgentPanel v-if="hasAgent && agentOpen" />
     </div>
     <Settings />
     <GlobalModals />
@@ -44,8 +46,11 @@ import Settings from '@/components/Settings/Settings.vue'
 import { availabilityStore } from '@/stores/availability'
 import { usersStore } from '@/stores/users'
 import { viewsStore } from '@/stores/views'
+import { hasFlowLauncher } from '@/utils/flowLauncher'
 import { getNavigationItems } from '@/utils/navigation'
 import router from '@/router'
+import AgentPanel from '../agent/AgentPanel.vue'
+import { agentOpen } from '../agent/agentPanel'
 import { listRoute } from '../pages'
 import { menuKey, menuSections, sectionFor, subRailGroups } from '../navigation'
 import { typeKeyOf, withTypes } from '../suppliers/suppliers'
@@ -63,6 +68,7 @@ import { useRoute } from 'vue-router'
 // listen for status changes from the start, not only once a picker opens
 availabilityStore()
 
+const hasAgent = hasFlowLauncher()
 const route = useRoute()
 const users = usersStore()
 const { isAdmin, isManager } = users
@@ -137,6 +143,11 @@ useEventListener(window, 'keydown', (event) => {
 <style scoped>
 .shell {
   background: var(--pranele-canvas);
+}
+/* the page's header in its section's colour (theme.css has the phone's) */
+.work-header {
+  background: var(--pranele-section-soft);
+  border-color: color-mix(in srgb, var(--pranele-section) 22%, transparent);
 }
 .shell-panel {
   box-shadow: var(--pranele-shadow-panel);

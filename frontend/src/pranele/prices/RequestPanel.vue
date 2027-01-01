@@ -14,7 +14,13 @@
       <Skeleton class="h-40 w-full rounded-6" />
     </div>
     <div v-else class="flex flex-col gap-4">
-      <RequestBody :use="use" onTrip @changed="$emit('changed')" />
+      <RequestBody
+        :use="use"
+        onTrip
+        :quoteOffer="quoteOffer"
+        :quoted="quoted"
+        @changed="$emit('changed')"
+      />
     </div>
     <template #footer>
       <div class="flex justify-end gap-2">
@@ -37,7 +43,11 @@ import Sheet from '../Sheet.vue'
 import RequestBody from './RequestBody.vue'
 import { useRequest } from './usePrices'
 
-const props = defineProps({ name: { type: String, required: true } })
+const props = defineProps({
+  name: { type: String, required: true },
+  quoteOffer: { type: Function, default: null },
+  quoted: { type: Array, default: () => [] },
+})
 defineEmits(['close', 'changed'])
 const router = useRouter()
 const use = useRequest(props.name)

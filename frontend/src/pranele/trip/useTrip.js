@@ -169,6 +169,12 @@ export const sendQuote = (quote) =>
   call('pranele_travel.sending.send_to_client', about(quote))
 export const whatsappQuote = (quote) =>
   call('pranele_travel.sending.whatsapp_link', about(quote))
+/** The client said yes: the quote is accepted and its trip is made. */
+export const acceptQuote = (quote, option) =>
+  call(
+    'pranele_travel.pranele_travel.doctype.travel_quote.travel_quote.set_status',
+    { quote: quote.name, status: 'Accepted', option },
+  )
 const newVersion = (quote) =>
   call(
     'pranele_travel.pranele_travel.doctype.travel_quote.travel_quote.new_version',

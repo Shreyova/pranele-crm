@@ -4,6 +4,7 @@ import { sessionStore } from '@/stores/session'
 import { viewsStore } from '@/stores/views'
 import { getLandingPage, landingRoute, viewRoute } from '@/utils/landingPage'
 import { travelRoutes } from '@/pranele/routes'
+import { paintSection } from '@/pranele/shell/sectionColour'
 import { tripPageFor } from '@/pranele/trip/tripPage'
 
 let setupChecked = false
@@ -309,5 +310,8 @@ router.beforeEach(async (to, from, next) => {
     next()
   }
 })
+
+// Pranele: the page takes its menu section's colour
+router.afterEach((to) => paintSection(to.name))
 
 export default router

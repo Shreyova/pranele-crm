@@ -115,6 +115,18 @@ export const OPTIONS = [
   { name: 'Premium', tint: 'peach' },
 ]
 
+/**
+ * The options a client can choose from: those the lines name, and Standard for
+ * the lines that are in all of them. The server has the same rule.
+ */
+export function optionsInUse(quote) {
+  const used = (quote.lines || []).map(({ option }) =>
+    !option || option === 'All' ? 'Standard' : option,
+  )
+  const named = OPTIONS.filter(({ name }) => used.includes(name))
+  return named.length ? named.map(({ name }) => name) : ['Standard']
+}
+
 /** The stored totals of the three options; the server works them out on save. */
 export function optionTotals(quote) {
   return OPTIONS.map(({ name, tint }) => {

@@ -1,3 +1,5 @@
+// loaded with the app, as its shortcut has to be heard before Flow's own
+import './agent/agentPanel'
 import {
   boardPages,
   settingsHome,

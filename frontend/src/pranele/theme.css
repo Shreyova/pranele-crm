@@ -193,6 +193,12 @@ button[role='switch'].bg-surface-gray-10 {
   background-color: transparent;
 }
 
+/* the page's header on a phone, in its section's colour (ShellLayout.vue has
+   the computer's) */
+:root div:has(> #app-header) {
+  background-color: var(--pranele-section-soft);
+}
+
 /* Every form opens as the same panel at the right edge (Sheet.vue's look). CRM's
    own form dialogs are marked with .as-sheet; short questions stay popups. */
 :root .dialog-content:has(.as-sheet) {

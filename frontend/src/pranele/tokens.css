@@ -57,6 +57,10 @@
   --pranele-status-gray-soft: #f1f1ef;
   --pranele-overlay: rgba(24, 24, 27, 0.28);
 
+  /* the open menu section's own colour; shell/sectionColour.js changes it */
+  --pranele-section: var(--pranele-status-blue);
+  --pranele-section-soft: var(--pranele-status-blue-soft);
+
   --pranele-shadow-panel: 0 0 0 1px rgba(24, 24, 27, 0.05),
     0 1px 2px rgba(24, 24, 27, 0.04), 0 8px 24px -12px rgba(24, 24, 27, 0.08);
   --pranele-shadow-raised: 0 0 0 1px rgba(24, 24, 27, 0.05),
