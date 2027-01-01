@@ -5,7 +5,9 @@
       <Button
         variant="solid"
         iconLeft="lucide-plus"
-        :label="__('New enquiry for this client')"
+        :label="
+          isMobileView ? __('New enquiry') : __('New enquiry for this client')
+        "
         @click="openNewEnquiry(enquiryFor(contact))"
       />
       <Dropdown v-if="canDelete" align="end" :options="more">
@@ -135,6 +137,7 @@
 </template>
 
 <script setup>
+import { isMobileView } from '@/composables/settings'
 import DeleteLinkedDocModal from '@/components/DeleteLinkedDocModal.vue'
 import { Avatar, Button, Dropdown, Switch, call } from 'frappe-ui'
 import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'

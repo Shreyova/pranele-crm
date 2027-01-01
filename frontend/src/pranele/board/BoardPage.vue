@@ -16,6 +16,14 @@
         ]"
         @update:modelValue="setOwner"
       />
+      <!-- on a computer it is in the top bar, which a phone doesn't have -->
+      <Button
+        v-if="isMobileView"
+        variant="solid"
+        icon="lucide-plus"
+        :aria-label="__('New enquiry')"
+        @click="openNewEnquiry()"
+      />
     </template>
   </LayoutHeader>
 
@@ -203,6 +211,7 @@
 <script setup>
 import LayoutHeader from '@/components/LayoutHeader.vue'
 import LostReasonModal from '@/components/Modals/LostReasonModal.vue'
+import { isMobileView } from '@/composables/settings'
 import { sessionStore } from '@/stores/session'
 import { usersStore } from '@/stores/users'
 import {
