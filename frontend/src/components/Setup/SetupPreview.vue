@@ -131,7 +131,7 @@ const title = computed(
       login: __('Login'),
       lead: SAMPLE_LEAD.name,
       leads: __('Leads'),
-      home: __('Home'),
+      home: __('Today'),
     })[page.value],
 )
 

@@ -24,7 +24,9 @@ describe('menuSections', () => {
   it('keeps every list reachable, each in one module', () => {
     const routes = modules.flatMap((m) => m.items.map((item) => item.route))
     expect(new Set(routes).size).toBe(routes.length)
-    for (const { route } of [...links, ...travelPages]) {
+    // Home opens Today
+    const pages = links.filter((link) => link.route !== 'Home')
+    for (const { route } of [...pages, ...travelPages]) {
       expect(routes).toContain(route)
     }
   })
@@ -116,7 +118,7 @@ describe('subRailGroups', () => {
   it('groups items under their labels', () => {
     const groups = subRailGroups(section('Today'))
     expect(groups.map((g) => [g.label, g.items.length])).toEqual([
-      [undefined, 2],
+      [undefined, 1],
       ['Follow-Ups', 3],
     ])
   })

@@ -29,8 +29,8 @@
             v-for="(item, i) in NAV"
             :key="item.label"
             :label="__(item.label)"
-            :active="item.label === (page === 'home' ? 'Home' : 'Leads')"
-            :data-preview-cursor="item.label === 'Home' ? 'home' : undefined"
+            :active="item.label === (page === 'home' ? 'Today' : 'Leads')"
+            :data-preview-cursor="item.label === 'Today' ? 'home' : undefined"
             :class="i === 0 && 'mt-4'"
           >
             <template #prefix>

@@ -4,7 +4,7 @@
     <header
       class="flex h-[42px] shrink-0 items-center justify-between border-b border-outline-gray-1 px-5"
     >
-      <span class="text-lg text-ink-gray-9">{{ __('Home') }}</span>
+      <span class="text-lg text-ink-gray-9">{{ __('Today') }}</span>
       <div class="flex items-center gap-2">
         <Button :label="__('Edit')" icon-left="lucide-pen-line" tabindex="-1" />
         <Button v-if="isAdmin()" icon="lucide-more-horizontal" tabindex="-1" />
