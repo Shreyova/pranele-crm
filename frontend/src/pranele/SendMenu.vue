@@ -1,5 +1,5 @@
 <!-- The one way to send something: by email, on WhatsApp, as a link or a PDF.
-     It lists the ways it is given. -->
+     It lists the ways it is given, and says why one can't be used. -->
 <template>
   <Dropdown v-if="ways.length" align="end" :options="ways">
     <Button
@@ -28,6 +28,7 @@ const props = defineProps({
   whatsapp: { type: Function, default: null }, // gives the chat's link, or a promise of it
   link: { type: String, default: '' },
   pdf: { type: String, default: '' },
+  blocked: { type: Object, default: null }, // why not by email or WhatsApp, and the client's `contact`
 })
 
 const ways = computed(() =>
@@ -35,13 +36,26 @@ const ways = computed(() =>
     props.email && {
       label: __('Email'),
       icon: 'lucide-mail',
+      description: props.blocked?.email,
+      disabled: Boolean(props.blocked?.email),
       onClick: () => run(props.email),
     },
     props.whatsapp && {
       label: __('WhatsApp'),
       icon: 'lucide-message-circle',
+      description: props.blocked?.whatsapp,
+      disabled: Boolean(props.blocked?.whatsapp),
       onClick: openChat,
     },
+    props.blocked &&
+      (props.email || props.whatsapp) && {
+        label: __('Add contact details'),
+        icon: 'lucide-user-pen',
+        route: {
+          name: 'Contact',
+          params: { contactId: props.blocked.contact },
+        },
+      },
     props.link && {
       label: __('Copy link'),
       icon: 'lucide-link',

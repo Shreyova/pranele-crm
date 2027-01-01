@@ -208,7 +208,7 @@ import { notify } from './notify'
 import SavedField from './SavedField.vue'
 import TripCardBox from './TripCardBox.vue'
 import TripDetails from './TripDetails.vue'
-import { datesWrong, recordFor } from './trip'
+import { datesWrong, mainClient, recordFor } from './trip'
 
 const props = defineProps({
   data: { type: Object, required: true },
@@ -284,17 +284,7 @@ function savePeople() {
 // leaving the tab doesn't wait: the quote may be sent from the next one
 onBeforeUnmount(() => waiting && savePeople())
 
-const client = computed(() => {
-  const { lead, deal, contacts } = props.data
-  const main = contacts.find((contact) => contact.is_primary) || contacts[0]
-  const own = deal || lead
-  return {
-    contact: main?.name,
-    name: main?.full_name || props.facts.title,
-    mobile: main?.mobile_no || own.mobile_no,
-    email: main?.email || own.email,
-  }
-})
+const client = computed(() => mainClient(props.data, props.facts.title))
 
 const dealStatuses = computed(() =>
   Object.keys(props.data.statuses.deal).map((value) => ({

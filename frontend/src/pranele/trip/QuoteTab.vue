@@ -177,11 +177,16 @@
       />
       <SendMenu
         :label="
-          quote.sent_status === 'Failed' ? __('Send again') : __('Send quote')
+          readOnly
+            ? __('Share quote')
+            : quote.sent_status === 'Failed'
+              ? __('Send again')
+              : __('Send quote')
         "
         :variant="readOnly ? 'subtle' : 'solid'"
         :email="readOnly || quote.sent_status === 'Queued' ? null : send"
         :whatsapp="readOnly ? null : whatsapp"
+        :blocked="unreachable(quote, mainClient(data))"
         :link="quote.client_link"
         :pdf="pdfUrl(quote)"
       />
@@ -271,8 +276,10 @@ import {
   dayCards,
   isReadOnly,
   isTravelling,
+  mainClient,
   nextDay,
   optionTotals,
+  unreachable,
   withLine,
   withPlan,
 } from './trip'

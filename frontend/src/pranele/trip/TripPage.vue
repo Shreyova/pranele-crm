@@ -116,6 +116,7 @@
         <MessagesTab
           v-else-if="tab === 'messages'"
           :trip="data.trip"
+          :client="mainClient(data)"
           :concerns="concerns"
           :setFields="setFields"
           :runIfSaved="runIfSaved"
@@ -168,6 +169,7 @@ import { nextStep } from './progress'
 import {
   dateRange,
   followsTrip,
+  mainClient,
   quoteChanges,
   recordRoute,
   tripFacts,

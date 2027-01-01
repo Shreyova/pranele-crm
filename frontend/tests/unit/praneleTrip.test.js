@@ -18,12 +18,40 @@ import {
   followsTrip,
   quoteChanges,
   withOwnSending,
+  mainClient,
+  unreachable,
 } from '@/pranele/trip/trip'
 
 const statuses = {
   lead: { New: 'Open', Junk: 'Lost' },
   deal: { New: 'Open', Quoted: 'Ongoing', Won: 'Won', Lost: 'Lost' },
 }
+
+describe('unreachable', () => {
+  const contacts = [
+    { name: 'C2', full_name: 'Mira', mobile_no: '1', email: 'm@x.in' },
+    { name: 'C1', full_name: 'Anil', is_primary: 1 },
+  ]
+  const client = mainClient({ deal: {}, contacts })
+
+  it('says what is missing from the client the quote is for', () => {
+    expect(client.contact).toBe('C1')
+    const why = unreachable({ client: 'C1' }, client)
+    expect(why.contact).toBe('C1')
+    expect(why.email).toMatch(/no email/)
+    expect(why.whatsapp).toMatch(/no mobile/)
+    expect(
+      unreachable({ client: 'C1' }, { ...client, mobile: '1' }).whatsapp,
+    ).toBe('')
+  })
+
+  it('leaves it to the server for anyone else, and for a full contact', () => {
+    expect(unreachable({ client: 'C9' }, client)).toBe(null)
+    expect(
+      unreachable({ client: 'C1' }, { ...client, mobile: '1', email: 'a' }),
+    ).toBe(null)
+  })
+})
 
 describe('tripRoute', () => {
   it('has one page for the three records', () => {
