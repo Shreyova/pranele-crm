@@ -11,6 +11,7 @@ import {
   travellersOf,
   withTraveller,
   withTrips,
+  withoutStaff,
 } from '@/pranele/clients/clients'
 
 const nair = {
@@ -45,6 +46,17 @@ describe('the list of clients', () => {
       '2027-02-01',
     ])
     expect([none.trips, none.lastTrip]).toEqual([0, ''])
+  })
+  it('leaves out staff, whose login made them a contact', () => {
+    const rows = [
+      { name: 'client', trips: 0 },
+      { name: 'staff', user: 'a@x.in', trips: 0 },
+      { name: 'staff on holiday', user: 'b@x.in', trips: 1 },
+    ]
+    expect(withoutStaff(rows).map(({ name }) => name)).toEqual([
+      'client',
+      'staff on holiday',
+    ])
   })
   it('finds by name, number and email', () => {
     const rows = [{ ...nair, title: nameOf(nair) }]

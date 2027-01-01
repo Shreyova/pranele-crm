@@ -9,6 +9,7 @@ import {
   sameNumber,
   travellersOf,
   withTrips,
+  withoutStaff,
 } from './clients'
 
 const loadContacts = (filters = {}) =>
@@ -25,6 +26,7 @@ const loadContacts = (filters = {}) =>
       'image',
       'consent_messages',
       'consent_id',
+      'user',
     ],
     filters,
     { order_by: 'modified desc' },
@@ -43,7 +45,7 @@ export async function loadClients(filters) {
     ),
     loadDeals(),
   ])
-  return withTrips(contacts, links, deals)
+  return withoutStaff(withTrips(contacts, links, deals))
 }
 
 export async function loadFamilies() {
