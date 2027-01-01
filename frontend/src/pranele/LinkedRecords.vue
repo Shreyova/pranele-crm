@@ -31,12 +31,13 @@ import { RouterLink } from 'vue-router'
 
 defineProps({ links: { type: Array, required: true } })
 
+// the colours of the menu, and of the cards on the trip page
 const KINDS = {
-  client: { icon: 'lucide-user', hue: 'blue', label: __('Client') },
-  family: { icon: 'lucide-users', hue: 'blue', label: __('Family / Company') },
-  trip: { icon: 'lucide-map', hue: 'teal', label: __('Trip') },
+  client: { icon: 'lucide-user', hue: 'pink', label: __('Client') },
+  family: { icon: 'lucide-users', hue: 'pink', label: __('Family / Company') },
+  trip: { icon: 'lucide-map', hue: 'blue', label: __('Trip') },
   quote: { icon: 'lucide-file-text', hue: 'amber', label: __('Quote') },
-  prices: { icon: 'lucide-tag', hue: 'amber', label: __('Price requests') },
+  prices: { icon: 'lucide-tag', hue: 'teal', label: __('Price requests') },
   bookings: {
     icon: 'lucide-calendar-check',
     hue: 'green',

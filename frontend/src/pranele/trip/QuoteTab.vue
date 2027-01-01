@@ -15,7 +15,7 @@
   </div>
 
   <div v-if="quote || trip" class="flex flex-col gap-4">
-    <TripCardBox v-if="quote" :title="__('Quote')">
+    <TripCardBox v-if="quote" :title="__('Quote')" hue="amber">
       <template #actions>
         <StatusChip :label="quote.status" />
         <span class="text-sm text-ink-gray-6">v{{ quote.version || 1 }}</span>
