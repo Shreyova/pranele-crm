@@ -49,6 +49,11 @@ describe('requestLinks', () => {
 describe('backTo', () => {
   it('goes back to the page someone came from, by its name', () => {
     expect(backTo({ name: 'Contact' }, list)).toMatchObject({ history: true })
+    // the plain lists keep their filters too
+    expect(backTo({ name: 'Deals' }, list)).toEqual({
+      label: 'Trip Requests',
+      history: true,
+    })
     expect(backTo({ name: 'All Trips' }, list)).toEqual({
       ...list,
       history: true,
