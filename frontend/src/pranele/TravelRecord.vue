@@ -10,7 +10,7 @@
         :actions="document.actions"
       />
       <Button
-        v-if="document.doc"
+        v-if="document.doc && !closed"
         variant="solid"
         :label="__('Save')"
         :disabled="!document.isDirty"
@@ -21,9 +21,19 @@
   </LayoutHeader>
   <div v-if="document.doc" class="flex-1 overflow-y-auto">
     <div class="mx-auto max-w-4xl px-3 py-4 sm:px-5">
+      <p
+        v-if="closed"
+        class="closed mb-4 rounded-4 px-3 py-2 text-p-base text-ink-gray-8"
+      >
+        {{
+          document.doc.status === 'Accepted'
+            ? __('The client accepted this quote, so it can’t be changed.')
+            : __('A newer version has replaced this quote.')
+        }}
+      </p>
       <FieldLayout
-        v-if="layout.data"
-        :tabs="layout.data"
+        v-if="tabs"
+        :tabs="tabs"
         :data="document.doc"
         :doctype="doctype"
         :docname="name"
@@ -45,6 +55,7 @@ import FieldLayout from '@/components/FieldLayout/FieldLayout.vue'
 import { useDocument } from '@/data/document'
 import { getMeta } from '@/stores/meta'
 import { routeLabel, travelPage } from './pages'
+import { isReadOnly, withoutEditing } from './trip/trip'
 import { Breadcrumbs, createResource, toast } from 'frappe-ui'
 import { computed, nextTick, watch } from 'vue'
 
@@ -66,6 +77,17 @@ const layout = createResource({
   auto: true,
 })
 
+// an accepted or replaced quote is shown, not changed
+const closed = computed(
+  () =>
+    props.doctype === 'Travel Quote' &&
+    Boolean(document.doc) &&
+    isReadOnly(document.doc),
+)
+const tabs = computed(() =>
+  closed.value && layout.data ? withoutEditing(layout.data) : layout.data,
+)
+
 const title = computed(() => {
   const doc = document.doc || {}
   const titleField = doctypeMeta.value?.title_field
@@ -77,7 +99,12 @@ const title = computed(() => {
 // Trip Requests > the request > Quotes > the quote, and no "Open" button is needed
 const parent = computed(() => {
   const doc = document.doc || {}
-  if (doc.deal) return { doctype: 'CRM Deal', name: doc.deal, fields: ['organization', 'lead_name'] }
+  if (doc.deal)
+    return {
+      doctype: 'CRM Deal',
+      name: doc.deal,
+      fields: ['organization', 'lead_name'],
+    }
   if (doc.trip && props.doctype !== 'Trip')
     return { doctype: 'Trip', name: doc.trip, fields: ['client_name'] }
   return null
@@ -118,7 +145,10 @@ const breadcrumbs = computed(() =>
   page.value.record
     ? [
         ...parentCrumbs.value,
-        { label: __(routeLabel(page.value.route)), route: { name: page.value.route } },
+        {
+          label: __(routeLabel(page.value.route)),
+          route: { name: page.value.route },
+        },
         {
           label: title.value,
           route: { name: page.value.record, params: { name: props.name } },
@@ -142,3 +172,9 @@ async function save() {
   })
 }
 </script>
+
+<style scoped>
+.closed {
+  background: var(--pranele-status-amber-soft);
+}
+</style>

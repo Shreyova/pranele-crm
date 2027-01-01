@@ -441,7 +441,11 @@ const more = computed(() => [
     label: __('Open the full quote'),
     icon: 'lucide-external-link',
     onClick: () =>
-      router.push({ name: 'Quote', params: { name: quote.value.name } }),
+      router.push({
+        name: 'Quote',
+        params: { name: quote.value.name },
+        query: { full: 1 },
+      }),
   },
 ])
 
