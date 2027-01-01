@@ -51,7 +51,7 @@
             />
             <section
               v-else
-              class="chart h-full rounded-6 bg-surface-base p-4"
+              class="chart pranele-card h-full rounded-6 bg-surface-base p-4"
               :aria-label="widget.data.title"
             >
               <component

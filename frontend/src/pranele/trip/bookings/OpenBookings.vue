@@ -165,7 +165,8 @@ td {
   background: var(--pranele-surface-hover);
 }
 .row.picked {
-  background: var(--pranele-accent-soft);
+  background: var(--pranele-section-soft, var(--pranele-accent-soft));
+  box-shadow: inset 3px 0 0 var(--pranele-section, var(--pranele-accent));
 }
 .late {
   color: var(--pranele-status-red);

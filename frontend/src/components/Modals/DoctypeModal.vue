@@ -7,7 +7,7 @@
   >
     <template #default>
       <div
-        class="bg-surface-elevation-2 px-4 pb-6 pt-5 sm:px-6"
+        class="as-sheet bg-surface-elevation-2 px-4 pb-6 pt-5 sm:px-6"
         @keydown.meta.enter.capture.prevent.stop="submit"
         @keydown.ctrl.enter.capture.prevent.stop="submit"
       >
@@ -212,11 +212,18 @@ async function fieldDefaults() {
     const values = {}
     for (const df of docs?.[0]?.fields || []) {
       const value = df.default
-      if (value == null || value === '' || String(value).startsWith(':')) continue
-      if (['Float', 'Currency', 'Percent'].includes(df.fieldtype)) values[df.fieldname] = flt(value)
-      else if (df.fieldtype === 'Int') values[df.fieldname] = parseInt(value) || 0
-      else if (df.fieldtype === 'Check') values[df.fieldname] = ['1', 'true', 'True'].includes(String(value))
-      else if (['Data', 'Select', 'Small Text', 'Text', 'Link'].includes(df.fieldtype)) values[df.fieldname] = value
+      if (value == null || value === '' || String(value).startsWith(':'))
+        continue
+      if (['Float', 'Currency', 'Percent'].includes(df.fieldtype))
+        values[df.fieldname] = flt(value)
+      else if (df.fieldtype === 'Int')
+        values[df.fieldname] = parseInt(value) || 0
+      else if (df.fieldtype === 'Check')
+        values[df.fieldname] = ['1', 'true', 'True'].includes(String(value))
+      else if (
+        ['Data', 'Select', 'Small Text', 'Text', 'Link'].includes(df.fieldtype)
+      )
+        values[df.fieldname] = value
     }
     return values
   } catch {
