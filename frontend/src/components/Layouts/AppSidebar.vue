@@ -78,14 +78,14 @@
             <SidebarItem
               v-if="showFlow"
               class="shrink-0"
-              :label="__('Flow')"
+              :label="__('Ask Pranele')"
               @click="onFlowClick"
             >
               <template #prefix>
                 <FlowIcon class="size-4 text-ink-gray-7" />
               </template>
               <span class="flex-1 truncate text-sm leading-tighter">
-                {{ __('Flow') }}
+                {{ __('Ask Pranele') }}
               </span>
               <span
                 v-if="!mobile"
@@ -198,6 +198,7 @@ import Notifications from '@/components/Notifications.vue'
 import LucideSearch from '~icons/lucide/search'
 import LucideMessageSquare from '~icons/lucide/message-square'
 import FlowIcon from '@/components/Icons/FlowIcon.vue'
+import { toggleAgent } from '@/pranele/agent/agentPanel'
 import { hasFlowLauncher } from '@/utils/flowLauncher'
 import { openCommandPalette } from '@/composables/useCommandPalette'
 import Settings from '@/components/Settings/Settings.vue'
@@ -347,8 +348,8 @@ function onSearchClick() {
 }
 
 function onFlowClick() {
-  if (props.mobile) closeMobileSidebar(() => window.flow.toggle())
-  else window.flow.toggle()
+  if (props.mobile) closeMobileSidebar(toggleAgent)
+  else toggleAgent()
 }
 
 function onNotificationsClick(event) {
