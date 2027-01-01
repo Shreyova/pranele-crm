@@ -27,6 +27,13 @@ export const nameOf = (contact) =>
     .filter(Boolean)
     .join(' ') || contact.name
 
+/**
+ * Frappe makes a contact for every login, so staff are among the contacts. One
+ * with a login is a client only when there is a trip for them.
+ */
+export const withoutStaff = (clients) =>
+  clients.filter(({ user, trips }) => !user || trips)
+
 /** Each client with how many trip requests they have and when they last travel. */
 export function withTrips(contacts, links, deals) {
   const from = Object.fromEntries(
