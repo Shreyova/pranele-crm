@@ -263,6 +263,17 @@ function weekOf(date) {
   return day.subtract((day.day() + 6) % 7, 'day').format('YYYY-MM-DD')
 }
 
+/** "2 adults · 1 child" */
+export function partySize({ adults, children }) {
+  return [
+    adults && (adults === 1 ? __('1 adult') : __('{0} adults', [adults])),
+    children &&
+      (children === 1 ? __('1 child') : __('{0} children', [children])),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
 /**
  * The trips that are planned or under way, by the week they leave: earlier
  * ones, this week, next week, the weeks after, then those without a date.

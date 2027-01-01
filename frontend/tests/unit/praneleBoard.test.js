@@ -8,6 +8,7 @@ import {
   moveFor,
   movesFrom,
   nights,
+  partySize,
   sortCards,
   toCards,
 } from '@/pranele/board/board'
@@ -185,6 +186,12 @@ it('sortCards keeps empty values last both ways', () => {
   expect(sorted(true)).toEqual(['b', 'a', ''])
   const steps = [{ stage: 'done' }, { stage: 'new' }]
   expect(sortCards(steps, { by: 'stage' })[0].stage).toBe('new')
+})
+
+it('partySize counts adults and children', () => {
+  expect(partySize({ adults: 1, children: 0 })).toBe('1 adult')
+  expect(partySize({ adults: 2, children: 1 })).toBe('2 adults · 1 child')
+  expect(partySize({ adults: 0, children: 0 })).toBe('')
 })
 
 it('departureWeeks groups by the Monday of the week', () => {

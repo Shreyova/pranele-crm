@@ -1,10 +1,22 @@
 <template>
-  <div class="flex flex-col gap-5">
-    <section v-for="week in weeks" :key="week.key">
-      <h2 class="mb-2 text-base-medium text-ink-gray-9">
-        {{ weekLabel(week) }}
-      </h2>
-      <ul class="list overflow-hidden rounded-6 bg-surface-base">
+  <div class="flex flex-col gap-4 pt-3">
+    <TripCardBox
+      v-for="week in weeks"
+      :key="week.key"
+      :title="weekLabel(week)"
+      :hue="HUES[week.kind]"
+      flush
+    >
+      <template #actions>
+        <span class="text-sm text-ink-gray-7">
+          {{
+            week.trips.length === 1
+              ? __('1 trip')
+              : __('{0} trips', [week.trips.length])
+          }}
+        </span>
+      </template>
+      <ul class="overflow-hidden rounded-b-6">
         <li v-for="trip in week.trips" :key="trip.key">
           <RouterLink
             :to="linkTo(trip)"
@@ -19,24 +31,23 @@
               </span>
             </span>
             <span class="flex-[1_1_130px] text-sm text-ink-gray-7">
-              {{ dates(trip) }}
+              {{ dateRange(trip.travel_from, trip.travel_to) }}
             </span>
-            <span class="flex-[0_1_70px] text-sm text-ink-gray-7">
-              {{
-                trip.adults === 1
-                  ? __('1 adult')
-                  : __('{0} adults', [trip.adults])
-              }}
+            <span class="flex-[0_1_140px] text-sm text-ink-gray-7">
+              {{ partySize(trip) }}
             </span>
             <span
               class="flex flex-[2_1_260px] flex-wrap items-center gap-1.5 text-sm text-ink-gray-7"
             >
-              {{
-                __('Bookings {0}/{1}', [
-                  trip.bookings.confirmed,
-                  trip.bookings.total,
-                ])
-              }}
+              <Badge
+                :theme="bookingsTheme(trip.bookings)"
+                :label="
+                  __('Bookings {0}/{1}', [
+                    trip.bookings.confirmed,
+                    trip.bookings.total,
+                  ])
+                "
+              />
               <Badge
                 v-if="trip.bookings.late"
                 theme="red"
@@ -51,14 +62,16 @@
           </RouterLink>
         </li>
       </ul>
-    </section>
+    </TripCardBox>
   </div>
 </template>
 
 <script setup>
 import { Badge, dayjs } from 'frappe-ui'
 import { computed } from 'vue'
-import { departureWeeks } from './board'
+import { dateRange } from '../trip/trip'
+import TripCardBox from '../trip/TripCardBox.vue'
+import { departureWeeks, partySize } from './board'
 
 const props = defineProps({
   cards: { type: Array, required: true },
@@ -68,8 +81,18 @@ const props = defineProps({
 const weeks = computed(() => departureWeeks(props.cards, props.today))
 
 const day = (date) => dayjs(date).format('D MMM')
-const dates = ({ travel_from, travel_to }) =>
-  [travel_from, travel_to].filter(Boolean).map(day).join(' – ')
+// the sooner they leave, the warmer
+const HUES = {
+  earlier: 'gray',
+  this: 'orange',
+  next: 'amber',
+  later: 'blue',
+  none: 'gray',
+}
+const bookingsTheme = ({ confirmed, total }) => {
+  if (!total) return 'gray'
+  return confirmed === total ? 'green' : 'amber'
+}
 
 function weekLabel({ kind, key }) {
   if (kind === 'earlier') return __('Left earlier')
@@ -81,9 +104,6 @@ function weekLabel({ kind, key }) {
 </script>
 
 <style scoped>
-.list {
-  box-shadow: var(--pranele-shadow-card);
-}
 li + li {
   border-top: 1px solid var(--pranele-border);
 }
