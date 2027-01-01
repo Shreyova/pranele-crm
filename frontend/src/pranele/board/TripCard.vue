@@ -100,7 +100,7 @@ import { timeAgo } from '@/utils'
 import { Badge, Button, Dropdown, dayjs } from 'frappe-ui'
 import { computed } from 'vue'
 import { shortMoney, tripDay } from '../today/today'
-import { movesFrom } from './board'
+import { movesFrom, partySize } from './board'
 
 const props = defineProps({
   item: { type: Object, required: true },
@@ -125,17 +125,11 @@ const place = computed(() => {
         : __('{0} nights', [nights])
   return [destination, length].filter(Boolean).join(' · ')
 })
-const people = computed(() => {
-  const { adults, children, source } = props.item
-  return [
-    adults && (adults === 1 ? __('1 adult') : __('{0} adults', [adults])),
-    children &&
-      (children === 1 ? __('1 child') : __('{0} children', [children])),
-    source && __(source),
-  ]
+const people = computed(() =>
+  [partySize(props.item), props.item.source && __(props.item.source)]
     .filter(Boolean)
-    .join(' · ')
-})
+    .join(' · '),
+)
 
 const moves = computed(() =>
   movesFrom(props.item).map((stage) => ({
