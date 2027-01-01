@@ -41,6 +41,7 @@
           :label="__('Send itinerary')"
           :email="email"
           :whatsapp="whatsapp"
+          :blocked="unreachable(trip, client)"
           :link="trip.client_link"
           :pdf="pdfUrl(trip)"
         />
@@ -95,6 +96,7 @@ import { useCard } from '../../today/useToday'
 import { notify } from '../notify'
 import SavedField from '../SavedField.vue'
 import TripCardBox from '../TripCardBox.vue'
+import { unreachable } from '../trip'
 import CardList from './CardList.vue'
 import { ITINERARY_HUES, SENT_THEMES, pdfUrl } from './messages'
 import {
@@ -106,6 +108,7 @@ import {
 
 const props = defineProps({
   trip: { type: Object, required: true },
+  client: { type: Object, default: null },
   setFields: { type: Function, required: true },
   runIfSaved: { type: Function, required: true },
 })

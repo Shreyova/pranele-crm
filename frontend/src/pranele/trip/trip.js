@@ -67,6 +67,36 @@ export function tripFacts({ lead, deal, trip, contacts }, statuses) {
   }
 }
 
+/** Who the trip is for, with how to reach them. */
+export function mainClient({ lead, deal, contacts }, title = '') {
+  const main = contacts.find((contact) => contact.is_primary) || contacts[0]
+  const own = deal || lead
+  return {
+    contact: main?.name,
+    name: main?.full_name || title,
+    // a contact's other number will do, as it does for the server
+    mobile: main?.mobile_no || main?.phone_nos?.[0]?.phone || own?.mobile_no,
+    email: main?.email || own?.email,
+  }
+}
+
+/**
+ * Why a quote or trip can't go to its client by email or on WhatsApp, for the
+ * Send menu. Null when it can, or when it is for someone else than the client
+ * the page knows: then the server says.
+ */
+export function unreachable(doc, client) {
+  if (!client?.contact || doc.client !== client.contact) return null
+  if (client.email && client.mobile) return null
+  return {
+    contact: client.contact,
+    email: client.email ? '' : __('{0} has no email address', [client.name]),
+    whatsapp: client.mobile
+      ? ''
+      : __('{0} has no mobile number', [client.name]),
+  }
+}
+
 const OWN_FIELDS = [
   'destination',
   'travel_from',

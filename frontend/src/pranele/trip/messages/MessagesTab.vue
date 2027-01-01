@@ -4,6 +4,7 @@
     <div class="flex min-w-0 flex-1 flex-col gap-4">
       <ItineraryCard
         :trip="trip"
+        :client="client"
         :setFields="setFields"
         :runIfSaved="runIfSaved"
         @sent="$emit('sent')"
@@ -154,6 +155,7 @@ import { loadMessages } from './useMessages'
 
 const props = defineProps({
   trip: { type: Object, required: true },
+  client: { type: Object, default: null },
   concerns: { type: Object, required: true },
   setFields: { type: Function, required: true },
   runIfSaved: { type: Function, required: true },
