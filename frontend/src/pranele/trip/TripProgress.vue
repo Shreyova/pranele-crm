@@ -2,7 +2,8 @@
      one thing to do next. -->
 <template>
   <section
-    class="progress flex flex-wrap items-center gap-x-4 gap-y-3 rounded-6 bg-surface-elevation-1 px-4 py-3"
+    class="progress flex flex-wrap items-center gap-x-4 gap-y-3 rounded-6 px-4 py-3"
+    :style="{ background: `var(--pranele-status-${now.hue}-soft)` }"
     :aria-label="__('Progress')"
   >
     <p v-if="stage === 'lost'" class="text-base text-ink-gray-7">
@@ -51,6 +52,7 @@
 <script setup>
 import { Button } from 'frappe-ui'
 import { computed } from 'vue'
+import { stageOf } from '../board/board'
 import StageLabel from '../board/StageLabel.vue'
 import { progressSteps } from './progress'
 
@@ -61,6 +63,7 @@ const props = defineProps({
   busy: { type: Boolean, default: false },
 })
 defineEmits(['convert', 'open'])
+const now = computed(() => stageOf(props.stage) || stageOf('new'))
 const steps = computed(() => progressSteps(props.stage))
 </script>
 
@@ -74,7 +77,7 @@ const steps = computed(() => progressSteps(props.stage))
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: var(--pranele-text-tertiary);
+  color: var(--pranele-text-secondary);
   white-space: nowrap;
 }
 .step + .step::before {
@@ -95,14 +98,13 @@ const steps = computed(() => progressSteps(props.stage))
   flex-shrink: 0;
   place-items: center;
   border-radius: 999px;
-  background: var(--pranele-surface-hover);
+  background: var(--pranele-surface);
 }
 .step.done {
   color: var(--pranele-text-secondary);
 }
 .step.done .mark {
   color: var(--pranele-status-green);
-  background: var(--pranele-status-green-soft);
 }
 .step.now {
   font-weight: 600;

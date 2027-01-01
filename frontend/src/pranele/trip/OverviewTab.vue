@@ -81,7 +81,7 @@
     </section>
 
     <div class="side flex min-w-0 flex-col gap-4">
-      <TripCardBox :title="__('Client')">
+      <TripCardBox :title="__('Client')" hue="pink">
         <div class="flex flex-col gap-1 text-base text-ink-gray-8">
           <component
             :is="client.contact ? RouterLink : 'span'"
@@ -118,7 +118,7 @@
         </div>
       </TripCardBox>
 
-      <TripCardBox v-if="data.deal" :title="__('Status')">
+      <TripCardBox v-if="data.deal" :title="__('Status')" hue="teal">
         <div class="flex flex-col gap-4">
           <SavedField
             :key="asked"
@@ -166,7 +166,11 @@
         </div>
       </TripCardBox>
 
-      <TripCardBox v-if="data.quote || data.trip" :title="__('Details')">
+      <TripCardBox
+        v-if="data.quote || data.trip"
+        :title="__('Details')"
+        hue="amber"
+      >
         <TripDetails :quote="data.quote" :trip="data.trip" />
       </TripCardBox>
     </div>
@@ -337,5 +341,18 @@ async function setDealStatus(status) {
   grid-area: activity;
   height: 560px;
   box-shadow: var(--pranele-shadow-card);
+}
+/* the timeline's own heading, as the header of a TripCardBox */
+.activity-box > :deep(:first-child) {
+  min-height: 44px;
+  margin: 0 0 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--outline-gray-1);
+  background: var(--pranele-status-violet-soft);
+}
+.activity-box > :deep(:first-child > :first-child) {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pranele-status-violet);
 }
 </style>

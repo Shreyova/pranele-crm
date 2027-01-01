@@ -16,6 +16,7 @@
       />
 
       <TripCardBox
+        hue="orange"
         :title="
           concerns.data ? __('Concerns ({0} open)', [open]) : __('Concerns')
         "
@@ -60,7 +61,7 @@
         </CardList>
       </TripCardBox>
 
-      <TripCardBox :title="__('Messages sent')">
+      <TripCardBox :title="__('Messages sent')" hue="pink">
         <CardList :card="messages" :empty="__('No messages sent yet.')">
           <li v-for="row in messages.data" :key="row.name">
             <button
