@@ -2,12 +2,7 @@
 <template>
   <LayoutHeader>
     <template #left-header>
-      <Button
-        variant="ghost"
-        iconLeft="lucide-chevron-left"
-        :label="back.label"
-        @click="router.push({ name: back.route })"
-      />
+      <BackButton :list="back" />
     </template>
     <template v-if="page.data" #right-header><slot name="actions" /></template>
   </LayoutHeader>
@@ -31,11 +26,10 @@
 <script setup>
 import LayoutHeader from '@/components/LayoutHeader.vue'
 import { Button, Skeleton } from 'frappe-ui'
-import { useRouter } from 'vue-router'
+import BackButton from '../BackButton.vue'
 
 defineProps({
   page: { type: Object, required: true },
   back: { type: Object, required: true }, // { label, route }
 })
-const router = useRouter()
 </script>

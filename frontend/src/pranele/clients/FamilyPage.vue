@@ -18,6 +18,7 @@
         </p>
       </div>
     </div>
+    <LinkedRecords :links="links" />
     <TripCardBox
       :title="
         clients.data
@@ -62,6 +63,8 @@
 <script setup>
 import { Avatar } from 'frappe-ui'
 import { computed } from 'vue'
+import { clientLink, tripLink } from '../linked'
+import LinkedRecords from '../LinkedRecords.vue'
 import { useCard } from '../today/useToday'
 import CardList from '../trip/messages/CardList.vue'
 import SavedField from '../trip/SavedField.vue'
@@ -83,6 +86,12 @@ const clients = useCard(() =>
   loadClients({ company_name: props.organizationId }),
 )
 const trips = useCard(() => loadFamilyTrips(props.organizationId))
+const links = computed(() => [
+  ...(clients.data || [])
+    .slice(0, 3)
+    .map((row) => clientLink(row.name, row.title)),
+  ...(trips.data || []).slice(0, 2).map(tripLink),
+])
 
 async function setFields(values) {
   page.data = await saveFields('CRM Organization', props.organizationId, values)

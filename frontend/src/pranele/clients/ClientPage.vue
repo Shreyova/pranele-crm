@@ -27,19 +27,10 @@
           {{
             [contact.mobile_no, contact.email_id].filter(Boolean).join(' · ')
           }}
-          <template v-if="contact.company_name">
+          <!-- without a record of the family it is only a name -->
+          <template v-if="contact.company_name && !family.data">
             <span v-if="contact.mobile_no || contact.email_id"> · </span>
-            <RouterLink
-              v-if="family.data"
-              class="link"
-              :to="{
-                name: 'Organization',
-                params: { organizationId: contact.company_name },
-              }"
-            >
-              {{ contact.company_name }}
-            </RouterLink>
-            <template v-else>{{ contact.company_name }}</template>
+            {{ contact.company_name }}
           </template>
         </p>
       </div>
@@ -58,6 +49,7 @@
       </div>
     </div>
 
+    <LinkedRecords :links="links" />
     <TripRows :card="trips" />
     <div ref="travellers">
       <TravellersCard :contact="contact" :setFields="setFields" />
@@ -148,6 +140,8 @@ import { Avatar, Button, Dropdown, Switch, call } from 'frappe-ui'
 import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { list } from '../api'
+import { familyLink, tripLink } from '../linked'
+import LinkedRecords from '../LinkedRecords.vue'
 import { serverMessage } from '../enquiry/enquiry'
 import { enquiriesSaved, openNewEnquiry } from '../enquiry/useNewEnquiry'
 import { useCard } from '../today/useToday'
@@ -193,6 +187,10 @@ watch(
       : { data: false }
   },
 )
+const links = computed(() => [
+  ...(family.value.data ? [familyLink(contact.value.company_name)] : []),
+  ...(trips.value.data || []).slice(0, 2).map(tripLink),
+])
 watch(enquiriesSaved, () => trips.value.reload?.())
 
 // from the list of travellers
@@ -250,10 +248,6 @@ const editing = ref(false)
 </script>
 
 <style scoped>
-.link {
-  color: var(--pranele-accent-text);
-  text-decoration: underline;
-}
 .primary {
   color: var(--pranele-status-green);
 }

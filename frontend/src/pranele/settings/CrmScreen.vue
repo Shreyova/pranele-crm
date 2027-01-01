@@ -2,12 +2,7 @@
 <template>
   <LayoutHeader>
     <template #left-header>
-      <Button
-        variant="ghost"
-        iconLeft="lucide-chevron-left"
-        :label="__('Settings')"
-        @click="router.push({ name: settingsHome })"
-      />
+      <BackButton :list="{ label: __('Settings'), route: settingsHome }" />
     </template>
     <template v-if="tabs.length > 1" #right-header>
       <TabButtons v-model="shown" :options="tabs" />
@@ -23,15 +18,14 @@
 <script setup>
 import LayoutHeader from '@/components/LayoutHeader.vue'
 import { isWhatsAppInstalled } from '@/composables/whatsapp'
-import { Button, TabButtons } from 'frappe-ui'
+import { TabButtons } from 'frappe-ui'
+import BackButton from '../BackButton.vue'
 import { computed, defineAsyncComponent, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { settingsHome } from '../pages'
 
 const props = defineProps({
   screen: { type: String, required: true }, // email, phone or times
 })
-const router = useRouter()
 
 const SCREENS = {
   email: defineAsyncComponent(
