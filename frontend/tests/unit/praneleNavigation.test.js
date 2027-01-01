@@ -81,9 +81,9 @@ describe('sectionFor', () => {
     const alone = menuSections(links, all, { solo: true })
     expect(sectionFor(alone, 'Team').name).toBe('Settings')
   })
-  it('leaves Reports out for one who works alone', () => {
+  it('has Reports also for one who works alone', () => {
     const alone = menuSections(links, all, { solo: true })
-    expect(names(alone)).not.toContain('Reports')
+    expect(names(alone)).toContain('Reports')
   })
   it('has none for a page outside the menu', () => {
     expect(sectionFor(sections, 'Data Imports')).toBeUndefined()
