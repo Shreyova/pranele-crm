@@ -1,4 +1,4 @@
-<!-- L1: the product's modules, each in its own colour when selected. -->
+<!-- L1: the product's modules, each in its own colour. -->
 <template>
   <nav
     class="rail flex max-h-full shrink-0 flex-col items-center gap-1 self-center overflow-y-auto rounded-6 bg-surface-base pb-2 pt-2.5"
@@ -92,17 +92,16 @@ const ordered = computed(() => [
   height: 32px;
   place-items: center;
   border-radius: 9px;
-  color: var(--pranele-text-secondary);
+  color: var(--mod);
 }
 .rail-item:hover .rail-icon {
-  background: var(--pranele-surface-hover);
+  background: var(--mod-soft);
 }
 .rail-item.active {
   color: var(--mod);
 }
 .rail-item.active .rail-icon {
   background: var(--mod-soft);
-  color: var(--mod);
   box-shadow:
     0 6px 14px -5px color-mix(in srgb, var(--mod) 60%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--mod) 18%, transparent);

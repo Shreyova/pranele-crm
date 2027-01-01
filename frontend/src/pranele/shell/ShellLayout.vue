@@ -13,11 +13,12 @@
         <SubRail
           v-if="groups.length && subRailOpen"
           :title="section.name"
+          :icon="section.icon"
           :groups="groups"
           :activeKey="activeKey"
         />
         <div class="flex h-full min-w-0 flex-1 flex-col overflow-auto">
-          <div class="flex border-b">
+          <div class="work-header flex border-b">
             <Button
               v-if="groups.length && !subRailOpen"
               class="my-auto ml-2 shrink-0"
@@ -137,6 +138,11 @@ useEventListener(window, 'keydown', (event) => {
 <style scoped>
 .shell {
   background: var(--pranele-canvas);
+}
+/* the page's header in its section's colour (theme.css has the phone's) */
+.work-header {
+  background: var(--pranele-section-soft);
+  border-color: color-mix(in srgb, var(--pranele-section) 22%, transparent);
 }
 .shell-panel {
   box-shadow: var(--pranele-shadow-panel);

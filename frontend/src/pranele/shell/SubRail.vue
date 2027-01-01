@@ -12,8 +12,13 @@
     :aria-label="__(title)"
   >
     <div class="flex items-center justify-between pb-2 pl-2">
-      <span class="truncate text-md-semibold text-ink-gray-9">
-        {{ __(title) }}
+      <span class="flex min-w-0 items-center gap-2">
+        <span v-if="icon" class="section-icon" aria-hidden="true">
+          <Icon :icon="icon" class="size-[15px]" />
+        </span>
+        <span class="truncate text-md-semibold text-ink-gray-9">
+          {{ __(title) }}
+        </span>
       </span>
       <Button
         variant="ghost"
@@ -59,6 +64,7 @@ import { isNarrow, toggleSubRail } from './useShell'
 
 defineProps({
   title: { type: String, required: true },
+  icon: { type: [String, Object], default: '' },
   groups: { type: Array, required: true },
   activeKey: { type: String, default: '' },
 })
@@ -67,6 +73,16 @@ defineProps({
 <style scoped>
 .sub-rail {
   width: var(--pranele-size-subrail);
+}
+.section-icon {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--pranele-section-soft);
+  color: var(--pranele-section);
 }
 .group-label {
   padding: 14px 8px 4px;
@@ -109,10 +125,11 @@ defineProps({
   color: var(--pranele-text);
 }
 .nav-item.active {
-  background: var(--pranele-accent-soft);
-  color: var(--pranele-accent-text);
+  background: var(--pranele-section-soft);
+  color: var(--pranele-section);
 }
+.nav-item:hover .nav-icon,
 .nav-item.active .nav-icon {
-  color: var(--pranele-accent);
+  color: var(--pranele-section);
 }
 </style>
