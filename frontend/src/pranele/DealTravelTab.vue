@@ -35,13 +35,7 @@
               <span class="truncate font-medium text-ink-gray-9">
                 {{ recordTitle(record) }}
               </span>
-              <Badge
-                v-if="record.status"
-                :label="__(record.status)"
-                :theme="statusColor(record.status)"
-                variant="subtle"
-                size="sm"
-              />
+              <StatusChip v-if="record.status" :label="record.status" />
             </div>
             <div class="flex items-center gap-2 text-ink-gray-6">
               <template v-for="field in tab.details" :key="field">
@@ -71,9 +65,9 @@ import { useDoctypeModal } from '@/composables/doctypeModal'
 import { getMeta } from '@/stores/meta'
 import { formatDate, timeAgo } from '@/utils'
 import { dealTab, travelPage } from './pages'
-import { statusColor } from './cells'
+import StatusChip from './StatusChip.vue'
 import { withDealDetails } from './dealDefaults'
-import { Badge, LoadingIndicator, createListResource } from 'frappe-ui'
+import { LoadingIndicator, createListResource } from 'frappe-ui'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
