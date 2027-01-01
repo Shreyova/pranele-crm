@@ -20,7 +20,7 @@
         class="flex items-center gap-1.5 ps-3 text-sm text-ink-gray-5"
       >
         <LucideSparkles class="size-3.5" />
-        {{ __('Flow') }}
+        {{ __('Ask Pranele') }}
       </span>
       <div class="ms-auto flex items-center gap-1">
         <ChatHistory />
@@ -174,6 +174,7 @@ import {
   closeCommandPalette,
   commandPaletteQuery,
 } from '@/composables/useCommandPalette'
+import { plainError } from '@/pranele/agent/errors'
 import AnswerActions from './AnswerActions.vue'
 import ApprovalCards from './ApprovalCards.vue'
 import ChatHistory from './ChatHistory.vue'
@@ -242,7 +243,7 @@ const callout = computed(() => {
   if (askFlow.status === 'error')
     return {
       class: 'bg-surface-red-2 text-ink-red-6',
-      message: askFlow.error,
+      message: plainError(askFlow.error).message,
       action: __('Try again'),
       perform: retry,
     }

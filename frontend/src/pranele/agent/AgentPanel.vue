@@ -100,7 +100,13 @@
           <Button :label="__('Review')" @click="review" />
         </div>
         <div v-if="askFlow.status === 'error'" role="alert" class="note failed">
-          <span class="flex-1">{{ askFlow.error }}</span>
+          <div class="min-w-0 flex-1">
+            <p>{{ failure.message }}</p>
+            <details v-if="failure.details && isManager()" class="mt-1 text-sm">
+              <summary class="cursor-pointer">{{ __('Details') }}</summary>
+              <p class="mt-1 break-words">{{ failure.details }}</p>
+            </details>
+          </div>
           <Button :label="__('Try again')" @click="tryAgain" />
         </div>
       </template>
@@ -160,6 +166,7 @@ import {
   stop,
 } from '@/components/FlowChat/askFlow'
 import { globalStore } from '@/stores/global'
+import { usersStore } from '@/stores/users'
 import { Button } from 'frappe-ui'
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -167,11 +174,14 @@ import { serverMessage } from '../enquiry/enquiry'
 import { notify } from '../trip/notify'
 import { agentTasks, pageRecord } from './agent'
 import { agentOpen } from './agentPanel'
+import { plainError } from './errors'
 import { startTravelChat } from './startTravelChat'
 
 setAskFlowSocket(globalStore().$socket)
 
 const route = useRoute()
+const { isManager } = usersStore()
+const failure = computed(() => plainError(askFlow.error))
 const record = computed(() => pageRecord(route))
 const tasks = computed(() => agentTasks(record.value))
 const asked = computed(() => Boolean(askFlow.session || askFlow.question))
