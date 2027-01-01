@@ -23,8 +23,8 @@ describe('the browser tab title', () => {
   it('is the name of the page that opens', () => {
     nameTab({ name: 'Deals' }, { name: 'Today' })
     expect(document.title).toBe('Trip Requests · Pranele')
-    nameTab({ name: 'Today' }, { name: 'Deals' })
-    expect(document.title).toBe('Briefing · Pranele')
+    nameTab({ name: 'Leads' }, { name: 'Deals' })
+    expect(document.title).toBe('Enquiries · Pranele')
   })
 
   it('stays when only the tab on a page changes', () => {
