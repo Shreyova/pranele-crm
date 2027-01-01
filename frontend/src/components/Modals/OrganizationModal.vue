@@ -38,13 +38,17 @@
         <ErrorMessage v-if="error" class="mt-8" :message="__(error)" />
       </div>
       <div class="px-4 pt-4 pb-7 sm:px-6">
-        <div class="space-y-2">
+        <div class="flex flex-row-reverse gap-2">
           <Button
-            class="w-full"
             variant="solid"
             :label="__('Save')"
             :loading="loading"
             @click="createOrganization"
+          />
+          <Button
+            :label="__('Cancel')"
+            :disabled="loading"
+            @click="show = false"
           />
         </div>
       </div>

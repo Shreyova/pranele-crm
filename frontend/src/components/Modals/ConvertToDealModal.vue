@@ -74,7 +74,8 @@
       <ErrorMessage class="mt-4" :message="error" />
     </template>
     <template #actions>
-      <div class="flex justify-end">
+      <div class="flex justify-end gap-2">
+        <Button :label="__('Cancel')" @click="show = false" />
         <Button :label="__('Convert')" variant="solid" @click="convertToDeal" />
       </div>
     </template>
