@@ -18,7 +18,11 @@ OPEN_TASK_STATUSES = ["Done", "Canceled"]
 
 SEARCH_TYPES = {
 	"CRM Lead": ("Lead", "lead_name", ["lead_name", "organization", "email", "mobile_no"]),
-	"CRM Deal": ("Deal", "organization", ["organization", "email", "mobile_no"]),
+	"CRM Deal": (
+		"Deal",
+		"organization",
+		["organization", "lead_name", "first_name", "last_name", "email", "mobile_no"],
+	),
 	"Contact": ("Contact", "full_name", ["full_name", "email_id", "mobile_no"]),
 	"CRM Organization": ("Organization", "organization_name", ["organization_name", "website"]),
 }
@@ -101,11 +105,12 @@ def _upcoming_sla(doctype, route, title_field):
 		order_by="response_by asc",
 		limit_page_length=UPCOMING_LIMIT,
 	)
+	titles = _titles(doctype, rows, title_field)
 	return [
 		{
 			"kind": "sla",
 			"name": row.name,
-			"title": row.get(title_field) or row.name,
+			"title": titles.get(row.name) or row.name,
 			"label": "Response due",
 			"due": str(row.response_by),
 			"route": route,
@@ -134,17 +139,60 @@ def _search_all(query: str):
 def _search_doctype(doctype: str, config: tuple, query: str):
 	route, title_field, search_fields = config
 	fields = ["name", title_field, *search_fields]
+	or_filters = [[field, "like", f"%{query}%"] for field in ["name", *search_fields]]
+	if doctype == "CRM Deal" and (named := _deals_by_contact(query)):
+		or_filters.append(["name", "in", named])
 	rows = frappe.get_list(
 		doctype,
 		fields=list(dict.fromkeys(fields)),
-		or_filters=[[field, "like", f"%{query}%"] for field in ["name", *search_fields]],
+		or_filters=or_filters,
 		order_by="modified desc",
 		limit_page_length=5,
 	)
+	titles = _titles(doctype, rows, title_field)
 	return [
-		{**_record(row, doctype, route, title_field), "keywords": _keywords(row, search_fields)}
-		for row in rows
+		{**_record(row, doctype, route, titles), "keywords": _keywords(row, search_fields)} for row in rows
 	]
+
+
+def _deals_by_contact(query: str):
+	"""Trip requests with a client of this name. The caller drops those the user can't read."""
+	return frappe.get_all(
+		"CRM Contacts",
+		filters={"parenttype": "CRM Deal", "full_name": ["like", f"%{query}%"]},
+		pluck="parent",
+		order_by="modified desc",
+		limit_page_length=50,
+	)
+
+
+def _titles(doctype: str, rows: list, title_field: str):
+	"""What each record is called. A trip request goes by its client, as on the Trip page."""
+	if doctype != "CRM Deal" or not rows:
+		return {row.name: row.get(title_field) or row.name for row in rows}
+	names = [row.name for row in rows]
+	deals = frappe.get_list(
+		"CRM Deal",
+		fields=["name", "first_name", "last_name", "lead_name", "organization"],
+		filters={"name": ["in", names]},
+	)
+	# the deals are ones this user may read, and a deal's page shows its contacts
+	contacts = {}
+	for contact in frappe.get_all(
+		"CRM Contacts",
+		fields=["parent", "full_name"],
+		filters={"parenttype": "CRM Deal", "parent": ["in", [deal.name for deal in deals]]},
+		order_by="is_primary desc, idx asc",
+	):
+		contacts.setdefault(contact.parent, contact.full_name)
+	return {
+		deal.name: " ".join(filter(None, [deal.first_name, deal.last_name]))
+		or contacts.get(deal.name)
+		or deal.lead_name
+		or deal.organization
+		or deal.name
+		for deal in deals
+	}
 
 
 def _keywords(row, search_fields: list[str]):
@@ -240,13 +288,14 @@ def _recent_doctype(doctype: str, names: list[str]):
 	route, title_field, _search_fields = SEARCH_TYPES[doctype]
 	rows = frappe.get_list(doctype, fields=["name", title_field], filters={"name": ["in", names]})
 	by_name = {row.name: row for row in rows}
-	return [_record(by_name[name], doctype, route, title_field) for name in names if name in by_name]
+	titles = _titles(doctype, rows, title_field)
+	return [_record(by_name[name], doctype, route, titles) for name in names if name in by_name]
 
 
-def _record(row, doctype: str, route: str, title_field: str):
+def _record(row, doctype: str, route: str, titles: dict):
 	return {
 		"doctype": doctype,
 		"name": row.name,
-		"title": row.get(title_field) or row.name,
+		"title": titles.get(row.name) or row.name,
 		"route": route,
 	}
