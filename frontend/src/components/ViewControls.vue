@@ -355,6 +355,7 @@ import Icon from '@/components/Icon.vue'
 import ListIcon from '@/components/Icons/ListIcon.vue'
 import KanbanIcon from '@/components/Icons/KanbanIcon.vue'
 import GroupByIcon from '@/components/Icons/GroupByIcon.vue'
+import { selectWords } from '@/pranele/words'
 import QuickFilterField from '@/components/QuickFilterField.vue'
 import {
   GroupBy as GroupSummaryButton,
@@ -1081,6 +1082,20 @@ const quickFilters = createResource({
   onSuccess(filters) {
     setupNewQuickFilters(filters)
   },
+  // Pranele: a status by the word it is shown by
+  transform: (filters) =>
+    filters.map((filter) =>
+      filter.fieldtype === 'Select'
+        ? {
+            ...filter,
+            options: selectWords(
+              props.doctype,
+              filter.fieldname,
+              filter.options,
+            ),
+          }
+        : filter,
+    ),
 })
 
 if (!quickFilters.data) quickFilters.fetch()
