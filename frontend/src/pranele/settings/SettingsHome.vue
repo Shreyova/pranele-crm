@@ -13,7 +13,7 @@
       <li v-for="page in pages" :key="page.route">
         <RouterLink
           :to="{ name: page.route }"
-          class="card flex h-full flex-col overflow-hidden rounded-6 bg-surface-elevation-1"
+          class="card pranele-card flex h-full flex-col overflow-hidden rounded-6 bg-surface-elevation-1"
           :style="{
             '--hue': `var(--pranele-status-${page.hue})`,
             '--soft': `var(--pranele-status-${page.hue}-soft)`,

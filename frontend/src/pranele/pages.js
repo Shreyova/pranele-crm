@@ -200,6 +200,7 @@ export function travelPage(doctype) {
 // (a section in the phone's drawer), and its items are the lists beside the work.
 // `hue` is the module's status colour; `pinned` modules sit below the rail's line.
 // An item names a route; a route this build does not have is left out.
+// An item `under` another is not in the menu: that other item is marked instead.
 // `group` starts a labelled group of items in the sub-rail.
 // `for: 'admin'` items show only to the Pranele admin (System Manager);
 // `for: 'manager'` items also to agency owners (Sales Manager). `team` items are
@@ -223,13 +224,14 @@ export const modules = [
     hue: 'blue',
     items: [
       { route: 'All Trips' },
-      { route: 'My Trips' },
-      { route: 'Departures' },
-      { route: 'Leads', label: 'Enquiries', group: 'Lists' },
-      { route: 'Deals', label: 'Trip Requests', group: 'Lists' },
-      { route: 'Quotes', group: 'Lists' },
-      { route: 'Trips', group: 'Lists' },
-      { route: 'Concerns', group: 'Lists' },
+      // switches and filters of the Trips page, not places of their own
+      { route: 'My Trips', under: 'All Trips' },
+      { route: 'Departures', under: 'All Trips' },
+      { route: 'Leads', label: 'Enquiries', under: 'All Trips' },
+      { route: 'Deals', label: 'Trip Requests', under: 'All Trips' },
+      { route: 'Trips', under: 'All Trips' },
+      { route: 'Quotes' },
+      { route: 'Concerns' },
     ],
   },
   {

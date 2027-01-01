@@ -162,17 +162,28 @@ button[role='switch'].bg-surface-gray-10 {
   padding-right: 0.75rem;
 }
 
-/* White surfaces (light theme): the sidebar and the list's header row are
-   white, set apart by thin lines instead of grey panels. */
+/* The sidebar is white, set apart by a thin line instead of a grey panel. */
 :root:not([data-theme='dark']) nav.bg-surface-sidebar,
 :root:not([data-theme='dark']) div:has(> nav.bg-surface-sidebar) {
   background-color: var(--surface-base, #fff);
 }
 
-:root:not([data-theme='dark']) div.grid.bg-surface-gray-2.rounded-4 {
-  background-color: transparent;
-  border-bottom: 1px solid var(--outline-gray-2);
-  border-radius: 0;
+/* Colour where the eye needs a hold: a list's column names and its ticked rows
+   take the section's soft colour, and cards lie on the canvas, not white on
+   white. */
+:root {
+  --pranele-hold: var(--pranele-section-soft, var(--pranele-accent-soft));
+}
+:root #app div.grid.bg-surface-gray-2.rounded-4,
+:root #app thead tr:not(.prose *) {
+  background-color: var(--pranele-hold);
+}
+:root #app :is(a, div).flex-col.transition-all.bg-surface-gray-2 {
+  background-color: var(--pranele-hold);
+  box-shadow: inset 3px 0 0 var(--pranele-section, var(--pranele-accent));
+}
+:root #app .overflow-y-auto:has(.pranele-card) {
+  background-color: var(--pranele-canvas);
 }
 
 /* the small grey chips: keyboard shortcuts and the page-size picker */
@@ -186,4 +197,62 @@ button[role='switch'].bg-surface-gray-10 {
    the computer's) */
 :root div:has(> #app-header) {
   background-color: var(--pranele-section-soft);
+}
+
+/* Every form opens as the same panel at the right edge (Sheet.vue's look). CRM's
+   own form dialogs are marked with .as-sheet; short questions stay popups. */
+:root .dialog-content:has(.as-sheet) {
+  position: fixed;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  height: 100dvh;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: var(--pranele-shadow-pop);
+}
+:root .dialog-content:has(.as-sheet) > :first-child {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  background: var(--surface-elevation-1);
+  padding-top: 12px;
+}
+:root .dialog-content:has(.as-sheet) > .flex:first-child {
+  overflow: hidden; /* it scrolls inside */
+  padding-top: 0;
+}
+:root .dialog-content:has(.as-sheet) h3 {
+  font-size: 16px;
+  line-height: 24px;
+}
+/* its buttons: one line at the bottom right */
+:root .dialog-content:has(.as-sheet) > :nth-child(2):last-child {
+  border-top: 1px solid var(--pranele-border);
+  padding-block: 12px;
+}
+:root .dialog-content:has(.as-sheet) > :nth-child(2):last-child > .space-y-2 {
+  display: flex;
+  justify-content: flex-end;
+}
+:root
+  .dialog-content:has(.as-sheet)
+  > :nth-child(2):last-child
+  > .space-y-2
+  > .w-full {
+  width: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root .dialog-content:has(.as-sheet)[data-state='open'] {
+    animation: pranele-sheet-in 180ms ease-out;
+  }
+}
+@keyframes pranele-sheet-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
 }

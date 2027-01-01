@@ -1,41 +1,13 @@
 import { formatDate } from '@/utils'
 import { timestampCell } from '@/composables/useTimelinePreferences'
 import { getMeta } from '@/stores/meta'
-
-// Status colours for the travel doctypes' Select fields named `status`.
-const STATUS_COLORS = {
-  Draft: 'gray',
-  Open: 'orange',
-  Pending: 'orange',
-  Requested: 'orange',
-  Sent: 'blue',
-  Quoted: 'blue',
-  'Waiting for offers': 'orange',
-  Planned: 'blue',
-  'Under way': 'orange',
-  Confirmed: 'green',
-  Accepted: 'green',
-  Approved: 'green',
-  Booked: 'green',
-  Completed: 'green',
-  Resolved: 'green',
-  Closed: 'gray',
-  Rejected: 'red',
-  Cancelled: 'red',
-  Declined: 'red',
-  Lost: 'red',
-}
-
-/** The badge colour of a travel record's status. */
-export function statusColor(status) {
-  return STATUS_COLORS[status] || 'gray'
-}
+import { statusHue } from './status'
 
 /** One list cell of a travel doctype's row, shaped as CRM's list views expect. */
 export function getTravelCell(doctype, key, doc, columns = []) {
   if (['modified', 'creation'].includes(key)) return timestampCell(doc[key])
   if (key === 'status') {
-    return { label: doc.status, color: statusColor(doc.status) }
+    return { label: doc.status, color: statusHue(doc.status) }
   }
   const type = columns.find((col) => (col.key || col.value) === key)?.type
   if (['Date', 'Datetime'].includes(type)) {

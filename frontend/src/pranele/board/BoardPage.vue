@@ -20,15 +20,16 @@
   </LayoutHeader>
 
   <div class="flex min-h-0 flex-1 flex-col">
-    <div class="flex flex-wrap items-center gap-2 px-3 py-3 sm:px-5">
+    <div class="flex flex-wrap items-center gap-2 px-3 pt-3 sm:px-5">
       <TabButtons
-        :modelValue="shownView"
+        v-if="!onlyStage && shownView !== 'departures'"
+        :modelValue="kind"
         :options="[
-          { label: __('Board'), value: 'board' },
-          { label: __('List'), value: 'list' },
-          { label: __('Departures'), value: 'departures' },
+          { label: __('All'), value: '' },
+          ...KINDS.map(({ key, label }) => ({ label: __(label), value: key })),
         ]"
-        @update:modelValue="setView"
+        :aria-label="__('Show')"
+        @update:modelValue="setKind"
       />
       <Button
         v-if="onlyStage"
@@ -38,9 +39,21 @@
       >
         <StageLabel :name="onlyStage" />
       </Button>
+      <TabButtons
+        class="sm:ml-auto"
+        :modelValue="shownView"
+        :options="[
+          { label: __('Board'), value: 'board' },
+          { label: __('List'), value: 'list' },
+          { label: __('Departures'), value: 'departures' },
+        ]"
+        @update:modelValue="setView"
+      />
+    </div>
+    <div class="flex flex-wrap items-center gap-2 px-3 py-3 sm:px-5">
       <TextInput
         v-model="search"
-        class="w-full sm:ml-auto sm:w-72"
+        class="w-full sm:w-72"
         type="search"
         :placeholder="__('Name, destination or mobile')"
         :aria-label="__('Search trips')"
@@ -64,6 +77,14 @@
         :label="__('Clear')"
         @click="clearFilters()"
       />
+      <Button
+        v-if="kind && shownView === 'list'"
+        variant="ghost"
+        iconLeft="lucide-columns-3"
+        :label="__('All columns')"
+        :tooltip="__('More columns, saved views and bulk changes')"
+        @click="router.push({ name: kindOf(kind).list })"
+      />
     </div>
 
     <div
@@ -86,7 +107,11 @@
         v-if="empty"
         class="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-base text-ink-gray-7"
       >
-        {{ narrowed || onlyMine ? __('No trips match') : __('No trips yet') }}
+        {{
+          narrowed || onlyMine || kind
+            ? __('No trips match')
+            : __('No trips yet')
+        }}
         <Button
           v-if="narrowed"
           :label="__('Clear filters')"
@@ -203,10 +228,12 @@ import StageLabel from './StageLabel.vue'
 import TripCard from './TripCard.vue'
 import TripTable from './TripTable.vue'
 import {
+  KINDS,
   STAGES,
   byStage,
   filterCards,
   filterOptions,
+  kindOf,
   moveFor,
   stageOf,
 } from './board'
@@ -231,7 +258,25 @@ watch(enquiriesSaved, () => board.reload())
 // ?stage=quote shows one stage, as the numbers on Today do. The saved filters
 // stay out of it, or it could show fewer trips than the number said.
 const onlyStage = props.departures ? null : stageOf(route.query.stage)?.key
-const stages = STAGES.filter(({ key }) => !onlyStage || key === onlyStage)
+const kind = ref(kindOf(route.query.kind)?.key || '')
+const stages = computed(() =>
+  STAGES.filter(
+    ({ key }) =>
+      (!onlyStage || key === onlyStage) &&
+      (!kind.value || kindOf(kind.value).stages.includes(key)),
+  ),
+)
+/** In the address, so that it is there again after going back. */
+function setKind(value) {
+  kind.value = value || ''
+  // not through the router, which would load the whole page again
+  const current = router.resolve({
+    name: route.name,
+    query: value ? { kind: value } : {},
+  })
+  const state = { ...window.history.state, current: current.fullPath }
+  window.history.replaceState(state, '', current.href)
+}
 
 // "All trips", "Mine" and "Departures" are pages of their own in the menu, so
 // the switches that mean the same go to them.
@@ -300,6 +345,7 @@ const cards = computed(() => {
   return filterCards(all, {
     ...chosen,
     stage: onlyStage,
+    kind: shownView.value === 'departures' ? '' : kind.value,
     search: search.value,
     owner: onlyMine.value && !solo ? user : undefined,
   })
