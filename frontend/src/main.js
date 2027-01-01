@@ -4,6 +4,7 @@ import './pranele/theme.css'
 
 import { createApp } from 'vue'
 import { colourAvatars } from './pranele/avatarColours'
+import { brandTabTitle } from './pranele/shell/pageTitle'
 import { createPinia } from 'pinia'
 import { createDialog } from './utils/dialogs'
 import { initSocket } from './socket'
@@ -43,6 +44,7 @@ let globalComponents = {
 let pinia = createPinia()
 
 colourAvatars() // Pranele
+brandTabTitle() // Pranele
 let app = createApp(App)
 
 setConfig('resourceFetcher', frappeRequest)
