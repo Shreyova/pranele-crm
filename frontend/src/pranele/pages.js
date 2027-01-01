@@ -265,7 +265,7 @@ export const modules = [
     icon: 'chart-column',
     hue: 'orange',
     pinned: true,
-    items: [{ route: 'Dashboard', label: 'Reports', team: true }],
+    items: [{ route: 'Dashboard', label: 'Reports' }],
   },
   {
     name: 'Settings',
