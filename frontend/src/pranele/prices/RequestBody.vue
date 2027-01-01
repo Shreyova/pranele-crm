@@ -14,12 +14,6 @@
       </span>
     </div>
     <p class="flex flex-wrap gap-x-4 gap-y-1">
-      <span v-if="request.deal && !onTrip">
-        {{ __('Trip request:') }}
-        <RouterLink class="link" :to="tripRoute('CRM Deal', request.deal)">
-          {{ page.data.client }}
-        </RouterLink>
-      </span>
       <span>{{ partyOf(request) }}</span>
       <span v-if="chosen" class="font-medium text-ink-gray-9">
         {{
@@ -30,6 +24,10 @@
         }}
       </span>
     </p>
+    <LinkedRecords
+      v-if="!onTrip"
+      :links="requestLinks({ request, chosen, client: page.data.client })"
+    />
   </div>
   <p
     v-if="failure"
@@ -154,6 +152,8 @@
 </template>
 
 <script setup>
+import { requestLinks } from '../linked'
+import LinkedRecords from '../LinkedRecords.vue'
 import { formatDate } from '@/utils'
 import { Button, Dialog } from 'frappe-ui'
 import { computed, ref } from 'vue'
@@ -162,7 +162,6 @@ import { fullMoney, systemNow } from '../today/today'
 import { notify } from '../trip/notify'
 import SavedField from '../trip/SavedField.vue'
 import { useServiceTypes } from '../trip/serviceTypes'
-import { tripRoute } from '../trip/trip'
 import TripCardBox from '../trip/TripCardBox.vue'
 import OfferSheet from './OfferSheet.vue'
 import OffersCard from './OffersCard.vue'
@@ -297,8 +296,5 @@ async function useInQuote(offer) {
 .failure {
   color: var(--pranele-status-red);
   background: var(--pranele-status-red-soft);
-}
-.link {
-  color: var(--pranele-accent-text);
 }
 </style>

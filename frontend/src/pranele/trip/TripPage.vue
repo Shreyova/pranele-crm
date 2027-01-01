@@ -2,12 +2,7 @@
 <template>
   <LayoutHeader>
     <template #left-header>
-      <Button
-        variant="ghost"
-        iconLeft="lucide-chevron-left"
-        :label="__('Trips')"
-        @click="goBack"
-      />
+      <BackButton :list="{ label: __('Trips'), route: 'All Trips' }" />
     </template>
     <template v-if="data" #right-header>
       <span role="status" class="hidden text-sm text-ink-gray-6 sm:inline">
@@ -69,6 +64,7 @@
               </template>
             </span>
           </div>
+          <LinkedRecords class="mt-1" :links="links" />
         </header>
 
         <TripProgress
@@ -150,7 +146,11 @@ import { usersStore } from '@/stores/users'
 import { Button, Dropdown, Skeleton, TabButtons, usePageMeta } from 'frappe-ui'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import BackButton from '../BackButton.vue'
 import { serverMessage } from '../enquiry/enquiry'
+import LinkedRecords from '../LinkedRecords.vue'
+import { tripLinks } from '../linked'
+import { loadTripRequests } from '../prices/usePrices'
 import { fullMoney } from '../today/today'
 import { useCard } from '../today/useToday'
 import BookingsTab from './bookings/BookingsTab.vue'
@@ -252,6 +252,21 @@ watch(
   { immediate: true },
 )
 
+const requests = shallowRef(null)
+watch(
+  () => data.value?.deal?.name,
+  (deal) => {
+    requests.value = deal ? useCard(() => loadTripRequests(deal)) : null
+  },
+  { immediate: true },
+)
+const links = computed(() =>
+  tripLinks(data.value, {
+    requests: requests.value?.data?.length,
+    bookings: bookings.value?.data?.bookings.length,
+  }),
+)
+
 const dots = computed(() => ({
   bookings: bookings.value?.data?.bookings.some(isLate) && {
     hue: 'red',
@@ -281,18 +296,6 @@ const tab = computed(() => {
 // in the hash, because a change of the query loads the page again
 const setTab = (value) =>
   router.replace({ hash: value === 'overview' ? '' : `#${value}` })
-
-/** The board and the lists keep their own filters, so going back shows what was there. */
-function goBack() {
-  const before = String(window.history.state?.back || '')
-  if (
-    /^(\/crm)?\/(all-trips|my-trips|departures|(leads|deals|trips)\/view[^?]*)(\?|$)/.test(
-      before,
-    )
-  ) {
-    router.back()
-  } else router.push({ name: 'All Trips' })
-}
 
 const next = computed(() =>
   nextStep({

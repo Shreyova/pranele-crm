@@ -2,12 +2,7 @@
 <template>
   <LayoutHeader>
     <template #left-header>
-      <Button
-        variant="ghost"
-        iconLeft="lucide-chevron-left"
-        :label="__('Suppliers')"
-        @click="router.push({ name: 'Suppliers' })"
-      />
+      <BackButton :list="{ label: __('Suppliers'), route: 'Suppliers' }" />
     </template>
   </LayoutHeader>
 
@@ -234,7 +229,6 @@ import LayoutHeader from '@/components/LayoutHeader.vue'
 import { usersStore } from '@/stores/users'
 import { Button, Skeleton, Switch, dayjs } from 'frappe-ui'
 import { computed, ref, shallowRef } from 'vue'
-import { useRouter } from 'vue-router'
 import { serverMessage } from '../enquiry/enquiry'
 import { fullMoney, systemNow } from '../today/today'
 import { useCard } from '../today/useToday'
@@ -244,6 +238,7 @@ import CardList from '../trip/messages/CardList.vue'
 import { notify } from '../trip/notify'
 import { tripRoute } from '../trip/trip'
 import TripCardBox from '../trip/TripCardBox.vue'
+import BackButton from '../BackButton.vue'
 import ContactButtons from './ContactButtons.vue'
 import CopyRow from './CopyRow.vue'
 import DocumentSheet from './DocumentSheet.vue'
@@ -267,7 +262,6 @@ import {
 
 const props = defineProps({ name: { type: String, required: true } })
 
-const router = useRouter()
 const { crmUsers } = usersStore()
 const currency = window.sysdefaults?.currency || 'INR'
 const today = systemNow().format('YYYY-MM-DD')
