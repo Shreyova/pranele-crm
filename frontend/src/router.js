@@ -5,6 +5,7 @@ import { viewsStore } from '@/stores/views'
 import { getLandingPage, landingRoute, viewRoute } from '@/utils/landingPage'
 import { travelRoutes } from '@/pranele/routes'
 import { paintSection } from '@/pranele/shell/sectionColour'
+import { tripPageFor } from '@/pranele/trip/tripPage'
 
 let setupChecked = false
 
@@ -215,6 +216,8 @@ router.beforeEach(async (to, from, next) => {
     window.location.href = '/login?redirect-to=/crm'
   } else if (to.matched.length === 0) {
     next({ name: 'Invalid Page' })
+  } else if (tripPageFor(to, from)) {
+    next(tripPageFor(to, from)) // Pranele: one page per trip
   } else if (['Deal', 'Lead'].includes(to.name) && !to.hash) {
     let storageKey = to.name === 'Deal' ? 'lastDealTab' : 'lastLeadTab'
     const activeTab = localStorage.getItem(storageKey) || 'activity'

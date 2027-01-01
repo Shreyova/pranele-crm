@@ -279,10 +279,14 @@ const tab = computed(() => {
 const setTab = (value) =>
   router.replace({ hash: value === 'overview' ? '' : `#${value}` })
 
-/** The board keeps its own filters, so going back shows what was there. */
+/** The board and the lists keep their own filters, so going back shows what was there. */
 function goBack() {
   const before = String(window.history.state?.back || '')
-  if (/^(\/crm)?\/(all-trips|my-trips|departures)(\?|$)/.test(before)) {
+  if (
+    /^(\/crm)?\/(all-trips|my-trips|departures|(leads|deals|trips)\/view[^?]*)(\?|$)/.test(
+      before,
+    )
+  ) {
     router.back()
   } else router.push({ name: 'All Trips' })
 }
