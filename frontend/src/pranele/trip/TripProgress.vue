@@ -43,7 +43,7 @@
         iconRight="lucide-arrow-right"
         :label="next.label"
         :loading="busy"
-        @click="next.convert ? $emit('convert') : $emit('open', next.tab)"
+        @click="act"
       />
     </div>
   </section>
@@ -62,7 +62,13 @@ const props = defineProps({
   tab: { type: String, default: '' },
   busy: { type: Boolean, default: false },
 })
-defineEmits(['convert', 'open'])
+const emit = defineEmits(['convert', 'confirm', 'open'])
+function act() {
+  const { convert, confirm, tab } = props.next
+  if (convert) emit('convert')
+  else if (confirm) emit('confirm')
+  else emit('open', tab)
+}
 const now = computed(() => stageOf(props.stage) || stageOf('new'))
 const steps = computed(() => progressSteps(props.stage))
 </script>

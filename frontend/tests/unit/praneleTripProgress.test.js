@@ -31,6 +31,16 @@ describe('nextStep', () => {
     expect(nextStep({ stage: 'quote', quote: sent }).note).toMatch(/Waiting/)
   })
 
+  it('confirms the trip when its quote is already accepted', () => {
+    const quote = { status: 'Accepted', standard_sell: 100 }
+    for (const stage of ['planning', 'quote']) {
+      const step = nextStep({ stage, quote })
+      expect(step.label).toBe('Confirm trip')
+      expect(step.confirm).toBe(true)
+    }
+    expect(nextStep({ stage: 'lost', quote })).toBe(null)
+  })
+
   it('goes from the bookings to the itinerary', () => {
     const trip = {}
     const at = (bookings, more) =>
