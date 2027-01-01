@@ -38,7 +38,8 @@
         v-if="showFlow"
         type="button"
         class="ask flex h-8 items-center gap-1.5 rounded-full bg-surface-base pl-2 pr-2.5 text-sm-medium text-ink-gray-9"
-        @click="askPranele()"
+        :aria-pressed="agentOpen"
+        @click="toggleAgent()"
       >
         <span class="orb" aria-hidden="true" />
         {{ __('Ask Pranele') }}
@@ -93,15 +94,12 @@ import {
 } from '@/stores/notifications'
 import { hasFlowLauncher } from '@/utils/flowLauncher'
 import { Button, KeyboardShortcut } from 'frappe-ui'
+import { agentOpen, toggleAgent } from '../agent/agentPanel'
 import { openNewEnquiry } from '../enquiry/useNewEnquiry'
 
 const { toggle: toggleNotifications } = notificationsStore()
 const canSendFeedback = useCanSendTrialFeedback()
 const showFlow = hasFlowLauncher()
-
-function askPranele() {
-  window.flow.toggle()
-}
 </script>
 
 <style scoped>

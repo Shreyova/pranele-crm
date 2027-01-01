@@ -32,6 +32,7 @@
           <slot />
         </div>
       </div>
+      <AgentPanel v-if="hasAgent && agentOpen" />
     </div>
     <Settings />
     <GlobalModals />
@@ -45,8 +46,11 @@ import Settings from '@/components/Settings/Settings.vue'
 import { availabilityStore } from '@/stores/availability'
 import { usersStore } from '@/stores/users'
 import { viewsStore } from '@/stores/views'
+import { hasFlowLauncher } from '@/utils/flowLauncher'
 import { getNavigationItems } from '@/utils/navigation'
 import router from '@/router'
+import AgentPanel from '../agent/AgentPanel.vue'
+import { agentOpen } from '../agent/agentPanel'
 import { listRoute } from '../pages'
 import { menuKey, menuSections, sectionFor, subRailGroups } from '../navigation'
 import { typeKeyOf, withTypes } from '../suppliers/suppliers'
@@ -64,6 +68,7 @@ import { useRoute } from 'vue-router'
 // listen for status changes from the start, not only once a picker opens
 availabilityStore()
 
+const hasAgent = hasFlowLauncher()
 const route = useRoute()
 const users = usersStore()
 const { isAdmin, isManager } = users

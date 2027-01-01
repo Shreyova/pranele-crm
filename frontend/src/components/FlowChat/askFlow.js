@@ -126,8 +126,13 @@ export function listChats(query = '') {
   return call('frappe.flow.api.list_sessions', { query, limit: 20 })
 }
 
+const startChat = (message) => call('crm.api.home.ask_flow', { message })
+
 /** Starts a new chat, or continues the shown one when `followUp` is set. */
-export async function ask(question, { context = null, followUp = false } = {}) {
+export async function ask(
+  question,
+  { context = null, followUp = false, start = startChat } = {},
+) {
   const text = question.trim()
   if (!text || askFlow.status === 'working') return
   if (!followUp) resetChat(context)
@@ -140,7 +145,7 @@ export async function ask(question, { context = null, followUp = false } = {}) {
     if (followUp && askFlow.session) {
       await call('frappe.flow.api.run', { session: askFlow.session, message })
     } else {
-      const { session } = await call('crm.api.home.ask_flow', { message })
+      const { session } = await start(message)
       askFlow.session = session
       await follow(session)
     }
@@ -149,11 +154,11 @@ export async function ask(question, { context = null, followUp = false } = {}) {
   }
 }
 
-export function retry() {
+export function retry(options = {}) {
   const question = askFlow.question
   // the failed turn is not kept among the earlier ones
   Object.assign(askFlow, { status: 'idle', answer: '' })
-  return ask(question, { followUp: Boolean(askFlow.session) })
+  return ask(question, { ...options, followUp: Boolean(askFlow.session) })
 }
 
 /**
