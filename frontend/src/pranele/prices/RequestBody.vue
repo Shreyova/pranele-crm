@@ -54,6 +54,10 @@
     :waiting="waiting"
     :closed="request.status === 'Closed'"
     :money="money"
+    :canQuote="Boolean(quoteOffer)"
+    :quoted="quoted"
+    :quoting="quoting"
+    @quote="useInQuote"
     @add="adding = true"
     @pick="(offer) => (picking = offer)"
   />
@@ -84,10 +88,21 @@
     size="sm"
     :title="__('Pick this offer?')"
     :message="__('The other suppliers’ offers will be marked not chosen.')"
-    :actions="[
-      { label: __('Cancel'), onClick: () => (picking = null) },
-      { label: __('Pick'), variant: 'solid', onClick: pickOffer },
-    ]"
+    :actions="
+      [
+        { label: __('Cancel'), onClick: () => (picking = null) },
+        {
+          label: __('Pick'),
+          variant: quoteOffer ? 'subtle' : 'solid',
+          onClick: () => pickOffer(),
+        },
+        quoteOffer && {
+          label: __('Pick and use in quote'),
+          variant: 'solid',
+          onClick: () => pickOffer({ quote: true }),
+        },
+      ].filter(Boolean)
+    "
     @update:open="(open) => !open && (picking = null)"
   />
   <Dialog
@@ -165,6 +180,9 @@ import {
 const props = defineProps({
   use: { type: Object, required: true }, // what useRequest() gives, loaded
   onTrip: { type: Boolean, default: false },
+  // adds (request, offer) to the trip's quote; null when there is none to change
+  quoteOffer: { type: Function, default: null },
+  quoted: { type: Array, default: () => [] },
 })
 const emit = defineEmits(['changed'])
 
@@ -252,13 +270,26 @@ async function send() {
 
 const adding = ref(false)
 const picking = ref(null)
-async function pickOffer() {
-  const { name } = picking.value
+async function pickOffer({ quote = false } = {}) {
+  const offer = picking.value
   picking.value = null
-  if (await run(() => pick(name), __('The offer could not be picked.'))) {
-    notify.success(__('Offer picked'))
-    emit('changed')
-  }
+  if (
+    !(await run(() => pick(offer.name), __('The offer could not be picked.')))
+  )
+    return
+  emit('changed')
+  if (quote) await useInQuote(offer)
+  else notify.success(__('Offer picked'))
+}
+
+const quoting = ref(false)
+async function useInQuote(offer) {
+  quoting.value = true
+  await run(async () => {
+    await props.quoteOffer(request.value, offer)
+    notify.success(__('Added to the quote'))
+  }, __('The offer could not be added to the quote.'))
+  quoting.value = false
 }
 </script>
 

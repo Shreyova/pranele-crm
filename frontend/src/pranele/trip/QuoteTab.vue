@@ -187,6 +187,8 @@
     class="mt-4"
     :deal="data.deal.name"
     :money="money"
+    :quoteOffer="readOnly ? null : quoteOffer"
+    :quoted="quoted"
   />
 
   <LineSheet
@@ -238,6 +240,7 @@ import { withDealDetails } from '../dealDefaults'
 import { serverMessage } from '../enquiry/enquiry'
 import StatusChip from '../StatusChip.vue'
 import TripRequests from '../prices/TripRequests.vue'
+import { offerLine } from '../prices/prices'
 import { fullMoney, systemNow } from '../today/today'
 import { notify } from './notify'
 import DayPlan from './DayPlan.vue'
@@ -317,6 +320,11 @@ function addDay() {
 const sheet = ref(null) // { line } to change one, { date } for a new one
 const saveLine = (name, values) =>
   props.saveDoc('quote', (doc) => withLine(doc, name, values))
+/** A supplier's offer as a line of the quote, with its price and supplier. */
+const quoteOffer = (request, offer) => saveLine(null, offerLine(request, offer))
+const quoted = computed(() =>
+  (quote.value?.lines || []).map((line) => line.supplier_offer).filter(Boolean),
+)
 async function duplicate(line) {
   try {
     await saveLine(null, copyLine(line))
