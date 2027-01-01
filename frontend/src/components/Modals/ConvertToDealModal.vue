@@ -15,7 +15,7 @@
       </div>
     </template>
     <template #default>
-      <div class="mb-4 flex items-center gap-2 text-ink-gray-5">
+      <div class="as-sheet mb-4 flex items-center gap-2 text-ink-gray-5">
         <OrganizationsIcon class="h-4 w-4" />
         <label class="block text-base">{{ __('Organization') }}</label>
       </div>

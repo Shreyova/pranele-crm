@@ -35,6 +35,32 @@ export const STAGES = [
 ]
 export const stageOf = (key) => STAGES.find((stage) => stage.key === key)
 
+/** What a trip is so far. `list` is the page with every column and bulk action. */
+export const KINDS = [
+  {
+    key: 'enquiry',
+    doctype: 'CRM Lead',
+    label: 'Enquiries',
+    list: 'Leads',
+    stages: ['new', 'lost'],
+  },
+  {
+    key: 'request',
+    doctype: 'CRM Deal',
+    label: 'Trip Requests',
+    list: 'Deals',
+    stages: ['planning', 'quote', 'lost'],
+  },
+  {
+    key: 'trip',
+    doctype: 'Trip',
+    label: 'Booked trips',
+    list: 'Trips',
+    stages: ['confirmed', 'travelling', 'done', 'lost'],
+  },
+]
+export const kindOf = (key) => KINDS.find((kind) => kind.key === key)
+
 const TRIP_STAGES = {
   Planned: 'confirmed',
   'Under way': 'travelling',
@@ -189,6 +215,7 @@ export function filterCards(cards, { search = '', owner, ...chosen }) {
     (item) =>
       (!owner || item.owner === owner) &&
       (!chosen.stage || item.stage === chosen.stage) &&
+      (!chosen.kind || item.doctype === kindOf(chosen.kind)?.doctype) &&
       (!chosen.destination || item.destination === chosen.destination) &&
       (!chosen.source || item.source === chosen.source) &&
       (!chosen.month || month(item.travel_from) === chosen.month) &&

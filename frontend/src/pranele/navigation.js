@@ -34,25 +34,31 @@ export function menuSections(links, hasRoute, role = {}) {
     }
   }
   return modules
-    .map((module) => ({
-      name: module.name,
-      icon: module.icon,
-      hue: module.hue,
-      pinned: Boolean(module.pinned),
-      home: module.home,
-      opened: true,
-      views: module.items
-        .filter(
-          (item) => known[item.route] && hasRoute(item.route) && shown(item),
-        )
-        .map((item) => ({
-          label: item.label || known[item.route].label,
-          icon: known[item.route].icon,
-          key: item.route,
-          group: item.group,
-          to: { name: item.route },
-        })),
-    }))
+    .map((module) => {
+      const items = module.items.filter(
+        (item) => known[item.route] && hasRoute(item.route) && shown(item),
+      )
+      const view = (item) => ({
+        label: item.label || known[item.route].label,
+        icon: known[item.route].icon,
+        key: item.route,
+        group: item.group,
+        to: { name: item.route },
+      })
+      return {
+        name: module.name,
+        icon: module.icon,
+        hue: module.hue,
+        pinned: Boolean(module.pinned),
+        home: module.home,
+        opened: true,
+        views: items.filter((item) => !item.under).map(view),
+        // the lists that are not in the menu, each with the item to mark for it
+        tucked: items
+          .filter((item) => item.under)
+          .map((item) => ({ ...view(item), under: item.under })),
+      }
+    })
     .filter((section) => section.views.length)
 }
 
@@ -65,8 +71,14 @@ export function sectionFor(sections, routeName) {
     : routeName
   return sections.find(
     (section) =>
-      section.home === home || section.views.some((view) => view.key === list),
+      section.home === home ||
+      [...section.views, ...section.tucked].some((view) => view.key === list),
   )
+}
+
+/** The menu item to mark for a list: its own, or the one it is tucked under. */
+export function menuKey(section, list) {
+  return section?.tucked.find((view) => view.key === list)?.under || list
 }
 
 /**
@@ -82,7 +94,9 @@ export function subRailGroups(section, { pinned = [], publicViews = [] } = {}) {
     if (last && last.label === view.group) last.items.push(view)
     else groups.push({ label: view.group, items: [view] })
   }
-  const lists = new Map(section.views.map((view) => [view.key, view]))
+  const lists = new Map(
+    [...section.views, ...section.tucked].map((view) => [view.key, view]),
+  )
   const saved = (views) =>
     views
       .filter((view) => lists.has(view.route_name))

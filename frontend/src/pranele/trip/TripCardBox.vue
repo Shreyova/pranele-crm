@@ -1,8 +1,11 @@
 <!-- A titled card of the Trip page. -->
 <template>
-  <section :aria-labelledby="id" class="box rounded-6 bg-surface-elevation-1">
+  <section
+    :aria-labelledby="id"
+    class="box pranele-card rounded-6 bg-surface-elevation-1"
+  >
     <header
-      class="flex min-h-11 flex-wrap items-center gap-2 border-b px-4 py-2"
+      class="title rounded-t-6 flex min-h-11 flex-wrap items-center gap-2 border-b px-4 py-2"
     >
       <h2 :id="id" class="text-base-medium text-ink-gray-9">{{ title }}</h2>
       <div class="ml-auto flex items-center gap-2"><slot name="actions" /></div>
@@ -24,5 +27,8 @@ const id = useId()
 <style scoped>
 .box {
   box-shadow: var(--pranele-shadow-card);
+}
+.title {
+  background: var(--pranele-section-soft, var(--pranele-accent-soft));
 }
 </style>

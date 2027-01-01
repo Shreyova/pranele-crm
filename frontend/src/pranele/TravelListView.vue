@@ -62,11 +62,9 @@
             </Tooltip>
           </div>
           <div v-else-if="column.key === 'status'" class="truncate text-base">
-            <Badge
-              :variant="'subtle'"
-              :theme="item.color"
-              size="md"
-              :label="__(item.label)"
+            <StatusChip
+              v-if="item.label"
+              :label="item.label"
               @click="
                 (event) =>
                   emit('applyFilter', {
@@ -171,6 +169,7 @@ import ListBulkActions from '@/components/ListBulkActions.vue'
 import ListRows from '@/components/ListViews/ListRows.vue'
 import RatingInput from '@/components/Controls/RatingInput.vue'
 import { isTranslatable } from '@/utils'
+import StatusChip from './StatusChip.vue'
 import { Avatar, Tooltip, Dropdown } from 'frappe-ui'
 import {
   ListView,

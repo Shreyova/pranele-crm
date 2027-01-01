@@ -9,7 +9,8 @@
         class="overlay fixed inset-0 z-50 bg-black-overlay-200 dark:bg-black-overlay-700"
       />
       <DialogContent
-        class="sheet fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-surface-elevation-1 focus:outline-none sm:w-[440px]"
+        class="sheet fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-surface-elevation-1 focus:outline-none"
+        :class="wide ? 'sm:w-[min(760px,92vw)]' : 'sm:w-[440px]'"
         :aria-describedby="undefined"
         @open-auto-focus="$emit('openAutoFocus', $event)"
         @escape-key-down.prevent="$emit('close')"
@@ -50,7 +51,10 @@ import {
 } from 'reka-ui'
 import { useTemplateRef } from 'vue'
 
-defineProps({ title: { type: String, required: true } })
+defineProps({
+  title: { type: String, required: true },
+  wide: { type: Boolean, default: false }, // for more than a form
+})
 defineEmits(['close', 'openAutoFocus'])
 
 const body = useTemplateRef('body')

@@ -3,6 +3,7 @@
   <button
     v-if="folded"
     type="button"
+    :style="colours"
     class="column folded flex shrink-0 flex-col items-center gap-2 rounded-6 py-3 text-sm text-ink-gray-7"
     :class="{ target: over, open: canDrop }"
     :aria-label="__('Show {0}', [__(stage.label)])"
@@ -12,7 +13,7 @@
     <span
       :class="stage.icon"
       class="size-4"
-      :style="{ color: `var(--pranele-status-${stage.hue})` }"
+      :style="{ color: 'var(--stage)' }"
       aria-hidden="true"
     />
     <span class="tabular-nums">{{ loading ? '' : cards.length }}</span>
@@ -20,6 +21,7 @@
   </button>
   <section
     v-else
+    :style="colours"
     class="column flex shrink-0 flex-col rounded-6"
     :class="{ target: over, open: canDrop }"
     :aria-label="__(stage.label)"
@@ -82,6 +84,10 @@ const props = defineProps({
 const emit = defineEmits(['fold', 'unfold', 'drop'])
 
 const shown = ref(PAGE)
+const colours = computed(() => ({
+  '--stage': `var(--pranele-status-${props.stage.hue})`,
+  '--stage-soft': `var(--pranele-status-${props.stage.hue}-soft)`,
+}))
 
 // Every column takes a drop, so one that is not allowed can say why.
 const inside = ref(false)
@@ -106,7 +112,8 @@ const dropEvents = {
 <style scoped>
 .column {
   width: 272px;
-  background: var(--pranele-canvas);
+  background: var(--stage-soft);
+  border-top: 3px solid var(--stage);
   scroll-snap-align: start;
 }
 .column.folded {
