@@ -8,7 +8,7 @@
         :variant="open ? 'solid' : 'subtle'"
         :loading="sending"
         :email="open && canEmail ? () => $emit('send') : null"
-        :whatsapp="open && supplier?.whatsapp && link ? () => chat : null"
+        :whatsapp="open && chat ? () => chat : null"
         :link="link"
       />
       <a

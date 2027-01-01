@@ -89,6 +89,9 @@ describe('reaching the supplier', () => {
     expect(whatsappLink(asked, { whatsapp: '+91 98450 11111' })).toMatch(
       /^https:\/\/wa\.me\/919845011111\?text=.*a%3D1$/,
     )
+    expect(whatsappLink(asked, { phone: '+91 98450 22222' })).toMatch(
+      /^https:\/\/wa\.me\/919845022222\?/,
+    )
     expect(whatsappLink(asked, {})).toBe('')
     expect(telLink('+91 80-000 11')).toBe('tel:+918000011')
     expect(telLink('')).toBe('')
